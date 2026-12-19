@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simon Ma</title>
+  <meta name="description" content="Simon Ma: computer science at ETH Zurich, deep learning for high-dimensional time-series forecasting, from 4D medical scans to chaotic systems.">
+  <meta property="og:title" content="Simon Ma">
+  <meta property="og:description" content="Deep learning for high-dimensional time-series forecasting. CS at ETH Zurich, research at Hannover Medical School.">
+  <meta property="og:url" content="https://simonma.me/">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://simonma.me/">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@500&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+
+<section class="hero" aria-labelledby="hero-title">
+  <canvas class="hero__canvas" id="vessels" aria-hidden="true"></canvas>
+  <canvas class="hero__canvas" id="flow" role="img" aria-label="Animated simulation of a branching artery tree with pulsing blood flow"></canvas>
+  <div class="hero__scrim" aria-hidden="true"></div>
+
+  <div class="container hero__inner">
+    <header class="site-header">
+      <a class="brand" href="#top">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <span class="brand__name">Simon Ma</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#work">Work</a>
+        <a href="#awards">Awards</a>
+        <a href="#path">Path</a>
+        <a class="btn btn--primary btn--small" href="cv.pdf">CV (PDF)</a>
+      </nav>
+    </header>
+
+    <div class="hero__content" id="top">
+      <p class="eyebrow">CS at ETH Zurich · Research at Hannover Medical School</p>
+      <h1 class="hero__title" id="hero-title" aria-label="Hi, I'm Simon.">
+        <span class="greeting" id="greeting" lang="en" aria-hidden="true"><span class="greeting__word">Hi</span><span class="greeting__rest">, I'm Simon.</span></span>
+      </h1>
+      <p class="lede">I build models that forecast high-dimensional time series: video prediction and computer vision on 4D medical scans, backed by the preprocessing pipelines that turn noisy real-world data into something a model can learn from. The same toolkit carries over to any signal that moves in time, from blood flow in the brain to chaotic dynamical systems.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="#work">See my work</a>
+        <a class="btn btn--ghost" href="cv.pdf">Download CV</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+
+  <section class="section" id="work" aria-labelledby="work-title">
+    <p class="section__label">01 / Selected work</p>
+    <h2 class="section__title" id="work-title">Three projects, one line of proof each.</h2>
+
+    <div class="cards">
+
+      <article class="card">
+        <div class="card__media card__media--frames" role="img" aria-label="Illustration: three measured scan frames followed by three forecast frames">
+          <div class="frames">
+            <span class="frame frame--1"></span>
+            <span class="frame frame--2"></span>
+            <span class="frame frame--3"></span>
+            <span class="frame frame--forecast frame--4"></span>
+            <span class="frame frame--forecast frame--5"></span>
+            <span class="frame frame--forecast frame--6"></span>
+          </div>
+          <div class="frames__labels" aria-hidden="true">
+            <span class="frames__label">Measured</span>
+            <span class="frames__label frames__label--forecast">Forecast</span>
+          </div>
+        </div>
+        <div class="card__body">
+          <p class="card__meta">2024 to now · Hannover Medical School</p>
+          <h3 class="card__title">HemoCast: forecasting 4D stroke scans</h3>
+          <p class="card__text">Video-prediction networks that watch the first part of a CT perfusion scan and forecast the rest, aiming at shorter stroke scans with less radiation. Research at the Department of Neuroradiology, Hannover Medical School.</p>
+          <p class="card__proof">National winner, AI for Good 2025. Paper in preparation.</p>
+          <p class="card__stack">PyTorch Lightning · Video prediction · DICOM</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card__media card__media--cover">
+          <img src="assets/img/alphabing-gameplay.gif" alt="Screen recording of the AlphaBing app: a game of Xiangqi against the AI" loading="lazy" width="600" height="414">
+        </div>
+        <div class="card__body">
+          <p class="card__meta">2022 to 2023 · Open source</p>
+          <h3 class="card__title">AlphaBing: a self-taught Xiangqi engine</h3>
+          <p class="card__text">A Chinese chess engine I started at fourteen. It combines AlphaZero-style neural tree search with parallel alpha-beta search, and learns by self-play on an ordinary laptop.</p>
+          <p class="card__proof">Up to 1.08 M positions a second. Depth-5 search in under 8 s.</p>
+          <div class="card__foot">
+            <p class="card__stack">Python · RL · Game-tree search</p>
+            <a class="card__link" href="https://github.com/Simuschlatz/AlphaBing">GitHub →</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card__media card__media--light">
+          <img src="assets/img/double-pendulum-trajectory.png" alt="Plot of the double pendulum's chaotic trajectory during its first five seconds" loading="lazy" width="1030" height="873">
+        </div>
+        <div class="card__body">
+          <p class="card__meta">2026 · IB Mathematics HL investigation</p>
+          <h3 class="card__title">Chaos as a random number generator</h3>
+          <p class="card__text">I simulated a double pendulum with RK4, measured its Lyapunov exponent at about 1.3 per second, and sampled its motion as random numbers. Then I tested them like any generator: χ² for uniformity, autocorrelation for independence.</p>
+          <p class="card__proof">Passes both tests at Δt ≥ 3 s. A non-chaotic pendulum fails.</p>
+          <p class="card__stack">Python · RK4 · Statistical testing</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="section" id="awards" aria-labelledby="awards-title">
+    <p class="section__label">02 / Awards and scholarships</p>
+    <h2 class="section__title" id="awards-title">Results, not adjectives.</h2>
+    <ul class="timeline">
+      <li><span class="timeline__date">Nov 2025</span><span><strong>National winner, “AI for Good”, German National AI Competition.</strong> <span class="muted">For the stroke-imaging research.</span></span></li>
+      <li><span class="timeline__date">May 2025</span><span><strong>5th prize, Jugend forscht national finals.</strong> <span class="muted">Mathematics and computer science. Invited to the Federal Chancellery.</span></span></li>
+      <li><span class="timeline__date">2023 to 2024</span><span><strong>ASSIST Lindfors Merit Scholarship.</strong> <span class="muted">$39,000 for a year at a US boarding school.</span></span></li>
+      <li><span class="timeline__date">Mar 2023</span><span><strong>State winner, Jugend forscht.</strong> <span class="muted">Mathematics and computer science, plus a special prize for work in AI.</span></span></li>
+      <li><span class="timeline__date">[YEAR]</span><span><strong>3rd place, Bonn International Math Tournament.</strong> <span class="muted">A full day of timed problem solving in a team.</span></span></li>
+    </ul>
+  </section>
+
+  <section class="section" id="path" aria-labelledby="path-title">
+    <p class="section__label">03 / Path</p>
+    <h2 class="section__title" id="path-title">Education and experience.</h2>
+    <ul class="timeline">
+      <li><span class="timeline__date">Sep 2026 to now</span><span><strong>BSc Computer Science, ETH Zurich.</strong> <span class="muted">Semester Representative for my cohort.</span></span></li>
+      <li><span class="timeline__date">Feb 2026 to now</span><span><strong>Research Assistant, Neuroradiology, Hannover Medical School.</strong> <span class="muted">Video-prediction models for CT perfusion, evaluated for clinical use.</span></span></li>
+      <li><span class="timeline__date">2024 to 2026</span><span><strong>Heidelberg Life-Science Lab, German Cancer Research Center.</strong> <span class="muted">Machine learning group, then quantum physics group.</span></span></li>
+      <li><span class="timeline__date">2023 to 2024</span><span><strong>Perkiomen School, Pennsylvania, USA.</strong> <span class="muted">Year abroad. 4.0 GPA, top of class, Cum Laude, AP Scholar with Distinction.</span></span></li>
+      <li><span class="timeline__date">2017 to 2026</span><span><strong>Gymnasium Schillerschule Hannover.</strong> <span class="muted">Abitur and International Baccalaureate. Top of class with 881 of 900 points.</span></span></li>
+    </ul>
+  </section>
+
+  <section class="section" id="community" aria-labelledby="community-title">
+    <p class="section__label">04 / Community</p>
+    <h2 class="section__title" id="community-title">Things I started or kept running.</h2>
+    <div class="community">
+      <div><p class="card__meta">2023 to 2024 · Founder</p><h3>Speech and Debate Club</h3><p class="muted">Fifteen students at Perkiomen, twice a week, arguing the side they disagreed with. It still runs under new leadership.</p></div>
+      <div><p class="card__meta">2024 to 2025 · Founder</p><h3>AI Explorers Club</h3><p class="muted">Weekly sessions that took younger students to their first own AI projects.</p></div>
+      <div><p class="card__meta">2025 to 2026 · Junior mentor</p><h3>Jugend forscht</h3><p class="muted">Guided ninth-graders from a first idea to the jury presentation.</p></div>
+      <div><p class="card__meta">Off screen</p><h3>Guitar, handball, basketball</h3><p class="muted">Eleven years of handball, three as captain. German, Chinese, English and French.</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer" id="contact">
+  <div class="container footer__inner">
+    <h2 class="footer__title">Let's talk.</h2>
+    <p class="muted footer__text">I am looking for spring weeks and internships in trading, tech and AI research. Based in Zurich.</p>
+    <div class="actions actions--wide">
+      <a class="btn btn--primary" href="mailto:simoma@student.ethz.ch">simoma@student.ethz.ch</a>
+      <a class="footer__link" href="https://github.com/Simuschlatz">GitHub</a>
+      <a class="footer__link" href="https://www.linkedin.com/in/simon-maa/">LinkedIn</a>
+      <a class="footer__link" href="cv.pdf">CV (PDF)</a>
+    </div>
+    <p class="footer__fine">© 2026 Simon Ma · The arteries in the header are simulated in your browser.</p>
+  </div>
+</footer>
+
+</body>
+</html>
