@@ -2,7 +2,7 @@
 
 Personal site of Simon Ma: CS at ETH Zurich, deep learning for high-dimensional time-series forecasting.
 
-A static site with no build step: `index.html`, `css/style.css` and `js/main.js`. The hero's artery animation is plain canvas 2D.
+A static site with no build step: `index.html`, `css/style.css`, `js/main.js`, `js/hemocast.js` and `js/pendulum.js`. The hero's artery animation is plain canvas 2D.
 
 ## Run locally
 

@@ -13,9 +13,11 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Sans+SC:wght@500&family=Noto+Serif+SC:wght@500&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/main.js" defer></script>
+  <script src="js/hemocast.js" defer></script>
+  <script src="js/pendulum.js" defer></script>
 </head>
 <body>
 
@@ -41,7 +43,7 @@
     <div class="hero__content" id="top">
       <p class="eyebrow">CS at ETH Zurich · Research at Hannover Medical School</p>
       <h1 class="hero__title" id="hero-title" aria-label="Hi, I'm Simon.">
-        <span class="greeting" id="greeting" lang="en" aria-hidden="true"><span class="greeting__word">Hi</span><span class="greeting__rest">, I'm Simon.</span></span>
+        <span class="greeting" id="greeting" lang="en" aria-hidden="true"><span class="greeting__word accent">Hi</span><span class="greeting__rest">,&#10;I'm Simon.</span></span>
       </h1>
       <p class="lede">I build models that forecast high-dimensional time series: video prediction and computer vision on 4D medical scans, backed by the preprocessing pipelines that turn noisy real-world data into something a model can learn from. The same toolkit carries over to any signal that moves in time, from blood flow in the brain to chaotic dynamical systems.</p>
       <div class="actions">
@@ -61,19 +63,26 @@
     <div class="cards">
 
       <article class="card">
-        <div class="card__media card__media--frames" role="img" aria-label="Illustration: three measured scan frames followed by three forecast frames">
-          <div class="frames">
-            <span class="frame frame--1"></span>
-            <span class="frame frame--2"></span>
-            <span class="frame frame--3"></span>
-            <span class="frame frame--forecast frame--4"></span>
-            <span class="frame frame--forecast frame--5"></span>
-            <span class="frame frame--forecast frame--6"></span>
-          </div>
-          <div class="frames__labels" aria-hidden="true">
+        <div class="card__media card__media--frames" id="hemocast" role="img" aria-label="HemoCast workflow: one slice of a brain CT perfusion scan plays as a video, its frames spread out in time, every pixel flows through a network and lands in the forecast frames, and the result plays next to the ground truth">
+          <div class="frames frames--measured">
             <span class="frames__label">Measured</span>
-            <span class="frames__label frames__label--forecast">Forecast</span>
+            <div class="frames__strip">
+              <img src="assets/img/hemocast-measured-1.webp" alt="" loading="lazy" width="200" height="250">
+              <img src="assets/img/hemocast-measured-2.webp" alt="" loading="lazy" width="200" height="250">
+              <img src="assets/img/hemocast-measured-3.webp" alt="" loading="lazy" width="200" height="250">
+              <img src="assets/img/hemocast-measured-4.webp" alt="" loading="lazy" width="200" height="250">
+            </div>
           </div>
+          <div class="frames frames--forecast">
+            <span class="frames__label">Forecast</span>
+            <div class="frames__strip">
+              <img src="assets/img/hemocast-forecast-1.webp" alt="" loading="lazy" width="200" height="250">
+              <img src="assets/img/hemocast-forecast-2.webp" alt="" loading="lazy" width="200" height="250">
+              <img src="assets/img/hemocast-forecast-3.webp" alt="" loading="lazy" width="200" height="250">
+              <img src="assets/img/hemocast-forecast-4.webp" alt="" loading="lazy" width="200" height="250">
+            </div>
+          </div>
+          <canvas class="frames__canvas"></canvas>
         </div>
         <div class="card__body">
           <p class="card__meta">2024 to now · Hannover Medical School</p>
@@ -101,14 +110,30 @@
       </article>
 
       <article class="card">
-        <div class="card__media card__media--light">
-          <img src="assets/img/double-pendulum-trajectory.png" alt="Plot of the double pendulum's chaotic trajectory during its first five seconds" loading="lazy" width="1030" height="873">
+        <div class="card__media lab" id="pendulum" hidden>
+          <div class="lab__half">
+            <canvas class="lab__rod" role="img" aria-label="Live double pendulum. Drag either weight and let go to start a new run."></canvas>
+            <p class="lab__text"><span data-lab="start">Start 90°, 180°</span><span>Drag a weight</span></p>
+          </div>
+          <div class="lab__half">
+            <canvas class="lab__plot" role="img" aria-label="Scatter plot filling up with the pendulum's random numbers, each one plotted against the next"></canvas>
+            <p class="lab__text"><span data-lab="n"></span><span data-lab="test"></span></p>
+          </div>
         </div>
+        <noscript>
+          <div class="card__media card__media--light">
+            <img src="assets/img/double-pendulum-trajectory.png" alt="Plot of the double pendulum's chaotic trajectory during its first five seconds" loading="lazy" width="1030" height="873">
+          </div>
+        </noscript>
         <div class="card__body">
           <p class="card__meta">2026 · IB Mathematics HL investigation</p>
           <h3 class="card__title">Chaos as a random number generator</h3>
           <p class="card__text">I simulated a double pendulum with RK4, measured its Lyapunov exponent at about 1.3 per second, and sampled its motion as random numbers. Then I tested them like any generator: χ² for uniformity, autocorrelation for independence.</p>
           <p class="card__proof">Passes both tests at Δt ≥ 3 s. A non-chaotic pendulum fails.</p>
+          <div class="chips" role="group" aria-label="Pendulum start">
+            <button class="chip" type="button" data-start="90,180" aria-pressed="true">Chaotic start</button>
+            <button class="chip" type="button" data-start="20,20" aria-pressed="false">Calm start</button>
+          </div>
           <p class="card__stack">Python · RK4 · Statistical testing</p>
         </div>
       </article>
@@ -118,13 +143,13 @@
 
   <section class="section" id="awards" aria-labelledby="awards-title">
     <p class="section__label">02 / Awards and scholarships</p>
-    <h2 class="section__title" id="awards-title">Results, not adjectives.</h2>
+    <h2 class="section__title" id="awards-title">Awards.</h2>
     <ul class="timeline">
       <li><span class="timeline__date">Nov 2025</span><span><strong>National winner, “AI for Good”, German National AI Competition.</strong> <span class="muted">For the stroke-imaging research.</span></span></li>
       <li><span class="timeline__date">May 2025</span><span><strong>5th prize, Jugend forscht national finals.</strong> <span class="muted">Mathematics and computer science. Invited to the Federal Chancellery.</span></span></li>
+      <li><span class="timeline__date">2025</span><span><strong>3rd place, Bonn International Math Tournament.</strong> <span class="muted">A full day of timed problem solving in a team.</span></span></li>
       <li><span class="timeline__date">2023 to 2024</span><span><strong>ASSIST Lindfors Merit Scholarship.</strong> <span class="muted">$39,000 for a year at a US boarding school.</span></span></li>
       <li><span class="timeline__date">Mar 2023</span><span><strong>State winner, Jugend forscht.</strong> <span class="muted">Mathematics and computer science, plus a special prize for work in AI.</span></span></li>
-      <li><span class="timeline__date">[YEAR]</span><span><strong>3rd place, Bonn International Math Tournament.</strong> <span class="muted">A full day of timed problem solving in a team.</span></span></li>
     </ul>
   </section>
 
@@ -155,7 +180,7 @@
 
 <footer class="footer" id="contact">
   <div class="container footer__inner">
-    <h2 class="footer__title">Let's talk.</h2>
+    <h2 class="footer__title">Let's <em class="accent">talk</em>.</h2>
     <p class="muted footer__text">I am looking for spring weeks and internships in trading, tech and AI research. Based in Zurich.</p>
     <div class="actions actions--wide">
       <a class="btn btn--primary" href="mailto:simoma@student.ethz.ch">simoma@student.ethz.ch</a>
