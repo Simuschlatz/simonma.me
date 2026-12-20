@@ -36,7 +36,7 @@
 
   const css = getComputedStyle(document.documentElement);
   const rgb = (name) => css.getPropertyValue(name).trim().match(/\w\w/g).map((h) => parseInt(h, 16));
-  const WARM = rgb("--accent"), COOL = rgb("--forecast"), TEXT = rgb("--text"), MUTED = rgb("--muted");
+  const WARM = [], COOL = [], TEXT = [], MUTED = []; // filled in start()
   const rgba = (c, a) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${Math.max(0, a).toFixed(3)})`;
   const mix = (a, b, f) => a + (b - a) * f;
   const ramp = (t, from, len) => Math.max(0, Math.min(1, (t - from) / len));
@@ -95,7 +95,7 @@
   function layout() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
-    if (!w || !h || (w === W && h === H)) return false;
+    if (!w || !h || (w === W && h === H && dpr === px)) return false;
     canvas.width = W = w; canvas.height = H = h; px = dpr;
     base = 0.46 * H; // frame height at zoom 1
     const gap = 3 * px, fw = (W - 24 * px - gap * (N - 1)) / N, fh = fw / 0.8;
@@ -180,16 +180,22 @@
   function video(x, y, h, f, future) {
     const w = 0.8 * h, i = Math.min(2 * N - 1, Math.floor(f)), k = f - i;
     const show = (n) => tile(n < N ? MEASURED : future, n % N, x - w / 2, y - h / 2, w, h);
-    show(i);
-    if (k > 0 && i < 2 * N - 1) { ctx.globalAlpha = k; show(i + 1); ctx.globalAlpha = 1; }
+    if (i === 2 * N - 1) { show(i); return; }
+    ctx.globalCompositeOperation = "lighter"; // the two add up to one full frame, edges included
+    ctx.globalAlpha = 1 - k; show(i);
+    ctx.globalAlpha = k; show(i + 1);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
   }
 
   function drawFrames(t) {
     const edge = ease(phase(t, "turn")) * (1 - ease(phase(t, "back")));
     const slots = ramp(t, T.rows[0] + 0.9, 0.5);
+    // At both ends of the stack only its top frame is seen; the ones behind it fade in and out.
+    const top = t < T.join[0] ? N - 1 : 2 * N - 1, behind = Math.min(1, 8 * edge);
     for (let i = 0; i < 2 * N; i++) {
       const p = i < N || slots ? place(i, t) : null;
       if (!p) break;
+      ctx.globalAlpha = i === top ? 1 : behind;
       if (i < N) {
         inFrame(p, () => tile(MEASURED, i, 0, 0, 1, 1));
         stroke(outline(p), rgba(MUTED, 0.35 * edge), 0.8, true);
@@ -315,7 +321,7 @@
 
   const CAPTIONS = [
     ["Measured scan", 0, 3, MUTED], ["Frames spread out in time", 3.1, 5.6, MUTED],
-    ["Measured frames flow through the network", 6.8, 9.4, TEXT], ["and become the forecast", 9.5, 12.9, COOL],
+    ["Frames flow through the network", 6.8, 9.4, TEXT], ["and become the forecast", 9.5, 12.9, COOL],
     ["Measured + forecast", 13.3, 15.1, TEXT],
   ];
 
@@ -337,10 +343,16 @@
   }
 
   function start() {
+    // Safari can run this script before the stylesheet has arrived, so wait until its colours exist.
+    if (!css.getPropertyValue("--accent")) { setTimeout(start, 30); return; }
+    WARM.push(...rgb("--accent"));
+    COOL.push(...rgb("--forecast"));
+    TEXT.push(...rgb("--text"));
+    MUTED.push(...rgb("--muted"));
     root.classList.add("is-live");
     let visible = true, clock = 0, last = 0;
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }, { threshold: 0.3 }).observe(root);
+      new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; }, { threshold: 0.3 }).observe(root);
     }
     const loop = (now) => {
       requestAnimationFrame(loop);
@@ -357,18 +369,15 @@
     if (reduceMotion) document.fonts.load('11px "IBM Plex Mono"').then(() => { layout(); draw(STILL); }, () => {});
   }
 
-  // The card stays black while the sheet loads. A failed download is tried again. The still frames in
-  // the HTML return only if the animation cannot start, or has not started after a while.
-  const stills = (shown) => root.classList.toggle("is-loading", !shown);
+  // The card stays black while the sheet loads (see the script in index.html). A failed download is
+  // tried again, at first quickly and then every 15 s.
   function load(attempt) {
     sheet.onload = () => {
-      try { makeGrains(); } catch (e) { stills(true); return; } // pixels cannot be read, e.g. opened as a file
+      try { makeGrains(); } catch (e) { root.classList.remove("is-loading"); return; } // no pixel access, e.g. opened as a file
       start();
     };
-    sheet.onerror = () => { if (attempt < 5) setTimeout(load, 400 * 2 ** attempt, attempt + 1); };
+    sheet.onerror = () => { if (attempt < 20) setTimeout(load, Math.min(15000, 400 * 2 ** attempt), attempt + 1); };
     sheet.src = "assets/img/hemocast-frames.webp" + (attempt ? `?retry=${attempt}` : "");
   }
-  stills(false);
-  setTimeout(stills, 10000, true);
   load(0);
 })();

@@ -11,9 +11,21 @@
 
   /* ---------- Physics (equal unit lengths and masses) ---------- */
 
+  // Browsers round Math.sin differently, and chaos turns that into different numbers and test results.
+  // This version uses only arithmetic that is exact by standard, so every browser gets the same run.
+  const P1 = 1.5707963267341256, P2 = 6.077100506506192e-11;
+  function wave(x, shift) {
+    const n = Math.round(x / (Math.PI / 2)), r = x - n * P1 - n * P2, z = r * r, k = (((n + shift) % 4) + 4) % 4;
+    const v = k % 2
+      ? 1 - z / 2 * (1 - z / 12 * (1 - z / 30 * (1 - z / 56 * (1 - z / 90 * (1 - z / 132 * (1 - z / 182 * (1 - z / 240)))))))
+      : r * (1 - z / 6 * (1 - z / 20 * (1 - z / 42 * (1 - z / 72 * (1 - z / 110 * (1 - z / 156 * (1 - z / 210)))))));
+    return k < 2 ? v : -v;
+  }
+  const sin = (x) => wave(x, 0), cos = (x) => wave(x, 1);
+
   const K = new Float64Array(4);
   function accel(t1, w1, t2, w2) {
-    const d = t2 - t1, s = Math.sin(d), c = Math.cos(d), s1 = Math.sin(t1), s2 = Math.sin(t2);
+    const d = t2 - t1, s = sin(d), c = cos(d), s1 = sin(t1), s2 = sin(t2);
     const den = 2 - c * c;
     K[0] = (w1 * w1 * s * c + G * s2 * c + w2 * w2 * s - 2 * G * s1) / den;
     K[1] = (-w2 * w2 * s * c + 2 * G * s1 * c - 2 * w1 * w1 * s - 2 * G * s2) / den;
@@ -69,6 +81,8 @@
   function startCard() {
     const root = document.getElementById("pendulum");
     if (!root) return;
+    // Safari can run this script before the stylesheet has arrived, so wait until its colours exist.
+    if (!getComputedStyle(document.documentElement).getPropertyValue("--accent")) { setTimeout(startCard, 30); return; }
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const rod = root.querySelector(".lab__rod"), plot = root.querySelector(".lab__plot");
     const text = (k) => root.querySelector(`[data-lab="${k}"]`);
@@ -107,6 +121,7 @@
       if (n < 100) {
         text("n").textContent = `n = ${n}`;
         text("test").textContent = "Collecting";
+        text("test").classList.remove("is-fail");
         return;
       }
       const out = lagsOut(values);
@@ -203,6 +218,7 @@
       if (hit(e.touches[0]) >= 0) e.preventDefault();
     }, { passive: false });
     rod.addEventListener("pointerdown", (e) => {
+      if (held >= 0 || !e.isPrimary || e.button !== 0 || e.ctrlKey) return; // no second finger, no right-click
       held = hit(e);
       if (held < 0) return;
       rod.setPointerCapture(e.pointerId);
@@ -211,14 +227,15 @@
       dirty = true;
     });
     rod.addEventListener("pointermove", (e) => {
+      if (!e.isPrimary) return;
       if (held < 0) { rod.style.cursor = hit(e) >= 0 ? "grab" : ""; return; }
       const p = local(e), o = held ? joint(live) : [0, 0];
       rod.style.cursor = "grabbing";
       live[held * 2] = Math.atan2(p.x - o[0], p.y - o[1]);
       dirty = true;
     });
-    const release = () => {
-      if (held < 0) return;
+    const release = (e) => {
+      if (held < 0 || !e.isPrimary) return;
       held = -1;
       rod.style.cursor = "";
       reset(live[0] / RAD, live[2] / RAD);
@@ -228,7 +245,7 @@
     buttons.forEach((b) => b.addEventListener("click", () => { held = -1; reset(...b.dataset.start.split(",").map(Number)); }));
 
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }).observe(root);
+      new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; }).observe(root);
     }
 
     function loop(now) {
@@ -251,7 +268,6 @@
     }
 
     reset(90, 180);
-    root.hidden = false;
     requestAnimationFrame(loop);
   }
 

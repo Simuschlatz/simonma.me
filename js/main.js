@@ -6,7 +6,8 @@
 (function () {
   "use strict";
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)"), reduceMotion = motion.matches;
+  motion.addEventListener("change", () => location.reload()); // every animation reads the setting at the start
 
   /* ------------------------------------------------------------------ */
   /* Greeting                                                             */
@@ -284,7 +285,7 @@
       const ctx = flow.getContext("2d"), W = flow.width, H = flow.height;
       // Fade the previous frame a little to leave short comet trails.
       ctx.globalCompositeOperation = "destination-out";
-      ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+      ctx.fillStyle = `rgba(0, 0, 0, ${(1 - Math.pow(0.82, dt * 60)).toFixed(3)})`; // same trail at any refresh rate
       ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
@@ -338,13 +339,14 @@
         if (!waves.length || waves[waves.length - 1].age > 0.35) waves.push({ age: 0 });
       };
       hero.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") pointer = locate(e); });
-      hero.addEventListener("pointerdown", (e) => { if (e.pointerType !== "touch") beat(e); });
+      let kind = ""; // Safari's click event does not say whether it came from a touch, so remember it
+      hero.addEventListener("pointerdown", (e) => { kind = e.pointerType; if (kind !== "touch") beat(e); });
       hero.addEventListener("pointerleave", () => { pointer = null; });
-      hero.addEventListener("click", (e) => { if (e.pointerType === "touch") beat(e); });
+      hero.addEventListener("click", (e) => { if (kind === "touch") beat(e); });
     }
 
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }).observe(flow);
+      new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; }).observe(flow);
     }
 
     function loop(now) {

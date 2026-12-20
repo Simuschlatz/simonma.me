@@ -13,15 +13,20 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Sans+SC:wght@500&family=Noto+Serif+SC:wght@500&display=swap">
+  <!-- The fonts load without holding up the page, in case Google is slow or blocked. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Sans+SC:wght@500&family=Noto+Serif+SC:wght@500&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="css/style.css">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Sans+SC:wght@500&family=Noto+Serif+SC:wght@500&display=swap">
+    <style>.lab, .chips { display: none; }</style>
+  </noscript>
   <script src="js/main.js" defer></script>
   <script src="js/hemocast.js" defer></script>
   <script src="js/pendulum.js" defer></script>
 </head>
 <body>
 
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero" id="top" aria-labelledby="hero-title">
   <canvas class="hero__canvas" id="vessels" aria-hidden="true"></canvas>
   <canvas class="hero__canvas" id="flow" role="img" aria-label="Animated simulation of a branching artery tree with pulsing blood flow"></canvas>
   <div class="hero__scrim" aria-hidden="true"></div>
@@ -39,7 +44,7 @@
       </nav>
     </header>
 
-    <div class="hero__content" id="top">
+    <div class="hero__content">
       <p class="eyebrow">CS at ETH Zurich · Research at Hannover Medical School</p>
       <h1 class="hero__title" id="hero-title" aria-label="Hi, I'm Simon.">
         <span class="greeting" id="greeting" lang="en" aria-hidden="true"><span class="greeting__word accent">Hi</span><span class="greeting__rest">,&#10;I'm Simon.</span></span>
@@ -62,6 +67,13 @@
 
       <article class="card">
         <div class="card__media card__media--frames" id="hemocast" role="img" aria-label="HemoCast workflow: one slice of a brain CT perfusion scan plays as a video, its frames spread out in time, every pixel flows through a network and lands in the forecast frames, and the result plays next to the ground truth">
+          <script>
+            // Hide the still frames while the animation loads; bring them back if it has not started after 10 s.
+            (function (card) {
+              card.classList.add("is-loading");
+              setTimeout(function () { card.classList.remove("is-loading"); }, 10000);
+            })(document.currentScript.parentNode);
+          </script>
           <div class="frames frames--measured">
             <span class="frames__label">Measured</span>
             <div class="frames__strip">
@@ -93,7 +105,10 @@
 
       <article class="card">
         <div class="card__media card__media--cover">
-          <img src="assets/img/alphabing-gameplay.gif" alt="Screen recording of the AlphaBing app: a game of Xiangqi against the AI" loading="lazy" width="600" height="414">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="assets/img/alphabing-still.webp">
+            <img src="assets/img/alphabing-gameplay.gif" alt="Screen recording of the AlphaBing app: a game of Xiangqi against the AI" loading="lazy" width="600" height="414">
+          </picture>
         </div>
         <div class="card__body">
           <p class="card__meta">2022 to 2023 · Open source</p>
@@ -108,7 +123,7 @@
       </article>
 
       <article class="card">
-        <div class="card__media lab" id="pendulum" hidden>
+        <div class="card__media lab" id="pendulum">
           <div class="lab__half">
             <canvas class="lab__rod" role="img" aria-label="Live double pendulum. Drag either weight and let go to start a new run."></canvas>
             <p class="lab__text"><span data-lab="start">Start 90°, 180°</span><span>Drag a weight</span></p>
@@ -168,7 +183,7 @@
     <h2 class="section__title" id="community-title">Things I started or kept running.</h2>
     <div class="community">
       <div><p class="card__meta">2023 to 2024 · Founder</p><h3>Speech and Debate Club</h3><p class="muted">Fifteen students at Perkiomen, twice a week, arguing the side they disagreed with. It still runs under new leadership.</p></div>
-      <div><p class="card__meta">2024 to 2025 · Founder</p><h3>AI Explorers Club</h3><p class="muted">Weekly sessions that took younger students to their first own AI projects.</p></div>
+      <div><p class="card__meta">2024 to 2025 · Founder</p><h3>AI Explorers Club</h3><p class="muted">Weekly sessions that took younger students to their own first AI projects.</p></div>
       <div><p class="card__meta">2025 to 2026 · Junior mentor</p><h3>Jugend forscht</h3><p class="muted">Guided ninth-graders from a first idea to the jury presentation.</p></div>
       <div><p class="card__meta">Off screen</p><h3>Guitar, handball, basketball</h3><p class="muted">Eleven years of handball, three as captain. German, Chinese, English and French.</p></div>
     </div>
