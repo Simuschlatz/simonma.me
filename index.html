@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Simon Ma</title>
-  <meta name="description" content="Simon Ma: computer science at ETH Zurich, deep learning for high-dimensional time-series forecasting, from 4D medical scans to chaotic systems.">
+  <meta name="description" content="Simon Ma studies computer science at ETH Zurich and trains models that forecast brain scans at Hannover Medical School.">
   <meta property="og:title" content="Simon Ma">
-  <meta property="og:description" content="Deep learning for high-dimensional time-series forecasting. CS at ETH Zurich, research at Hannover Medical School.">
+  <meta property="og:description" content="I study computer science at ETH Zurich and train models that forecast brain scans at Hannover Medical School.">
   <meta property="og:url" content="https://simonma.me/">
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://simonma.me/">
@@ -18,13 +18,40 @@
   <link rel="stylesheet" href="css/style.css">
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Sans+SC:wght@500&family=Noto+Serif+SC:wght@500&display=swap">
-    <style>.lab, .chips { display: none; }</style>
+    <style>.lab, .chips, .strings__hint { display: none; }</style>
   </noscript>
   <script src="js/main.js" defer></script>
   <script src="js/hemocast.js" defer></script>
   <script src="js/pendulum.js" defer></script>
+  <script src="js/strings.js" defer></script>
 </head>
 <body>
+
+<header class="site-header">
+  <script>
+    // The menu eases in once the page has loaded, or after 2.5 s if something is slow.
+    (function (header) {
+      const show = () => header.classList.remove("is-waiting");
+      header.classList.add("is-waiting");
+      addEventListener("load", () => setTimeout(show, 400));
+      setTimeout(show, 2500);
+    })(document.currentScript.parentNode);
+  </script>
+  <div class="container site-header__inner">
+    <a class="brand" href="#top" aria-label="Simon Ma, back to top">
+      <!-- The horse (馬, "ma") from Xiangqi -->
+      <svg class="brand__piece" viewBox="0 0 28 28" width="28" height="28" fill="currentColor" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M13.0 19.4Q13.0 19.3 13.0 19.1Q12.5 18.0 12.3 17.4Q12.0 16.8 11.8 16.6Q11.7 16.3 11.6 16.2Q11.5 16.2 11.4 16.2Q11.2 16.2 10.9 16.3Q10.6 16.5 10.6 16.7Q10.6 16.8 10.7 17.0Q11.0 17.5 11.2 18.3Q11.5 19.0 11.7 19.6Q11.9 20.0 12.2 20.0Q12.4 20.0 12.7 19.8Q13.0 19.7 13.0 19.4ZM9.0 16.1Q8.7 16.1 8.6 16.5Q8.2 17.3 7.8 18.2Q7.4 19.1 6.9 19.8Q6.8 20.0 6.8 20.1Q6.8 20.3 7.0 20.5Q7.1 20.6 7.3 20.7Q7.5 20.8 7.6 20.8Q7.8 20.8 8.0 20.5Q8.5 19.7 8.9 18.8Q9.3 18.0 9.6 17.4Q9.8 16.8 9.8 16.6Q9.8 16.4 9.6 16.2Q9.4 16.1 9.2 16.1ZM16.0 18.7Q16.0 18.5 15.7 18.1Q15.4 17.6 15.1 17.1Q14.7 16.5 14.4 16.1Q14.2 15.9 14.0 15.9Q13.8 15.9 13.5 16.0Q13.3 16.2 13.3 16.4Q13.3 16.5 13.3 16.6Q13.4 16.7 13.4 16.7Q13.7 17.2 14.1 17.8Q14.5 18.4 14.7 19.0Q14.9 19.3 15.1 19.3Q15.4 19.3 15.7 19.2Q16.0 19.0 16.0 18.7ZM18.8 18.1Q18.8 18.0 18.6 17.8Q18.4 17.5 18.1 17.1Q17.9 16.7 17.6 16.4Q17.3 16.0 17.1 15.7Q16.8 15.5 16.7 15.5Q16.5 15.5 16.2 15.7Q16.0 15.9 16.0 16.1Q16.0 16.2 16.1 16.4Q16.4 16.8 16.8 17.4Q17.3 17.9 17.5 18.4Q17.6 18.6 17.7 18.7Q17.8 18.8 18.0 18.8Q18.0 18.8 18.2 18.7Q18.4 18.6 18.6 18.4Q18.8 18.3 18.8 18.1ZM13.9 12.7L13.9 14.2L10.8 14.4L10.8 12.9ZM13.9 10.3L13.9 11.7L10.8 11.9L10.8 10.6ZM13.9 8.0L13.9 9.3L10.8 9.5L10.8 8.2ZM18.7 20.1L18.7 20.1Q18.1 19.9 17.7 19.7Q17.2 19.5 16.7 19.3Q16.3 19.2 16.2 19.2Q15.9 19.2 15.9 19.4Q15.9 19.6 16.2 19.9Q16.6 20.3 17.1 20.6Q17.6 21.0 18.1 21.2Q18.6 21.5 18.8 21.5Q19.2 21.5 19.5 21.2Q19.8 21.0 20.0 20.7Q20.1 20.4 20.2 20.1Q20.6 19.1 20.8 17.9Q21.0 16.8 21.1 15.1Q21.1 15.0 21.2 14.9Q21.2 14.8 21.2 14.6Q21.2 14.4 21.0 14.2Q20.7 13.9 20.3 13.9L20.2 13.9L15.2 14.2L15.2 12.7L18.4 12.4Q18.5 12.4 18.5 12.4Q19.0 12.3 19.0 12.1Q19.0 11.9 18.8 11.7Q18.6 11.5 18.4 11.4Q18.2 11.3 18.0 11.3Q17.9 11.3 17.7 11.3Q17.4 11.5 17.0 11.5L15.2 11.6L15.2 10.3L18.3 10.0Q18.6 10.0 18.8 9.9Q18.9 9.8 18.9 9.6Q18.9 9.4 18.7 9.2Q18.5 9.1 18.3 9.0Q18.0 8.9 17.9 8.9Q17.8 8.9 17.7 8.9Q17.5 8.9 17.3 9.0Q17.1 9.0 16.9 9.0L15.2 9.2L15.2 7.9L19.0 7.7Q19.2 7.7 19.4 7.6Q19.6 7.5 19.6 7.3Q19.6 7.1 19.4 6.9Q19.1 6.7 18.9 6.6Q18.6 6.5 18.5 6.5Q18.4 6.5 18.4 6.5Q18.3 6.5 18.2 6.5Q18.0 6.6 17.9 6.6Q17.7 6.7 17.5 6.7L10.8 7.1Q10.3 6.9 10.0 6.8Q9.8 6.7 9.6 6.7Q9.3 6.7 9.3 6.9Q9.3 7.1 9.4 7.2Q9.5 7.6 9.5 8.1L9.4 14.0Q9.4 14.3 9.4 14.6Q9.4 14.9 9.3 15.2Q9.3 15.3 9.3 15.4Q9.3 15.7 9.5 15.8Q9.8 16.0 10.0 16.0Q10.2 16.1 10.3 16.1Q10.8 16.1 10.8 15.6L10.8 15.5L19.8 15.1Q19.7 16.6 19.5 17.8Q19.2 18.9 18.7 20.0Q18.7 20.1 18.7 20.1Z"/></svg>
+      <span class="brand__name">Simon Ma</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#awards">Awards</a>
+      <a href="#path">Path</a>
+      <a class="nav__wide" href="#off-screen">Off-Screen</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
 
 <section class="hero" id="top" aria-labelledby="hero-title">
   <canvas class="hero__canvas" id="vessels" aria-hidden="true"></canvas>
@@ -32,24 +59,12 @@
   <div class="hero__scrim" aria-hidden="true"></div>
 
   <div class="container hero__inner">
-    <header class="site-header">
-      <a class="brand" href="#top">
-        <span class="brand__dot" aria-hidden="true"></span>
-        <span class="brand__name">Simon Ma</span>
-      </a>
-      <nav class="nav" aria-label="Sections">
-        <a href="#work">Work</a>
-        <a href="#awards">Awards</a>
-        <a href="#path">Path</a>
-      </nav>
-    </header>
-
     <div class="hero__content">
       <p class="eyebrow">CS at ETH Zurich · Research at Hannover Medical School</p>
       <h1 class="hero__title" id="hero-title" aria-label="Hi, I'm Simon.">
         <span class="greeting" id="greeting" lang="en" aria-hidden="true"><span class="greeting__word accent">Hi</span><span class="greeting__rest">,&#10;I'm Simon.</span></span>
       </h1>
-      <p class="lede">I build models that forecast high-dimensional time series: video prediction and computer vision on 4D medical scans, backed by the preprocessing pipelines that turn noisy real-world data into something a model can learn from. The same toolkit carries over to any signal that moves in time, from blood flow in the brain to chaotic dynamical systems.</p>
+      <p class="lede">I train models to predict what happens next in high-dimensional data. At the moment that means brain scans of stroke patients, where I forecast how blood moves through the brain. I also like chaotic systems, because they follow exact rules and still look random.</p>
       <div class="actions">
         <a class="btn btn--primary" href="#work">See my work</a>
       </div>
@@ -61,7 +76,7 @@
 
   <section class="section" id="work" aria-labelledby="work-title">
     <p class="section__label">01 / Selected work</p>
-    <h2 class="section__title" id="work-title">Three projects, one line of proof each.</h2>
+    <h2 class="section__title" id="work-title">Projects.</h2>
 
     <div class="cards">
 
@@ -97,9 +112,9 @@
         <div class="card__body">
           <p class="card__meta">2024 to now · Hannover Medical School since 2026</p>
           <h3 class="card__title">HemoCast: forecasting 4D stroke scans</h3>
-          <p class="card__text">CNN- and ViT-based video prediction for CT perfusion: from the first frames of the contrast passage, the networks forecast the remaining ones, so a stroke scan could stop early and use less radiation. I also built the full preprocessing pipeline, from raw DICOM through segmentation, registration and filtering.</p>
-          <p class="card__proof">National winner, AI for Good 2025. Paper in preparation.</p>
-          <p class="card__stack">PyTorch Lightning · CNN · ViT · DICOM</p>
+          <p class="card__text">CT perfusion tracks contrast agent through the brain, and every extra frame means more radiation for the patient. My research asks whether a network can forecast the later frames from the early ones, so that the scan could stop sooner. I treat it as spatio-temporal video prediction with CNNs and vision transformers, and I built the preprocessing from raw DICOM files myself, including segmentation, registration and filtering.</p>
+          <p class="card__proof">It won the national “AI for Good” prize in 2025, and the paper is in preparation.</p>
+          <p class="card__stack"><span>Video Prediction ·</span> <span>CNNs ·</span> <span>Vision Transformers ·</span> <span>Medical Imaging</span></p>
         </div>
       </article>
 
@@ -113,10 +128,10 @@
         <div class="card__body">
           <p class="card__meta">2022 to 2023 · Open source</p>
           <h3 class="card__title">AlphaBing: a self-taught Xiangqi engine</h3>
-          <p class="card__text">A Chinese chess engine I started at fourteen. A 7-block ResNet (256 filters, policy and value heads) guides PUCT tree search and learns by parallel self-play. Beside it, an alpha-beta search with move ordering splits the root moves across CPU cores, and a hybrid agent weighs both.</p>
-          <p class="card__proof">Up to 1.08 M positions a second. Depth 5, a tree of 133 M positions, in under 8 s on 8 cores.</p>
+          <p class="card__text">At fourteen I wanted to build my own AlphaZero for Chinese chess. The original code was never released and training it takes far more hardware than I had, so I designed a smaller residual network that guides the tree search and learns through parallel self-play on a single computer. I then combined it with a classical alpha-beta search, so that each method covers the other's weak points.</p>
+          <p class="card__proof">Its move generator gets through up to 1.08 million positions a second.</p>
           <div class="card__foot">
-            <p class="card__stack">Python · TensorFlow · MCTS · Alpha-beta</p>
+            <p class="card__stack"><span>Self-Play Policy Iteration ·</span> <span>Neural MCTS ·</span> <span>Alpha-Beta Search</span></p>
             <a class="card__link" href="https://github.com/Simuschlatz/AlphaBing">GitHub →</a>
           </div>
         </div>
@@ -126,7 +141,7 @@
         <div class="card__media lab" id="pendulum">
           <div class="lab__half">
             <canvas class="lab__rod" role="img" aria-label="Live double pendulum. Drag either weight and let go to start a new run."></canvas>
-            <p class="lab__text"><span data-lab="start">Start 90°, 180°</span><span>Drag a weight</span></p>
+            <p class="lab__text"><span data-lab="start">Start 90°, 180°</span><span class="lab__hint">Try it out, drag it</span></p>
           </div>
           <div class="lab__half">
             <canvas class="lab__plot" role="img" aria-label="Scatter plot filling up with the pendulum's random numbers, each one plotted against the next"></canvas>
@@ -141,13 +156,13 @@
         <div class="card__body">
           <p class="card__meta">2026 · IB Mathematics HL investigation</p>
           <h3 class="card__title">Chaos as a random number generator</h3>
-          <p class="card__text">A double pendulum, integrated with RK4 at 1 ms steps (Lyapunov exponent λ ≈ 1.3 s⁻¹). I sample ω₂ every 3 s for 5000 s and map the bell-shaped values through their empirical CDF, which makes them uniform by construction. Independence is the real test: autocorrelation over 30 lags against the 95 % band.</p>
-          <p class="card__proof">Passes the autocorrelation test at Δt ≥ 3 s. A non-chaotic pendulum fails.</p>
+          <p class="card__text">A double pendulum is deterministic, yet you cannot predict it for long, because tiny differences in the start grow exponentially. A pseudo-random number generator is just as deterministic, and a new seed changes its whole sequence. I wanted to know how far that parallel goes, so I simulated the pendulum, turned its angular velocity into uniform numbers and tested them for autocorrelation.</p>
+          <p class="card__proof">The numbers pass the test for independence, but only when the pendulum is chaotic.</p>
           <div class="chips" role="group" aria-label="Pendulum start">
             <button class="chip" type="button" data-start="90,180" aria-pressed="true">Chaotic start</button>
             <button class="chip" type="button" data-start="20,20" aria-pressed="false">Calm start</button>
           </div>
-          <p class="card__stack">Python · RK4 · Chaos theory · Autocorrelation</p>
+          <p class="card__stack"><span>Chaos Theory ·</span> <span>Pseudo-Randomness ·</span> <span>Numerical Simulation</span></p>
         </div>
       </article>
 
@@ -171,21 +186,77 @@
     <h2 class="section__title" id="path-title">Education and experience.</h2>
     <ul class="timeline">
       <li><span class="timeline__date">Sep 2026 to now</span><span><strong>BSc Computer Science, ETH Zurich.</strong> <span class="muted">Semester Representative for my cohort.</span></span></li>
-      <li><span class="timeline__date">Feb 2026 to now</span><span><strong>Research Assistant, Neuroradiology, Hannover Medical School.</strong> <span class="muted">Video prediction models for CT perfusion, working towards clinical integration. Publication in progress.</span></span></li>
+      <li><span class="timeline__date">Feb 2026 to now</span><span><strong>Research Assistant, Neuroradiology, Hannover Medical School.</strong> <span class="muted">I continue HemoCast here and work towards using it in the clinic.</span></span></li>
       <li><span class="timeline__date">2024 to 2026</span><span><strong>Heidelberg Life-Science Lab, German Cancer Research Center.</strong> <span class="muted">Machine Learning group (2024 to 2025), then Quantum Physics group (2025 to 2026).</span></span></li>
       <li><span class="timeline__date">2023 to 2024</span><span><strong>Perkiomen School, Pennsylvania, USA.</strong> <span class="muted">Year abroad. 4.0 GPA, Cum Laude, High Honors, AP Scholar with Distinction (7 AP exams).</span></span></li>
       <li><span class="timeline__date">2017 to 2026</span><span><strong>Gymnasium Schillerschule Hannover.</strong> <span class="muted">Dual diploma: Abitur (0.8, 881 of 900 points) and International Baccalaureate. Top of class.</span></span></li>
     </ul>
   </section>
 
-  <section class="section" id="community" aria-labelledby="community-title">
-    <p class="section__label">04 / Community</p>
-    <h2 class="section__title" id="community-title">Things I started or kept running.</h2>
+  <section class="section" id="off-screen" aria-labelledby="off-screen-title">
+    <p class="section__label">04 / Community, sport and music</p>
+    <h2 class="section__title" id="off-screen-title">Off-Screen.</h2>
+
+    <div class="cards">
+
+      <article class="card">
+        <div class="pastime">
+          <svg class="court" viewBox="0 0 320 160" role="img" aria-label="Handball court from above: the ball is passed around the goal area and then shot">
+            <defs>
+              <g id="court-half">
+                <path d="M308 24.5A44.4 44.4 0 0 0 263.6 68.9V91.1A44.4 44.4 0 0 0 308 135.5M256.2 76.3V83.7M308 68.9H315.4V91.1H308"/>
+                <path stroke-dasharray="5 5" d="M286.1 6A66.6 66.6 0 0 0 241.4 68.9V91.1A66.6 66.6 0 0 0 286.1 154"/>
+              </g>
+            </defs>
+            <path d="M12 6H308V154H12ZM160 6V154"/>
+            <use href="#court-half"/>
+            <use href="#court-half" transform="translate(320 0) scale(-1 1)"/>
+            <g class="court__team">
+              <circle cx="298" cy="16" r="4"/><circle cx="230" cy="36" r="4"/><circle cx="214" cy="80" r="4"/>
+              <circle cx="230" cy="124" r="4"/><circle cx="298" cy="144" r="4"/><circle cx="258" cy="58" r="4"/>
+            </g>
+            <circle class="court__ball" cx="221" cy="80" r="3.5"/>
+          </svg>
+        </div>
+        <div class="card__body">
+          <p class="card__meta">Eleven years</p>
+          <h3 class="card__title">Handball</h3>
+          <p class="card__text">I captained my club team in Hannover for three years, played for the regional selection and was top scorer of our league in 2023.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="pastime">
+          <canvas class="strings" id="strings" role="img" aria-label="Six guitar strings that ring when you move across them"></canvas>
+          <p class="lab__text strings__hint" aria-hidden="true">Strum the strings</p>
+        </div>
+        <div class="card__body">
+          <p class="card__meta">Guitar and singing</p>
+          <h3 class="card__title">Music</h3>
+          <p class="card__text">Playing guitar and singing with others is one of my favorite ways to connect with people.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <ul class="pastime languages">
+          <li><span lang="zh">中文</span><span>Chinese, native</span></li>
+          <li><span lang="de">Deutsch</span><span>German, native</span></li>
+          <li><span>English</span><span>C2</span></li>
+          <li><span lang="fr">Français</span><span>French, B1</span></li>
+        </ul>
+        <div class="card__body">
+          <p class="card__meta">TOEFL 113/120 · Duolingo 155/160</p>
+          <h3 class="card__title">Languages</h3>
+          <p class="card__text">I grew up in Hannover with Chinese at home and German outside it. For ten years I also spent every Saturday at Chinese school.</p>
+        </div>
+      </article>
+
+    </div>
+
     <div class="community">
-      <div><p class="card__meta">2023 to 2024 · Founder</p><h3>Speech and Debate Club</h3><p class="muted">Fifteen students at Perkiomen, twice a week, arguing the side they disagreed with. It still runs under new leadership.</p></div>
-      <div><p class="card__meta">2024 to 2025 · Founder</p><h3>AI Explorers Club</h3><p class="muted">Weekly sessions that took younger students to their own first AI projects.</p></div>
-      <div><p class="card__meta">2025 to 2026 · Junior mentor</p><h3>Jugend forscht</h3><p class="muted">Guided ninth-graders from a first idea to the jury presentation.</p></div>
-      <div><p class="card__meta">Off screen</p><h3>Guitar, handball, basketball</h3><p class="muted">Eleven years of handball, three as captain. German, Chinese, English and French.</p></div>
+      <div><p class="card__meta">2023 to 2024 · Founder</p><h3>Speech and Debate Club</h3><p class="muted">I founded the club at Perkiomen to get people with different views talking to each other. It still runs today.</p></div>
+      <div><p class="card__meta">2024 to 2025 · Founder</p><h3>AI Explorers Club</h3><p class="muted">I met eight students every week and wrote the curriculum, which covered how AI works, what it can do and the ethics around it. It ended with projects of their own.</p></div>
+      <div><p class="card__meta">2025 to 2026 · Junior mentor</p><h3>Jugend forscht</h3><p class="muted">I helped ninth-graders find a topic, work it out and present it to the jury.</p></div>
     </div>
   </section>
 

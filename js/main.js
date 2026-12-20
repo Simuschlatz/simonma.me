@@ -93,8 +93,7 @@
     if (!vessels || !flow) return;
 
     let paths = null, parts = [], w0 = 1, dpr = 1, v0 = 1, rnd = Math.random;
-    let visible = true, last = 0, clock = 0;
-    let tree = [], reach = 1;              // branches and longest root-to-tip distance
+    let visible = true, last = 0, tree = [];
     // Light on the vessels, drawn fresh every frame on its own layer between tree and particles.
     const glow = document.createElement("canvas");
     glow.setAttribute("aria-hidden", "true");
@@ -102,7 +101,7 @@
     flow.parentNode.insertBefore(glow, flow);
     let pointer = null, lit = false;       // cursor in canvas pixels; whether the glow layer has anything on it
     const hover = { x: 0, y: 0, f: 0 };    // light that trails the cursor; f is its strength, 0 to 1
-    let flares = [], waves = [];           // presses { x, y, age } and pulses from the roots { age }
+    let beats = [0];                       // age in seconds of each running heartbeat, newest last
 
     function build(W, H) {
       rnd = mulberry32(11);
@@ -111,7 +110,7 @@
 
       // Recursive branching: each segment is a slightly wobbling polyline;
       // children narrow (~Murray's law) and lean back toward "up".
-      const grow = (x, y, ang, len, w, depth, chain, dist) => {
+      const grow = (x, y, ang, len, w, depth, chain) => {
         const pts = [[x, y]];
         let cx = x, cy = y, a = ang;
         for (let q = 0; q < 6; q++) {
@@ -120,7 +119,7 @@
           cy += (Math.sin(a) * len) / 6;
           pts.push([cx, cy]);
         }
-        const br = { pts, w, dist, seg: len / 6 }; // dist: path length from the root
+        const br = { pts, w, seg: len / 6 };
         branches.push(br);
         const path = chain.concat([br]);
         if (depth >= 8 || len < 5 * dpr) { leaves.push(path); return; }
@@ -131,7 +130,7 @@
           let ca = a + off * spread * (0.6 + rnd() * 0.6);
           ca = ca * 0.9 + (-Math.PI / 2) * 0.1;
           ca = Math.max(-Math.PI + 0.2, Math.min(-0.2, ca));
-          grow(cx, cy, ca, len * (0.7 + rnd() * 0.14), w * (0.7 + rnd() * 0.08), depth + 1, path, dist + len);
+          grow(cx, cy, ca, len * (0.7 + rnd() * 0.14), w * (0.7 + rnd() * 0.08), depth + 1, path);
         }
       };
 
@@ -141,9 +140,8 @@
       const mix = (narrow, full) => narrow + (full - narrow) * t;
       const mid = mix(0.5, 0.74), gap = Math.min(mix(0.3, 0.41) * H, mix(0.34, 0.19) * W) / W;
       const roots = [[mid - gap, -1.85, 0.2], [mid, -1.62, 0.24], [mid + Math.min(0.18 * H, 0.27 * W) / W, -1.46, 0.21]];
-      roots.forEach((r) => grow(W * r[0], H + 10 * dpr, r[1], H * r[2], w0, 0, [], 0));
+      roots.forEach((r) => grow(W * r[0], H + 10 * dpr, r[1], H * r[2], w0, 0, []));
       tree = branches;
-      reach = Math.max(...branches.map((br) => br.dist + br.seg * 6));
 
       // Flatten every root-to-leaf path into arrays particles can walk along.
       paths = leaves.map((path) => {
@@ -210,24 +208,21 @@
     }
 
     const smooth = (f) => (f <= 0 ? 0 : f >= 1 ? 1 : f * f * (3 - 2 * f));
-    const spot = (x, y, p, radius) => smooth(1 - Math.hypot(x - p.x, y - p.y) / radius); // 1 at p, 0 outside
-    const swell = (age, rise, fall) => smooth(age / rise) * smooth(1 - (age - rise) / fall); // quick in, slow out
-    const FLARE = { rise: 0.12, fall: 1.3 };
-    const PULSE = { speed: 0.85, head: 0.14, tail: 0.55 }; // in hero heights (per second)
+    // Brightness of the cursor light at a point, 0 to 0.5.
+    const light = (x, y, H) => 0.5 * hover.f * smooth(1 - Math.hypot(x - hover.x, y - hover.y) / (0.32 * H));
 
-    // Brightness, 0 to 1, at a point that lies d along its vessel from the root.
-    function light(x, y, d, H) {
-      let dark = 1 - 0.5 * hover.f * spot(x, y, hover, 0.32 * H);
-      for (const p of flares) dark *= 1 - 0.8 * p.f * spot(x, y, p, p.r * H);
-      for (const w of waves) {
-        const lag = (w.at - d) / H; // behind the front if positive
-        dark *= 1 - 0.75 * w.f * smooth(lag < 0 ? 1 + lag / PULSE.head : 1 - lag / PULSE.tail);
-      }
-      return 1 - dark;
+    // Strength of the heartbeat, 0 to 1. The heart beats twice in three seconds, and a press adds one more
+    // beat of the same shape. Overlapping beats take the stronger one, so the flow never jumps.
+    const BEAT = { every: 1.5, lasts: 0.6 };
+    function heart(dt) {
+      beats = beats.map((age) => age + dt);
+      const newest = beats[beats.length - 1];
+      if (newest >= BEAT.every) beats.push(newest - BEAT.every);
+      beats = beats.filter((age, i) => age < BEAT.lasts || i === beats.length - 1);
+      return Math.max(...beats.map((age) => (age < BEAT.lasts ? Math.sin((Math.PI * age) / BEAT.lasts) ** 4 : 0)));
     }
 
-    // Move the lights along and draw them. Nothing carries over from the last frame, so brightness
-    // follows the curves above exactly.
+    // Move the cursor light along and draw it. Nothing carries over from the last frame, so it never builds up.
     function shine(W, H, dt) {
       const ctx = glow.getContext("2d");
       if (pointer) {
@@ -236,28 +231,15 @@
         hover.y += (pointer.y - hover.y) * follow;
       }
       hover.f += ((pointer ? 1 : 0) - hover.f) * (1 - Math.exp(-dt / 0.28));
-      for (const p of flares) {
-        p.age += dt;
-        p.f = swell(p.age, FLARE.rise, FLARE.fall);
-        p.r = 0.26 + 0.16 * (1 - Math.exp(-p.age / 0.4)); // spreads, slowing down
-      }
-      for (const w of waves) {
-        w.age += dt;
-        w.at = (0.1 + PULSE.speed * w.age) * H; // starts just above the fold, not below it
-        w.f = smooth(w.age / 0.2);
-      }
-      flares = flares.filter((p) => p.age < FLARE.rise + FLARE.fall);
-      waves = waves.filter((w) => w.at < reach + PULSE.tail * H);
-
       if (lit) ctx.clearRect(0, 0, W, H);
-      lit = hover.f > 0.01 || flares.length > 0 || waves.length > 0;
+      lit = hover.f > 0.01;
       if (!lit) return;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       const tone = (f) => `rgba(255, ${Math.round(70 + 90 * f)}, ${Math.round(56 + 54 * f)}, ${(0.9 * f).toFixed(3)})`;
       for (const br of tree) {
         const p = br.pts, size = (6 * br.seg) / H; // short twigs need fewer samples
-        const f = (size < 0.025 ? [3] : size < 0.06 ? [0, 6] : [0, 2, 4, 6]).map((q) => light(p[q][0], p[q][1], br.dist + br.seg * q, H));
+        const f = (size < 0.025 ? [3] : size < 0.06 ? [0, 6] : [0, 2, 4, 6]).map((q) => light(p[q][0], p[q][1], H));
         const high = Math.max(...f), low = Math.min(...f);
         if (high < 0.012) continue;
         // One stroke per vessel, shaded along its length, so no joints show.
@@ -289,14 +271,12 @@
       ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
-      // Heartbeat: a sharp positive lobe ~1 Hz.
-      const beat = Math.max(0, Math.sin(clock * 6.6));
-      const pulse = 0.45 + 1.15 * beat ** 4;
+      const pulse = 0.45 + 1.15 * heart(dt);
       shine(W, H, dt);
       const settle = 1 - Math.exp(-dt / 0.3);
       for (const pt of parts) {
         const P = paths[pt.p];
-        const target = lit && pt.px >= 0 ? light(pt.px, pt.py, pt.s, H) : 0;
+        const target = lit && pt.px >= 0 ? light(pt.px, pt.py, H) : 0;
         pt.lift += (target - pt.lift) * settle; // blood speeds up and calms down gradually
         const lift = pt.lift;
         pt.s += v0 * (0.22 + 0.78 * (P.ws[pt.k] / w0)) * (pulse + 0.9 * lift) * dt; // faster in big vessels
@@ -324,8 +304,8 @@
       ctx.globalCompositeOperation = "source-over";
     }
 
-    // Hover lights nearby vessels and speeds them up. A press flares the vessels under it at once and
-    // sends a pulse up from the roots. Touch waits for the tap, so scrolling does not set it off.
+    // Hover lights nearby vessels and speeds them up. A press makes the heart beat at once.
+    // Touch waits for the tap, so scrolling does not set it off.
     const hero = flow.parentNode;
     if (!reduceMotion) {
       const locate = (e) => {
@@ -333,10 +313,7 @@
         return { x: (e.clientX - b.left) * dpr, y: (e.clientY - b.top) * dpr };
       };
       const beat = (e) => {
-        if (e.button !== 0 || e.target.closest("a, button")) return;
-        flares.push(Object.assign(locate(e), { age: 0 }));
-        // Quick clicks all flare, but share a pulse, so no pulse has to be cut short.
-        if (!waves.length || waves[waves.length - 1].age > 0.35) waves.push({ age: 0 });
+        if (e.button === 0 && !e.target.closest("a, button")) beats.push(0);
       };
       hero.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") pointer = locate(e); });
       let kind = ""; // Safari's click event does not say whether it came from a touch, so remember it
@@ -353,7 +330,6 @@
       requestAnimationFrame(loop);
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
       last = now;
-      clock += dt;
       const rebuilt = fit();
       if (reduceMotion) {
         if (rebuilt) { step(0); step(0.02); } // one still frame of particles
@@ -363,6 +339,23 @@
     }
     requestAnimationFrame(loop);
   }
+
+  // The fixed menu gets a soft backdrop once the page has scrolled, and marks the section being read:
+  // the last one whose top has passed 40% of the window, or the contact section at the very bottom.
+  const header = document.querySelector(".site-header");
+  const links = [...header.querySelectorAll(".nav a")];
+  const sections = links.map((a) => document.querySelector(a.hash));
+  function follow() {
+    header.classList.toggle("is-scrolled", window.scrollY > 24);
+    const atEnd = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    const line = 0.4 * window.innerHeight;
+    const now = atEnd ? links.length - 1 : sections.reduce((found, s, i) => (s.getBoundingClientRect().top <= line ? i : found), -1);
+    links.forEach((a, i) => { if (i === now) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  }
+  window.addEventListener("scroll", follow, { passive: true });
+  window.addEventListener("resize", follow);
+  window.addEventListener("load", follow);
+  follow();
 
   startGreeting();
   startFlow();

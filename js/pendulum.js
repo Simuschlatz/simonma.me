@@ -87,6 +87,7 @@
     const C = { accent: color("--accent"), text: color("--text"), dim: color("--dim"), line: color("--line-strong") };
 
     let start, live, fast, fastSteps, samples, values, trail, held = -1;
+    let tried = false; // until the first drag, a ring around the outer weight invites one
     let dirty = true, visible = true, last = 0, owed = 0, shown = 0;
 
     function reset(deg1, deg2) {
@@ -114,14 +115,14 @@
     function report() {
       const n = samples.length;
       if (n < 100) {
-        text("n").textContent = `n = ${n}`;
+        text("n").textContent = `${n} numbers`;
         text("test").textContent = "Collecting";
         text("test").classList.remove("is-fail");
         return;
       }
       const out = lagsOut(values);
-      text("n").textContent = `n = ${n}, Δt = 3 s`;
-      text("test").textContent = (n < N ? "" : out <= 3 ? "Pass: " : "Fail: ") + `${out}/${LAGS} lags out`;
+      text("n").textContent = `${n} numbers`;
+      text("test").textContent = n < N ? "Testing" : out <= 3 ? "No pattern found" : "Pattern found";
       text("test").classList.toggle("is-fail", n >= N && out > 3);
     }
 
@@ -177,6 +178,13 @@
       dot([cx, cy], 2.5, C.dim);
       dot(a, held === 0 ? 7 : 5.5, C.text);
       dot(b, held === 1 ? 7 : 5.5, C.accent);
+      if (tried) return;
+      const f = reduceMotion ? 0.4 : (performance.now() / 1800) % 1;
+      ctx.strokeStyle = C.accent;
+      ctx.globalAlpha = 0.8 * (1 - f);
+      ctx.lineWidth = 1.5 * u;
+      ctx.beginPath(); ctx.arc(b[0], b[1], (6 + 14 * f) * u, 0, 7); ctx.stroke();
+      ctx.globalAlpha = 1;
     }
 
     function drawPlot() {
@@ -216,6 +224,7 @@
       if (held >= 0 || !e.isPrimary || e.button !== 0 || e.ctrlKey) return; // no second finger, no right-click
       held = hit(e);
       if (held < 0) return;
+      tried = true;
       rod.setPointerCapture(e.pointerId);
       live[1] = live[3] = 0;
       trail = [];
