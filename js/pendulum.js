@@ -49,18 +49,13 @@
 
   /* ---------- Numbers and tests ---------- */
 
-  // Histogram equalisation: rank / n, scaled to 0..255.
+  // Histogram equalisation: rank / n, scaled to 0..255. The result is uniform whatever goes in, so a
+  // uniformity test would say nothing; only independence is tested.
   function equalise(samples) {
     const n = samples.length, out = new Array(n);
     samples.map((_, i) => i).sort((i, j) => samples[i] - samples[j] || i - j)
       .forEach((i, rank) => { out[i] = Math.floor((rank / n) * 256); });
     return out;
-  }
-
-  function chiSquared(v) {
-    const bins = new Array(16).fill(0), e = v.length / 16;
-    v.forEach((x) => { bins[x >> 4]++; });
-    return bins.reduce((sum, o) => sum + ((o - e) * (o - e)) / e, 0);
   }
 
   // How many of the first 30 autocorrelation lags leave the 95 % band. Up to 3 is a pass.
@@ -125,7 +120,7 @@
         return;
       }
       const out = lagsOut(values);
-      text("n").textContent = `n = ${n}, χ² = ${chiSquared(values).toFixed(1)}`;
+      text("n").textContent = `n = ${n}, Δt = 3 s`;
       text("test").textContent = (n < N ? "" : out <= 3 ? "Pass: " : "Fail: ") + `${out}/${LAGS} lags out`;
       text("test").classList.toggle("is-fail", n >= N && out > 3);
     }

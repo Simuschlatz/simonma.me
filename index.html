@@ -95,11 +95,11 @@
           <canvas class="frames__canvas"></canvas>
         </div>
         <div class="card__body">
-          <p class="card__meta">2024 to now · Hannover Medical School</p>
+          <p class="card__meta">2024 to now · Hannover Medical School since 2026</p>
           <h3 class="card__title">HemoCast: forecasting 4D stroke scans</h3>
-          <p class="card__text">Video-prediction networks that watch the first part of a CT perfusion scan and forecast the rest, aiming at shorter stroke scans with less radiation. Research at the Department of Neuroradiology, Hannover Medical School.</p>
+          <p class="card__text">CNN- and ViT-based video prediction for CT perfusion: from the first frames of the contrast passage, the networks forecast the remaining ones, so a stroke scan could stop early and use less radiation. I also built the full preprocessing pipeline, from raw DICOM through segmentation, registration and filtering.</p>
           <p class="card__proof">National winner, AI for Good 2025. Paper in preparation.</p>
-          <p class="card__stack">PyTorch Lightning · Video prediction · DICOM</p>
+          <p class="card__stack">PyTorch Lightning · CNN · ViT · DICOM</p>
         </div>
       </article>
 
@@ -113,10 +113,10 @@
         <div class="card__body">
           <p class="card__meta">2022 to 2023 · Open source</p>
           <h3 class="card__title">AlphaBing: a self-taught Xiangqi engine</h3>
-          <p class="card__text">A Chinese chess engine I started at fourteen. It combines AlphaZero-style neural tree search with parallel alpha-beta search, and learns by self-play on an ordinary laptop.</p>
-          <p class="card__proof">Up to 1.08 M positions a second. Depth-5 search in under 8 s.</p>
+          <p class="card__text">A Chinese chess engine I started at fourteen. A 7-block ResNet (256 filters, policy and value heads) guides PUCT tree search and learns by parallel self-play. Beside it, an alpha-beta search with move ordering splits the root moves across CPU cores, and a hybrid agent weighs both.</p>
+          <p class="card__proof">Up to 1.08 M positions a second. Depth 5, a tree of 133 M positions, in under 8 s on 8 cores.</p>
           <div class="card__foot">
-            <p class="card__stack">Python · RL · Game-tree search</p>
+            <p class="card__stack">Python · TensorFlow · MCTS · Alpha-beta</p>
             <a class="card__link" href="https://github.com/Simuschlatz/AlphaBing">GitHub →</a>
           </div>
         </div>
@@ -141,13 +141,13 @@
         <div class="card__body">
           <p class="card__meta">2026 · IB Mathematics HL investigation</p>
           <h3 class="card__title">Chaos as a random number generator</h3>
-          <p class="card__text">I simulated a double pendulum with RK4, measured its Lyapunov exponent at about 1.3 per second, and sampled its motion as random numbers. Then I tested them like any generator: χ² for uniformity, autocorrelation for independence.</p>
-          <p class="card__proof">Passes both tests at Δt ≥ 3 s. A non-chaotic pendulum fails.</p>
+          <p class="card__text">A double pendulum, integrated with RK4 at 1 ms steps (Lyapunov exponent λ ≈ 1.3 s⁻¹). I sample ω₂ every 3 s for 5000 s and map the bell-shaped values through their empirical CDF, which makes them uniform by construction. Independence is the real test: autocorrelation over 30 lags against the 95 % band.</p>
+          <p class="card__proof">Passes the autocorrelation test at Δt ≥ 3 s. A non-chaotic pendulum fails.</p>
           <div class="chips" role="group" aria-label="Pendulum start">
             <button class="chip" type="button" data-start="90,180" aria-pressed="true">Chaotic start</button>
             <button class="chip" type="button" data-start="20,20" aria-pressed="false">Calm start</button>
           </div>
-          <p class="card__stack">Python · RK4 · Statistical testing</p>
+          <p class="card__stack">Python · RK4 · Chaos theory · Autocorrelation</p>
         </div>
       </article>
 
@@ -171,10 +171,10 @@
     <h2 class="section__title" id="path-title">Education and experience.</h2>
     <ul class="timeline">
       <li><span class="timeline__date">Sep 2026 to now</span><span><strong>BSc Computer Science, ETH Zurich.</strong> <span class="muted">Semester Representative for my cohort.</span></span></li>
-      <li><span class="timeline__date">Feb 2026 to now</span><span><strong>Research Assistant, Neuroradiology, Hannover Medical School.</strong> <span class="muted">Video-prediction models for CT perfusion, evaluated for clinical use.</span></span></li>
-      <li><span class="timeline__date">2024 to 2026</span><span><strong>Heidelberg Life-Science Lab, German Cancer Research Center.</strong> <span class="muted">Machine learning group, then quantum physics group.</span></span></li>
-      <li><span class="timeline__date">2023 to 2024</span><span><strong>Perkiomen School, Pennsylvania, USA.</strong> <span class="muted">Year abroad. 4.0 GPA, top of class, Cum Laude, AP Scholar with Distinction.</span></span></li>
-      <li><span class="timeline__date">2017 to 2026</span><span><strong>Gymnasium Schillerschule Hannover.</strong> <span class="muted">Abitur and International Baccalaureate. Top of class with 881 of 900 points.</span></span></li>
+      <li><span class="timeline__date">Feb 2026 to now</span><span><strong>Research Assistant, Neuroradiology, Hannover Medical School.</strong> <span class="muted">Video prediction models for CT perfusion, working towards clinical integration. Publication in progress.</span></span></li>
+      <li><span class="timeline__date">2024 to 2026</span><span><strong>Heidelberg Life-Science Lab, German Cancer Research Center.</strong> <span class="muted">Machine Learning group (2024 to 2025), then Quantum Physics group (2025 to 2026).</span></span></li>
+      <li><span class="timeline__date">2023 to 2024</span><span><strong>Perkiomen School, Pennsylvania, USA.</strong> <span class="muted">Year abroad. 4.0 GPA, Cum Laude, High Honors, AP Scholar with Distinction (7 AP exams).</span></span></li>
+      <li><span class="timeline__date">2017 to 2026</span><span><strong>Gymnasium Schillerschule Hannover.</strong> <span class="muted">Dual diploma: Abitur (0.8, 881 of 900 points) and International Baccalaureate. Top of class.</span></span></li>
     </ul>
   </section>
 
