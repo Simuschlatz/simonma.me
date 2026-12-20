@@ -353,9 +353,22 @@
       draw(clock);
     };
     requestAnimationFrame(loop);
+    // Captions use a fallback font until the real one arrives; the single still has to be redrawn for it.
+    if (reduceMotion) document.fonts.load('11px "IBM Plex Mono"').then(() => { layout(); draw(STILL); }, () => {});
   }
 
-  // The still frames in the HTML stay up until the sheet and the caption font are ready.
-  sheet.src = "assets/img/hemocast-frames.webp";
-  Promise.all([sheet.decode(), document.fonts.load('11px "IBM Plex Mono"').catch(() => {})]).then(() => { makeGrains(); start(); }).catch(() => {});
+  // The card stays black while the sheet loads. A failed download is tried again. The still frames in
+  // the HTML return only if the animation cannot start, or has not started after a while.
+  const stills = (shown) => root.classList.toggle("is-loading", !shown);
+  function load(attempt) {
+    sheet.onload = () => {
+      try { makeGrains(); } catch (e) { stills(true); return; } // pixels cannot be read, e.g. opened as a file
+      start();
+    };
+    sheet.onerror = () => { if (attempt < 5) setTimeout(load, 400 * 2 ** attempt, attempt + 1); };
+    sheet.src = "assets/img/hemocast-frames.webp" + (attempt ? `?retry=${attempt}` : "");
+  }
+  stills(false);
+  setTimeout(stills, 10000, true);
+  load(0);
 })();

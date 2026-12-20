@@ -157,6 +157,7 @@ img { max-width: 100%; display: block; }
 .frames__label { padding-top: 6px; border-top: 2px solid var(--muted); color: var(--muted); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
 .frames--forecast .frames__label { border-top: 2px dashed var(--forecast); color: var(--forecast); }
 .frames__canvas { display: none; }
+.is-loading .frames { visibility: hidden; }
 .is-live .frames { display: none; }
 .is-live .frames__canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 
