@@ -1,5 +1,8 @@
 // Six guitar strings on the guitar card. Crossing one with the cursor or a finger plucks it, and it
 // rings with its first three harmonics until it fades. Frets sit at their real distances.
+// With the sound switched on, each pluck also plays the string's note in standard tuning, made by the
+// Karplus-Strong method: a short burst of noise circulates in a delay line one period long, and a gentle
+// low-pass on every pass turns it into a decaying plucked tone.
 
 (function () {
   "use strict";
@@ -14,7 +17,65 @@
 
   const level = (i) => H * (0.14 + 0.144 * i);
 
+  /* ---------- Sound (off until the visitor switches it on) ---------- */
+
+  const NOTES = [329.63, 246.94, 196.0, 146.83, 110.0, 82.41]; // top to bottom: high E, B, G, D, A, low E
+  let audio = null, out = null, soundOn = false;
+  const voices = [], tones = new Map();
+
+  // One plucked tone, rendered once per string and pluck position and then reused. The buffer's sample
+  // rate is chosen so one period is exactly the delay line plus the half sample the averaging adds,
+  // which keeps every string in tune.
+  function tone(i, at) {
+    const key = i * 10 + Math.round(Math.min(0.5, at) * 4); // three pluck positions per string are enough
+    if (tones.has(key)) return tones.get(key);
+    const hz = NOTES[i], N = Math.round(44100 / hz), rate = hz * (N + 0.5), len = Math.round(rate * 3.2); // the averaging adds half a sample
+    const buf = audio.createBuffer(1, len, rate), y = buf.getChannelData(0);
+    const cut = Math.max(1, Math.round(N * Math.max(0.08, Math.min(0.5, at)))); // where it is plucked shapes the tone
+    let lp = 0;
+    for (let n = 0; n < N; n++) { lp += 0.5 * (Math.random() * 2 - 1 - lp); y[n] = lp; } // a soft, fingertip burst
+    for (let n = N - 1; n >= cut; n--) y[n] -= y[n - cut];
+    const keep = Math.pow(0.001, 1 / (hz * (2.6 + 0.35 * i))); // dies away by 60 dB in 2.6 s (high E) to 4.4 s (low E)
+    for (let n = N; n < len; n++) y[n] = keep * 0.5 * (y[n - N] + (n > N ? y[n - N - 1] : 0));
+    let peak = 0;
+    for (let n = 0; n < len; n++) peak = Math.max(peak, Math.abs(y[n]));
+    const tail = Math.round(rate * 0.4);
+    for (let n = 0; n < len; n++) y[n] = (y[n] / peak) * Math.min(1, (len - n) / tail); // fades out instead of stopping
+    tones.set(key, buf);
+    return buf;
+  }
+
+  function sound(i, at, amp) {
+    if (!soundOn || audio.state !== "running") return;
+    const now = audio.currentTime, old = voices[i];
+    if (old) { old.gain.gain.setTargetAtTime(0, now, 0.015); old.src.stop(now + 0.1); } // a string plays one note at a time
+    const src = audio.createBufferSource(), gain = audio.createGain();
+    src.buffer = tone(i, at);
+    gain.gain.value = 0.22 * amp;
+    src.connect(gain).connect(out);
+    src.start(now);
+    voices[i] = { src, gain };
+  }
+
+  function toggleSound(button) {
+    if (!audio) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audio = new AC();
+      const body = audio.createBiquadFilter(); // takes the edge off, like a wooden body
+      body.type = "lowpass"; body.frequency.value = 4200;
+      const limit = audio.createDynamicsCompressor(); // a fast strum stays below clipping
+      out = audio.createGain();
+      out.connect(body).connect(limit).connect(audio.destination);
+    }
+    soundOn = !soundOn;
+    if (soundOn) audio.resume();
+    button.setAttribute("aria-pressed", String(soundOn));
+    button.querySelector(".strings__sound-label").textContent = soundOn ? "Sound on" : "Sound off";
+  }
+
   function pluck(i, at, amp) {
+    if (audio) sound(i, at, amp);
     if (reduceMotion) return;
     Object.assign(strings[i], { at: Math.max(0.06, Math.min(0.94, at)), amp, age: 0 });
     if (!running) { running = true; last = 0; requestAnimationFrame(frame); }
@@ -113,6 +174,12 @@
       strings.forEach((s, i) => setTimeout(() => pluck(5 - i, 0.3, 0.8), 300 + 90 * i));
     }, { threshold: 0.7 });
     seen.observe(canvas);
+
+    const button = document.querySelector(".strings__sound");
+    if (button && (window.AudioContext || window.webkitAudioContext)) {
+      button.hidden = false;
+      button.addEventListener("click", () => toggleSound(button));
+    }
   }
   start();
 })();
