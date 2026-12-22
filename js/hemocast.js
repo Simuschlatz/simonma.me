@@ -344,11 +344,11 @@
 
   function start() {
     // Safari can run this script before the stylesheet has arrived, so wait until its colours exist.
-    if (!css.getPropertyValue("--accent")) { setTimeout(start, 30); return; }
-    WARM.push(...rgb("--accent"));
-    COOL.push(...rgb("--forecast"));
-    TEXT.push(...rgb("--text"));
-    MUTED.push(...rgb("--muted"));
+    if (!css.getPropertyValue("--panel-accent")) { setTimeout(start, 30); return; }
+    WARM.push(...rgb("--panel-accent")); // the panel is black in both themes
+    COOL.push(...rgb("--panel-forecast"));
+    TEXT.push(...rgb("--panel-text"));
+    MUTED.push(...rgb("--panel-muted"));
     root.classList.add("is-live");
     let visible = true, clock = 0, last = 0;
     if ("IntersectionObserver" in window) {

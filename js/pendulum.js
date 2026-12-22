@@ -77,14 +77,14 @@
     const root = document.getElementById("pendulum");
     if (!root) return;
     // Safari can run this script before the stylesheet has arrived, so wait until its colours exist.
-    if (!getComputedStyle(document.documentElement).getPropertyValue("--accent")) { setTimeout(startCard, 30); return; }
+    if (!getComputedStyle(document.documentElement).getPropertyValue("--panel-accent")) { setTimeout(startCard, 30); return; }
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const rod = root.querySelector(".lab__rod"), plot = root.querySelector(".lab__plot");
     const text = (k) => root.querySelector(`[data-lab="${k}"]`);
     const buttons = Array.from(document.querySelectorAll("[data-start]"));
     const css = getComputedStyle(document.documentElement);
     const color = (name) => css.getPropertyValue(name).trim();
-    const C = { accent: color("--accent"), text: color("--text"), dim: color("--dim"), line: color("--line-strong") };
+    const C = { accent: color("--panel-accent"), text: color("--panel-text"), dim: color("--panel-dim"), line: color("--panel-line") }; // black panel in both themes
 
     let start, live, fast, fastSteps, samples, values, trail, held = -1;
     let tried = false; // until the first drag, a ring around the outer weight invites one

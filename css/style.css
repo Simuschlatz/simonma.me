@@ -1,16 +1,31 @@
-/* simonma.me — one dark theme on purpose: the hero is a glowing vessel simulation. */
+/* simonma.me: dark and light themes, following the system unless the visitor picks one (js/theme.js).
+   The black panels around the animations stay dark in both. */
 
 :root {
+  color-scheme: dark;
   --bg: #07080C;
-  --surface: #0D1017;
+  --surface: #1B1D22;     /* cards: a step lighter than the page and clearly not the black panels */
   --line: #1F2533;
   --line-strong: #3A4256;
   --text: #ECEEF3;
+  --text-strong: #FFFFFF;
   --muted: #A3ACBD;
   --dim: #8A93A6;
   --accent: #FF6B3D;      /* warm "blood" accent: buttons, proof lines, greeting word */
   --on-accent: #0A0B10;   /* dark text on accent passes contrast; white does not */
   --forecast: #4CC9F0;    /* cool counterpart: anything "predicted" */
+  --cursor-ring: rgba(236, 238, 243, 0.85); /* --text, slightly see-through */
+  --cursor-edge: rgba(7, 8, 12, 0.5);      /* dark edge so the cursor shows on light images too */
+  --cursor-fill: rgba(255, 107, 61, 0.14); /* --accent, faint */
+  --cursor-ring-panel: rgba(236, 238, 243, 0.85); /* over the dark panels, in both themes */
+  /* Panels: the black frames around the animations, the same in both themes. Their scripts read these. */
+  --panel: #000000;
+  --panel-text: #ECEEF3;
+  --panel-muted: #A3ACBD;
+  --panel-dim: #8A93A6;
+  --panel-line: #3A4256;
+  --panel-accent: #FF6B3D;
+  --panel-forecast: #4CC9F0;
 
   --font-display: "Space Grotesk", "Noto Sans SC", system-ui, sans-serif;
   --font-accent: "Cormorant Garamond", Georgia, serif;   /* italic highlights, via .accent */
@@ -20,6 +35,44 @@
 
   --gutter: clamp(20px, 5vw, 80px);
   --radius: 14px;
+}
+
+/* Light theme: chosen in the menu, or the system's when nothing is chosen (also without JavaScript). */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F4F0;
+  --surface: #FFFFFF;
+  --line: #E3DED6;
+  --line-strong: #C9C2B6;
+  --text: #15171D;
+  --text-strong: #000000;
+  --muted: #4B5263;
+  --dim: #5F6676;
+  --accent: #C2410C;      /* the warm accent, darkened so text in it passes contrast on light */
+  --on-accent: #FFFFFF;
+  --forecast: #0E7490;
+  --cursor-ring: rgba(21, 23, 29, 0.8);
+  --cursor-edge: rgba(255, 255, 255, 0.6);
+  --cursor-fill: rgba(194, 65, 12, 0.12);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #F6F4F0;
+    --surface: #FFFFFF;
+    --line: #E3DED6;
+    --line-strong: #C9C2B6;
+    --text: #15171D;
+    --text-strong: #000000;
+    --muted: #4B5263;
+    --dim: #5F6676;
+    --accent: #C2410C;      /* the warm accent, darkened so text in it passes contrast on light */
+    --on-accent: #FFFFFF;
+    --forecast: #0E7490;
+    --cursor-ring: rgba(21, 23, 29, 0.8);
+    --cursor-edge: rgba(255, 255, 255, 0.6);
+    --cursor-fill: rgba(194, 65, 12, 0.12);
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -38,7 +91,7 @@ body {
 }
 
 a { color: var(--text); }
-a:hover { color: #FFFFFF; }
+a:hover { color: var(--text-strong); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--forecast); outline-offset: 3px; }
 
 img { max-width: 100%; display: block; }
@@ -72,15 +125,15 @@ img { max-width: 100%; display: block; }
 .hero__scrim {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(7, 8, 12, 0.9) 0%, rgba(7, 8, 12, 0.78) 38%, rgba(7, 8, 12, 0.4) 56%, rgba(7, 8, 12, 0) 76%),
-    linear-gradient(0deg, var(--bg) 0%, rgba(7, 8, 12, 0) 36%);
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 38%, color-mix(in srgb, var(--bg) 40%, transparent) 56%, transparent 76%),
+    linear-gradient(0deg, var(--bg) 0%, transparent 36%);
 }
 /* On narrow screens the trees run behind the text, so dim them evenly and only lightly. */
 @media (max-width: 900px) {
   .hero__scrim {
     background:
-      linear-gradient(rgba(7, 8, 12, 0.42), rgba(7, 8, 12, 0.42)),
-      linear-gradient(0deg, var(--bg) 0%, rgba(7, 8, 12, 0) 36%);
+      linear-gradient(color-mix(in srgb, var(--bg) 42%, transparent), color-mix(in srgb, var(--bg) 42%, transparent)),
+      linear-gradient(0deg, var(--bg) 0%, transparent 36%);
   }
   .hero .lede { color: var(--text); }
 }
@@ -89,18 +142,34 @@ img { max-width: 100%; display: block; }
 .hero__inner { position: relative; flex: 1; display: flex; flex-direction: column; width: 100%; }
 
 .site-header { position: fixed; inset: 0 0 auto; z-index: 10; pointer-events: none; }
-.site-header a { pointer-events: auto; }
+.site-header :is(a, button) { pointer-events: auto; } /* the rest of the bar lets clicks through to the hero */
 /* Once the page scrolls, it fades out behind the menu so the links stay readable. */
-.site-header::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--bg) 70%, rgba(7, 8, 12, 0)); opacity: 0; transition: opacity 0.4s ease; }
+.site-header::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--bg) 70%, transparent); opacity: 0; transition: opacity 0.4s ease; }
 .site-header.is-scrolled::before { opacity: 0.94; }
-.site-header__inner { position: relative; display: flex; align-items: center; justify-content: space-between; padding-top: 12px; padding-bottom: 12px; }
+.site-header__inner { position: relative; display: flex; align-items: center; padding-top: 12px; padding-bottom: 12px; }
 /* Name and links ease in one after another once the page has loaded (see the script in the header). */
 .site-header a { color: var(--muted); text-decoration: none; transition: opacity 0.8s ease var(--wait, 0s), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait, 0s), color 0.3s ease; }
 .site-header a:hover { color: var(--text); }
-.site-header.is-waiting a { opacity: 0; transform: translateY(-12px); }
+.site-header.is-waiting :is(a, button) { opacity: 0; transform: translateY(-12px); }
+/* Theme switch: a sun in dark mode, a moon in light mode, as quiet as the links. */
+.theme-toggle {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0 -13px 0 clamp(10px, 2vw, 22px); padding: 0;
+  border: 0; background: none; color: var(--muted); cursor: pointer; --wait: 0.54s;
+  transition: opacity 0.8s ease var(--wait), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait), color 0.3s ease;
+}
+.theme-toggle:hover { color: var(--text); }
+.theme-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.theme-toggle__moon { display: none; }
+[data-theme="light"] .theme-toggle__moon { display: block; }
+[data-theme="light"] .theme-toggle__sun { display: none; }
+.footer__theme { border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline; cursor: pointer; display: none; }
+.when-light, [data-theme="light"] .when-dark { display: none; }
+[data-theme="light"] .when-light { display: inline; }
+/* Small phones: the switch moves to the footer, so the menu keeps its four links. */
+@media (max-width: 389.98px) { .theme-toggle { display: none; } .footer__theme { display: inline-block; } }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 44px; min-height: 48px; font-family: var(--font-display); font-size: 15px; font-weight: 500; }
 .brand__piece { flex: none; opacity: 0.8; }
-.nav { display: flex; align-items: center; gap: 0 clamp(20px, 3vw, 36px); font-size: 15px; }
+.nav { display: flex; align-items: center; gap: 0 clamp(20px, 3vw, 36px); margin-left: auto; font-size: 15px; }
 .nav a { min-width: 44px; padding: 12px 0; text-align: center; white-space: nowrap; }
 .nav a:nth-child(1) { --wait: 0.09s; }
 .nav a:nth-child(2) { --wait: 0.18s; }
@@ -112,9 +181,9 @@ img { max-width: 100%; display: block; }
 .nav a[aria-current] { color: var(--text); }
 .nav a[aria-current]::after { opacity: 1; }
 /* Phones have room for the piece and four links. */
-@media (max-width: 559.98px) { .brand__name, .nav__wide { display: none; } }
+@media (max-width: 559.98px) { .brand__name, .nav__wide { display: none; } .nav { gap: 0 16px; } }
 @media (max-width: 359.98px) { .nav { gap: 0 12px; } }
-@media (prefers-reduced-motion: reduce) { .site-header a, .nav a::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .site-header a, .theme-toggle, .nav a::after { transition: none; } }
 
 .hero__content { padding: 76px 0 72px; max-width: 760px; display: flex; flex-direction: column; gap: 24px; }
 .eyebrow { margin: 0; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -150,7 +219,7 @@ img { max-width: 100%; display: block; }
 /* Three in a row or one per row, never two and a leftover. */
 .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 @media (min-width: 1080px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.card { display: flex; flex-direction: column; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.card { display: flex; flex-direction: column; border-radius: var(--radius); background: var(--surface); color: var(--text); /* so text inside follows the card's own colours */ border: 1px solid var(--line); overflow: hidden; }
 .card__media { aspect-ratio: 16 / 10; overflow: hidden; }
 .card__media img { width: 100%; height: 100%; }
 .card__media--cover { background: #474747; }
@@ -170,24 +239,24 @@ img { max-width: 100%; display: block; }
 
 /* HemoCast card: measured frames above forecast frames, animated as a workflow by js/hemocast.js (.is-live).
    Without JavaScript the still frames stay. */
-.card__media--frames { position: relative; background: #000000; padding: 12px 16px; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card__media--frames { position: relative; background: var(--panel); padding: 12px 16px; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .frames { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 0; }
 .frames__strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; height: 100%; min-height: 0; }
 .frames__strip img { min-height: 0; object-fit: contain; }
-.frames__label { padding-top: 6px; border-top: 2px solid var(--muted); color: var(--muted); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
-.frames--forecast .frames__label { border-top: 2px dashed var(--forecast); color: var(--forecast); }
+.frames__label { padding-top: 6px; border-top: 2px solid var(--panel-muted); color: var(--panel-muted); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.frames--forecast .frames__label { border-top: 2px dashed var(--panel-forecast); color: var(--panel-forecast); }
 .frames__canvas { display: none; }
 .is-loading .frames { visibility: hidden; }
 .is-live .frames { display: none; }
 .is-live .frames__canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* Pendulum card: live pendulum on the left, its random numbers on the right (js/pendulum.js). */
-.lab { background: #000000; padding: 14px 16px 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.lab { background: var(--panel); padding: 14px 16px 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .lab__half { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
 .lab canvas { flex: 1; width: 100%; min-height: 0; display: block; }
-.lab__text { margin: 0; display: flex; flex-direction: column; font-family: var(--font-mono); font-size: 11px; line-height: 1.45; color: var(--muted); white-space: nowrap; }
-.lab__hint { color: var(--text); }
-.lab__text .is-fail { color: var(--accent); }
+.lab__text { margin: 0; display: flex; flex-direction: column; font-family: var(--font-mono); font-size: 11px; line-height: 1.45; color: var(--panel-muted); white-space: nowrap; }
+.lab__hint { color: var(--panel-text); }
+.lab__text .is-fail { color: var(--panel-accent); }
 @media (max-width: 350px) {
   .lab { padding-inline: 10px; gap: 8px; }
   .lab__text { letter-spacing: -0.04em; }
@@ -206,10 +275,10 @@ img { max-width: 100%; display: block; }
 .timeline__date { padding-top: 3px; font-family: var(--font-mono); font-size: 13px; color: var(--dim); }
 
 /* ---------- Off-Screen ---------- */
-.pastime { min-height: 208px; contain: size; position: relative; margin: 0; padding: 24px 28px; background: #000000; }
-.court { display: block; width: 100%; height: 100%; fill: none; stroke: var(--line-strong); stroke-width: 1.2; }
-.court__team { fill: var(--dim); stroke: none; }
-.court__ball { fill: var(--accent); stroke: none; }
+.pastime { min-height: 208px; contain: size; position: relative; margin: 0; padding: 24px 28px; background: var(--panel); }
+.court { display: block; width: 100%; height: 100%; fill: none; stroke: var(--panel-line); stroke-width: 1.2; }
+.court__team { fill: var(--panel-dim); stroke: none; }
+.court__ball { fill: var(--panel-accent); stroke: none; }
 @media (prefers-reduced-motion: no-preference) { .court__ball { animation: handball 7s cubic-bezier(0.4, 0, 0.3, 1) infinite; } }
 /* Back and forth between the players, then a shot into the far corner. */
 @keyframes handball {
@@ -227,8 +296,8 @@ img { max-width: 100%; display: block; }
 .strings__hint { position: absolute; left: 28px; bottom: 14px; }
 .languages { list-style: none; display: flex; flex-direction: column; justify-content: space-between; }
 .languages li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.languages li span:first-child { font-family: var(--font-display); font-weight: 500; font-size: 24px; line-height: 1.3; }
-.languages li span:last-child { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.languages li span:first-child { color: var(--panel-text); font-family: var(--font-display); font-weight: 500; font-size: 24px; line-height: 1.3; }
+.languages li span:last-child { font-family: var(--font-mono); font-size: 12px; color: var(--panel-muted); }
 .community { display: grid; gap: 32px 24px; margin-top: 56px; }
 @media (min-width: 720px) { .community { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .community > div { display: flex; flex-direction: column; gap: 6px; }
@@ -249,6 +318,27 @@ img { max-width: 100%; display: block; }
   .lab { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
   .pastime + .card__body { justify-content: center; }
 }
+
+/* ---------- Cursor (js/cursor.js) ---------- */
+/* Mouse and trackpad only; the script adds .has-cursor once the pointer first moves. */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+.cursor { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
+.cursor.is-on { opacity: 1; }
+.cursor-dot { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1.5px var(--cursor-edge); }
+.cursor-ring { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
+.cursor-ring__shape, .cursor-ring__ripple { position: absolute; inset: 0; border-radius: 50%; }
+.cursor-ring__shape {
+  border: 1.6px solid var(--cursor-ring); box-shadow: 0 0 0 1px var(--cursor-edge), inset 0 0 0 1px var(--cursor-edge);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), scale 0.15s ease, border-color 0.3s ease, border-radius 0.3s ease, background-color 0.3s ease;
+}
+.cursor-ring__ripple { border: 1.2px solid var(--accent); opacity: 0; }
+.cursor-ring.is-pressed .cursor-ring__shape { scale: 0.85; }
+.cursor-ring[data-on="panel"] .cursor-ring__shape { border-color: var(--cursor-ring-panel); }
+.cursor-ring[data-on="link"] .cursor-ring__shape { transform: scale(0.6); border-color: var(--accent); }
+.cursor-ring[data-on="grab"] .cursor-ring__shape { transform: scale(1.35); border-color: var(--accent); }
+.cursor-ring[data-on="grabbing"] .cursor-ring__shape { transform: scale(1.1); border-color: var(--accent); background-color: var(--cursor-fill); }
+/* A plectrum: a circle with one sharp corner, turned so the tip points down at the strings. */
+.cursor-ring[data-on="pick"] .cursor-ring__shape { transform: rotate(-45deg) scale(0.85); border-radius: 50% 50% 50% 12%; border-color: var(--accent); }
 
 /* ---------- Footer ---------- */
 .footer { border-top: 1px solid var(--line); }

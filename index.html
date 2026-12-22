@@ -3,6 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07080C">
+  <script>
+    // Theme before the first paint: the visitor's saved choice, otherwise the system setting (js/theme.js switches it).
+    (function () {
+      var root = document.documentElement, light = matchMedia("(prefers-color-scheme: light)");
+      window.siteTheme = function () {
+        var saved = null;
+        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        var theme = saved === "light" || saved === "dark" ? saved : light.matches ? "light" : "dark";
+        root.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = theme === "light" ? "#F6F4F0" : "#07080C";
+      };
+      window.siteTheme();
+      light.addEventListener("change", window.siteTheme);
+    })();
+  </script>
   <title>Simon Ma</title>
   <meta name="description" content="Simon Ma studies computer science at ETH Zurich and trains models that forecast brain scans at Hannover Medical School.">
   <meta property="og:title" content="Simon Ma">
@@ -18,12 +36,14 @@
   <link rel="stylesheet" href="css/style.css">
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Sans+SC:wght@500&family=Noto+Serif+SC:wght@500&display=swap">
-    <style>.lab, .chips, .strings__hint { display: none; }</style>
+    <style>.lab, .chips, .strings__hint, [data-theme-toggle] { display: none; }</style>
   </noscript>
   <script src="js/main.js" defer></script>
   <script src="js/hemocast.js" defer></script>
   <script src="js/pendulum.js" defer></script>
   <script src="js/strings.js" defer></script>
+  <script src="js/cursor.js" defer></script>
+  <script src="js/theme.js" defer></script>
 </head>
 <body>
 
@@ -50,6 +70,7 @@
       <a class="nav__wide" href="#off-screen">Off-Screen</a>
       <a href="#contact">Contact</a>
     </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><svg class="theme-toggle__sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg><svg class="theme-toggle__moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.6 12.3A7 7 0 0 1 7.7 3.4a7 7 0 1 0 8.9 8.9Z"/></svg></button>
   </div>
 </header>
 
@@ -64,7 +85,7 @@
       <h1 class="hero__title" id="hero-title" aria-label="Hi, I'm Simon.">
         <span class="greeting" id="greeting" lang="en" aria-hidden="true"><span class="greeting__word accent">Hi</span><span class="greeting__rest">,&#10;I'm Simon.</span></span>
       </h1>
-      <p class="lede">I train models to predict what happens next in high-dimensional data. At the moment that means brain scans of stroke patients, where I forecast how blood moves through the brain. I also like chaotic systems, because they follow exact rules and still look random.</p>
+      <p class="lede">I'm a young researcher focusing on time-series forecasting with high-dimensional data. I develop novel spatiotemporal neural networks that model and predict blood flow dynamics in CT perfusion scans of the brain, and at Hannover Medical School I'm currently working on their clinical evaluation and integration for faster, lower-dose stroke diagnostics. I like working on ambitious technical solutions to interdisciplinary, real-world problems, and I want them to be beautiful as well as efficient. Below you'll find some of my favorites.</p>
       <div class="actions">
         <a class="btn btn--primary" href="#work">See my work</a>
       </div>
@@ -270,6 +291,7 @@
       <a class="btn btn--primary" href="mailto:simoma@student.ethz.ch">simoma@student.ethz.ch</a>
       <a class="footer__link" href="https://github.com/Simuschlatz">GitHub</a>
       <a class="footer__link" href="https://www.linkedin.com/in/simon-maa/">LinkedIn</a>
+      <button class="footer__link footer__theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><span class="when-dark">Light mode</span><span class="when-light">Dark mode</span></button>
     </div>
     <p class="footer__fine">© 2026 Simon Ma · The arteries in the header are simulated in your browser.</p>
   </div>

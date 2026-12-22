@@ -80,12 +80,35 @@
     return lut;
   }
 
-  // Particle colour by vessel width: thin = magenta, thick/fast = near white.
-  const FLOW_LUT = makeLUT([[0, 120, 20, 110], [0.3, 215, 30, 70], [0.55, 255, 90, 45], [0.8, 255, 180, 80], [1, 255, 245, 225]]);
-  const FLOW_COLORS = Array.from({ length: 32 }, (_, i) => {
-    const li = Math.round((i / 31) * 255) * 3;
-    return `rgba(${FLOW_LUT[li]}, ${FLOW_LUT[li + 1]}, ${FLOW_LUT[li + 2]}, 0.9)`;
-  });
+  const ramp = (stops, alpha) => {
+    const lut = makeLUT(stops);
+    return Array.from({ length: 32 }, (_, i) => {
+      const li = Math.round((i / 31) * 255) * 3;
+      return `rgba(${lut[li]}, ${lut[li + 1]}, ${lut[li + 2]}, ${alpha})`;
+    });
+  };
+
+  // One palette per theme. Dark: glowing vessels, and particles that add light (thick and fast ones near
+  // white). Light: deeper reds drawn normally, since added light would vanish on a light background.
+  const PALETTES = {
+    dark: {
+      flow: ramp([[0, 120, 20, 110], [0.3, 215, 30, 70], [0.55, 255, 90, 45], [0.8, 255, 180, 80], [1, 255, 245, 225]], 0.9),
+      blend: "lighter",
+      vessel: (r) => `rgba(${Math.round(110 + 60 * r)}, 16, ${Math.round(40 + 10 * r)}, ${(0.35 + 0.4 * r).toFixed(3)})`,
+      halo: "rgba(255, 40, 80, 0.45)",
+      core: "rgba(255, 140, 140, 0.16)",
+      glow: (f) => `rgba(255, ${Math.round(70 + 90 * f)}, ${Math.round(56 + 54 * f)}, ${(0.9 * f).toFixed(3)})`,
+    },
+    light: {
+      flow: ramp([[0, 170, 50, 130], [0.3, 205, 35, 75], [0.55, 220, 70, 35], [0.8, 185, 35, 30], [1, 120, 10, 30]], 0.85),
+      blend: "source-over",
+      vessel: (r) => `rgba(${Math.round(215 - 45 * r)}, ${Math.round(60 - 35 * r)}, ${Math.round(85 - 30 * r)}, ${(0.3 + 0.4 * r).toFixed(3)})`,
+      halo: "rgba(220, 40, 70, 0.18)",
+      core: "rgba(255, 255, 255, 0.4)",
+      glow: (f) => `rgba(${Math.round(235 - 25 * f)}, ${Math.round(80 - 30 * f)}, ${Math.round(40 - 10 * f)}, ${(0.75 * f).toFixed(3)})`,
+    },
+  };
+  const themeNow = () => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
 
   function startFlow() {
     const vessels = document.getElementById("vessels"); // static tree layer
@@ -94,6 +117,10 @@
 
     let paths = null, parts = [], w0 = 1, dpr = 1, v0 = 1, rnd = Math.random;
     let visible = true, last = 0, tree = [];
+    let pal = PALETTES[themeNow()], stale = false; // colours; stale: redraw everything with new ones
+    new MutationObserver(() => {
+      if (pal !== PALETTES[themeNow()]) { pal = PALETTES[themeNow()]; stale = true; }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     // Light on the vessels, drawn fresh every frame on its own layer between tree and particles.
     const glow = document.createElement("canvas");
     glow.setAttribute("aria-hidden", "true");
@@ -173,9 +200,9 @@
       sorted.forEach((br) => {
         const r = br.w / w0;
         trace(br);
-        ctx.shadowColor = "rgba(255, 40, 80, 0.45)";
+        ctx.shadowColor = pal.halo;
         ctx.shadowBlur = r > 0.25 ? 10 * dpr : 0;
-        ctx.strokeStyle = `rgba(${Math.round(110 + 60 * r)}, 16, ${Math.round(40 + 10 * r)}, ${(0.35 + 0.4 * r).toFixed(3)})`;
+        ctx.strokeStyle = pal.vessel(r);
         ctx.lineWidth = Math.max(0.8 * dpr, br.w);
         ctx.stroke();
       });
@@ -183,7 +210,7 @@
       sorted.forEach((br) => {
         if (br.w / w0 < 0.2) return;
         trace(br);
-        ctx.strokeStyle = "rgba(255, 140, 140, 0.16)";
+        ctx.strokeStyle = pal.core;
         ctx.lineWidth = br.w * 0.32;
         ctx.stroke();
       });
@@ -201,7 +228,8 @@
       dpr = Math.min(1.5, window.devicePixelRatio || 1);
       const W = Math.round(flow.clientWidth * dpr), H = Math.round(flow.clientHeight * dpr);
       if (!W || !H) return false;
-      if (flow.width === W && flow.height === H && paths) return false;
+      if (!stale && flow.width === W && flow.height === H && paths) return false;
+      stale = false;
       vessels.width = glow.width = flow.width = W;
       vessels.height = glow.height = flow.height = H;
       build(W, H);
@@ -244,7 +272,7 @@
       if (!lit) return;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      const tone = (f) => `rgba(255, ${Math.round(70 + 90 * f)}, ${Math.round(56 + 54 * f)}, ${(0.9 * f).toFixed(3)})`;
+      const tone = pal.glow;
       for (const br of tree) {
         const p = br.pts, size = (6 * br.seg) / H; // short twigs need fewer samples
         const f = (size < 0.025 ? [3] : size < 0.06 ? [0, 6] : [0, 2, 4, 6]).map((q) => light(p[q][0], p[q][1], H));
@@ -277,7 +305,7 @@
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = `rgba(0, 0, 0, ${(1 - Math.pow(0.82, dt * 60)).toFixed(3)})`; // same trail at any refresh rate
       ctx.fillRect(0, 0, W, H);
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = pal.blend;
       ctx.lineCap = "round";
       const pulse = 0.45 + 1.15 * heart(dt);
       shine(W, H, dt);
@@ -300,7 +328,7 @@
         const y = P.ys[k] + (P.ys[k + 1] - P.ys[k]) * f;
         const w = P.ws[k];
         if (pt.px >= 0) {
-          ctx.strokeStyle = FLOW_COLORS[Math.min(31, Math.floor((Math.pow(w / w0, 0.55) + 0.5 * lift) * 31.99))];
+          ctx.strokeStyle = pal.flow[Math.min(31, Math.floor((Math.pow(w / w0, 0.55) + 0.5 * lift) * 31.99))];
           ctx.lineWidth = Math.max(1.1 * dpr, w * 0.3);
           ctx.beginPath();
           ctx.moveTo(pt.px, pt.py);

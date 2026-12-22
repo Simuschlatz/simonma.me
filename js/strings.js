@@ -79,8 +79,8 @@
 
   function start() {
     const css = getComputedStyle(document.documentElement), color = (n) => css.getPropertyValue(n).trim();
-    if (!color("--accent")) { setTimeout(start, 30); return; } // the stylesheet can arrive after the scripts
-    C = { accent: color("--accent"), string: color("--dim"), line: color("--line-strong") };
+    if (!color("--panel-accent")) { setTimeout(start, 30); return; } // the stylesheet can arrive after the scripts
+    C = { accent: color("--panel-accent"), string: color("--panel-dim"), line: color("--panel-line") }; // black panel in both themes
     fit();
     new ResizeObserver(fit).observe(canvas);
     window.addEventListener("resize", fit); // also fires when the window moves to a sharper screen
