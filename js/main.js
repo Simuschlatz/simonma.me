@@ -102,6 +102,7 @@
     let pointer = null, lit = false;       // cursor in canvas pixels; whether the glow layer has anything on it
     const hover = { x: 0, y: 0, f: 0 };    // light that trails the cursor; f is its strength, 0 to 1
     let beats = [0];                       // age in seconds of each running heartbeat, newest last
+    let presses = [];                      // age in seconds of each beat started by a press
 
     function build(W, H) {
       rnd = mulberry32(11);
@@ -211,15 +212,22 @@
     // Brightness of the cursor light at a point, 0 to 0.5.
     const light = (x, y, H) => 0.5 * hover.f * smooth(1 - Math.hypot(x - hover.x, y - hover.y) / (0.32 * H));
 
-    // Strength of the heartbeat, 0 to 1. The heart beats twice in three seconds, and a press adds one more
-    // beat of the same shape. Overlapping beats take the stronger one, so the flow never jumps.
-    const BEAT = { every: 1.5, lasts: 0.6 };
+    // Strength of the heartbeat, 0 to 1. The heart beats twice in three seconds. A press adds a beat of the
+    // same strength that peaks sooner (after 0.2 s, not 0.3 s) and then eases out more slowly. Both halves
+    // are S-curves no steeper than a normal beat, so the flow never jolts. Overlapping beats take the
+    // stronger one, so it never jumps either.
+    const BEAT = { every: 1.5, lasts: 0.6, rise: 0.2, fall: 0.45 };
+    const pressed = (age) => (age < BEAT.rise ? smooth(age / BEAT.rise) : 1 - smooth((age - BEAT.rise) / BEAT.fall));
     function heart(dt) {
       beats = beats.map((age) => age + dt);
       const newest = beats[beats.length - 1];
       if (newest >= BEAT.every) beats.push(newest - BEAT.every);
       beats = beats.filter((age, i) => age < BEAT.lasts || i === beats.length - 1);
-      return Math.max(...beats.map((age) => (age < BEAT.lasts ? Math.sin((Math.PI * age) / BEAT.lasts) ** 4 : 0)));
+      presses = presses.map((age) => age + dt).filter((age) => age < BEAT.rise + BEAT.fall);
+      return Math.max(
+        ...beats.map((age) => (age < BEAT.lasts ? Math.sin((Math.PI * age) / BEAT.lasts) ** 4 : 0)),
+        ...presses.map(pressed),
+      );
     }
 
     // Move the cursor light along and draw it. Nothing carries over from the last frame, so it never builds up.
@@ -313,7 +321,7 @@
         return { x: (e.clientX - b.left) * dpr, y: (e.clientY - b.top) * dpr };
       };
       const beat = (e) => {
-        if (e.button === 0 && !e.target.closest("a, button")) beats.push(0);
+        if (e.button === 0 && !e.target.closest("a, button")) presses.push(0);
       };
       hero.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") pointer = locate(e); });
       let kind = ""; // Safari's click event does not say whether it came from a touch, so remember it
