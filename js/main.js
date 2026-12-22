@@ -395,6 +395,14 @@
   window.addEventListener("load", follow);
   follow();
 
+  // --p runs from 0 on landing to 1 a window's height further down; the scroll cue fades with it.
+  if (!reduceMotion) {
+    let queued = false;
+    const track = () => { queued = false; document.documentElement.style.setProperty("--p", Math.min(1, window.scrollY / window.innerHeight).toFixed(3)); };
+    window.addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(track); } }, { passive: true });
+    track();
+  }
+
   startGreeting();
 
   // The hero is 3D (js/hero3d.js) where WebGL 2 works and motion is welcome. These 2D arteries are the

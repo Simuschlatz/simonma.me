@@ -390,7 +390,7 @@ function start() {
   let px = 1;
   const visH = 2 * 3.2 * Math.tan((35 * Math.PI) / 360);
   function fit() {
-    const w = hero.clientWidth, h = hero.clientHeight;
+    const w = canvas.clientWidth, h = canvas.clientHeight; // the window: the vessels are the page's background
     if (!w || !h) return;
     px = Math.min(1.25, window.devicePixelRatio || 1);
     renderer.setPixelRatio(px);
@@ -422,11 +422,11 @@ function start() {
     post.uniforms.uRange.value = 0.5 * crownW * s;
   }
   fit();
-  new ResizeObserver(fit).observe(hero);
+  new ResizeObserver(fit).observe(canvas);
 
   /* ---------- Cursor, presses and the heartbeat (same rhythm as the 2D version) ---------- */
 
-  let pointer = null, kind = "";
+  let pointer = null, look = null, kind = ""; // pointer lights and focuses the vessels; look only tilts the tree
   const hover = { x: 9, y: 9, f: 0 }, aim = { x: 0, y: 0 };
   const locate = (e) => {
     const b = canvas.getBoundingClientRect();
@@ -453,15 +453,32 @@ function start() {
     if (presses.length > 4) presses.shift();
     presses.forEach((p, i) => (shared.uPress.value[i] = p));
   };
-  hero.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") pointer = locate(e); });
-  hero.addEventListener("pointerleave", () => { pointer = null; });
-  hero.addEventListener("pointerdown", (e) => { kind = e.pointerType; if (kind !== "touch") beat(e); });
-  hero.addEventListener("click", (e) => { if (kind === "touch") beat(e); }); // Safari's click has no pointerType
+  // The vessels answer the cursor wherever they show: on the landing page and in the gaps between the cards.
+  // Over a card the tree still turns with the cursor, but the light and the focus, hidden by the card, rest.
+  const onCard = (e) => e.target.closest && e.target.closest(CARDS);
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    look = locate(e);
+    pointer = onCard(e) ? null : look;
+  });
+  document.documentElement.addEventListener("pointerleave", () => { pointer = look = null; });
+  window.addEventListener("pointerdown", (e) => { kind = e.pointerType; if (kind !== "touch" && !onCard(e)) beat(e); });
+  window.addEventListener("click", (e) => { if (kind === "touch" && !onCard(e)) beat(e); }); // Safari's click has no pointerType
 
   /* ---------- Launch and loop ---------- */
 
+  // Is the window covered from top to bottom by the section cards, so that no gap shows the vessels sharp?
+  const CARDS = "main .section, .footer__inner";
+  let covered = false, skip = 0;
+  const cardEls = [...document.querySelectorAll(CARDS)];
+  function cover() {
+    const vh = window.innerHeight;
+    covered = cardEls.some((el) => { const r = el.getBoundingClientRect(); return r.top <= 0 && r.bottom >= vh; });
+  }
+  window.addEventListener("scroll", cover, { passive: true });
+  window.addEventListener("resize", cover);
+  cover();
   let visible = true, last = 0, hurry = false, clock = window.scrollY > 80 ? 3 : 0; // already scrolled: skip the launch
-  new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; }).observe(hero);
   window.addEventListener("scroll", () => { if (clock < 3 && window.scrollY > 40) hurry = true; }, { passive: true });
   const ease = (f) => 1 - Math.pow(1 - Math.max(0, Math.min(1, f)), 3);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), qt = new THREE.Quaternion(), at = V3(), radial = V3(), axis = V3(), scale = V3();
@@ -475,7 +492,7 @@ function start() {
   const hits = [];
   function focusAt(x, y, grown) {
     mv.multiplyMatrices(camera.matrixWorldInverse, spin.matrixWorld);
-    const e = mv.elements, half = hero.clientHeight / 2, k = lens * half, size = place.scale.x * spin.scale.x;
+    const e = mv.elements, half = canvas.clientHeight / 2, k = lens * half, size = place.scale.x * spin.scale.x;
     const cx = (x * half * camera.aspect), cy = y * half, s2 = 2 * ZONE * ZONE;
     let near = Infinity, under = Infinity, gap = Infinity; // nearest vessel in the zone and right under the cursor; distance to the closest
     hits.length = 0;
@@ -516,9 +533,12 @@ function start() {
   function frame(now) {
     if (stopped) return;
     requestAnimationFrame(frame);
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    if (!visible || document.hidden) { last = 0; return; }
+    // While a card fills the whole window the tree is seen only through its frosted glass, so every other
+    // frame (about 30 a second) is enough there.
+    if (covered && (skip = (skip + 1) % 2) !== 0) return;
+    const dt = last ? Math.min(covered ? 0.1 : 0.05, (now - last) / 1000) : 0.016;
     last = now;
-    if (!visible || document.hidden) return;
     clock += dt * (hurry ? 4 : 1);
     beatClock += dt;
     const T = clock;
@@ -527,7 +547,7 @@ function start() {
     const grown = reach * ease((T - 0.15) / 2.1) + (T > 2.3 ? 1 : 0);
     shared.uGrow.value = grown;
     const settle = ease(T / 2.4);
-    if (pointer) { aim.x = pointer.x; aim.y = pointer.y; } else { aim.x *= 0.98; aim.y *= 0.98; }
+    if (look) { aim.x = look.x; aim.y = look.y; } else { aim.x *= 0.98; aim.y *= 0.98; }
     const k = 1 - Math.exp(-dt / 0.6);
     const targetY = -1.3 * (1 - settle) + 0.26 * aim.x * settle + 0.05 * Math.sin(T * 0.25);
     const targetX = -0.13 * aim.y * settle; // about ±7° up and down
