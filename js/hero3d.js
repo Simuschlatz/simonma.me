@@ -173,14 +173,14 @@ function start() {
   const HEART = `
     uniform float uBeat; uniform float uPress[4]; uniform float uDelay;
     float sCurve(float f) { f = clamp(f, 0.0, 1.0); return f * f * (3.0 - 2.0 * f); }
-    float heart(float t) {
-      float ph = mod(t, 1.5);
-      float h = ph < 0.6 ? pow(sin(3.14159265 * ph / 0.6), 4.0) : 0.0;
+    float heart(float t, float dist) {
+      float ph = mod(t - dist * uDelay, 1.5);
+      float h = ph < 0.6 ? pow(sin(3.14159265 * ph / 0.6), 4.0) : 0.0, p = 0.0;
       for (int i = 0; i < 4; i++) {
-        float a = t - uPress[i];
-        if (a >= 0.0 && a < 0.65) h = max(h, a < 0.2 ? sCurve(a / 0.2) : 1.0 - sCurve((a - 0.2) / 0.45));
+        float a = t - dist * uDelay * 0.3 - uPress[i];
+        if (a >= 0.0 && a < 0.6) p = max(p, a < 0.1 ? sCurve(a / 0.1) : 1.0 - sCurve((a - 0.1) / 0.5));
       }
-      return h;
+      return min(1.7, h + 1.1 * p);
     }`;
   // The cursor light: how close a point is to the pointer on screen (so it reaches vessels at any depth),
   // lit from just in front of it.
@@ -201,7 +201,7 @@ function start() {
     varying vec3 vN; varying vec3 vP; varying float vDist; varying float vFade;
     ${HEART}
     void main() {
-      float swell = 0.12 * heart(uBeat - aDist * uDelay);
+      float swell = 0.12 * heart(uBeat, aDist);
       vec4 mv = modelViewMatrix * vec4(position + normal * aR * swell, 1.0);
       vN = normalize(normalMatrix * normal); vP = mv.xyz; vDist = aDist; vFade = aFade;
       gl_Position = projectionMatrix * mv;
@@ -308,20 +308,25 @@ function start() {
   const target = new THREE.WebGLRenderTarget(1, 1, { samples: phone ? 0 : 4, depthTexture: new THREE.DepthTexture(1, 1) });
   const TAPS = phone ? 12 : 28;
   const post = new THREE.ShaderMaterial({
-    uniforms: { tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, uTexel: { value: new THREE.Vector2() }, uMax: { value: 8 }, uFocus: { value: 3.2 }, uBand: { value: 0.1 }, uRange: { value: 0.6 }, uDim: { value: 1 } },
+    uniforms: { tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, uTexel: { value: new THREE.Vector2() }, uMax: { value: 8 }, uFocus: { value: 3.2 }, uBand: { value: 0.1 }, uRange: { value: 0.6 }, uDim: { value: 1 }, uSee: { value: new THREE.Vector2(9, 9) }, uSeeR: { value: 160 }, uSeeOn: { value: 0 } },
     vertexShader: `varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
     fragmentShader: `
       uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel; uniform float uMax; uniform float uFocus; uniform float uBand; uniform float uRange; uniform float uDim;
+      uniform vec2 uSee; uniform float uSeeR; uniform float uSeeOn;
       varying vec2 vUv;
       float zAt(vec2 uv) { float d = texture2D(tDepth, uv).x; return 0.5 * 12.0 / (12.0 - d * 11.5); }
-      float blurAt(float z) { return uMax * smoothstep(0.0, 1.0, (abs(z - uFocus) - uBand) / uRange); }
+      // Around the cursor the blur gives way, so whatever it points at is as clear as the vessel in focus.
+      float blurAt(float z, vec2 uv) {
+        vec2 d = (uv - uSee) / uTexel;
+        return uMax * smoothstep(0.0, 1.0, (abs(z - uFocus) - uBand) / uRange) * (1.0 - uSeeOn * exp(-dot(d, d) / (uSeeR * uSeeR)));
+      }
       void main() {
         vec4 acc = texture2D(tColor, vUv);
-        float z = zAt(vUv), own = blurAt(z), sum = 1.0;
+        float z = zAt(vUv), own = blurAt(z, vUv), sum = 1.0;
         for (int i = 0; i < ${TAPS}; i++) {
           float f = (float(i) + 0.5) / float(${TAPS}), r = uMax * sqrt(f), a = float(i) * 2.39996;
           vec2 uv = vUv + vec2(cos(a), sin(a)) * r * uTexel;
-          float zs = zAt(uv), b = blurAt(zs);
+          float zs = zAt(uv), b = blurAt(zs, uv);
           float w = smoothstep(r - 1.0, r, b);                // a sample spreads only as far as its own blur reaches
           if (zs > z + 0.02) w *= clamp(own / r, 0.0, 1.0);    // and never over something sharp in front of it
           acc += texture2D(tColor, uv) * w; sum += w;
@@ -370,7 +375,8 @@ function start() {
     const bw = Math.round(w * px), bh = Math.round(h * px);
     target.setSize(bw, bh);
     post.uniforms.uTexel.value.set(1 / bw, 1 / bh);
-    post.uniforms.uMax.value = (phone ? 5 : 9) * px;
+    post.uniforms.uSeeR.value = 160 * px;
+    post.uniforms.uMax.value = (phone ? 4 : 6) * px;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     const visW = visH * camera.aspect, narrow = w < 900;
@@ -386,7 +392,7 @@ function start() {
     post.uniforms.uDim.value = narrow ? 0.5 : 1;
     // Focus on the middle of the tree; what lies in front of it or behind it blurs.
     post.uniforms.uBand.value = 0.06 * crownW * s;
-    post.uniforms.uRange.value = 0.35 * crownW * s;
+    post.uniforms.uRange.value = 0.5 * crownW * s;
   }
   fit();
   new ResizeObserver(fit).observe(hero);
@@ -402,14 +408,17 @@ function start() {
   let beatClock = 0;
   const presses = []; // when each recent press happened, on beatClock
   const sCurve = (f) => (f <= 0 ? 0 : f >= 1 ? 1 : f * f * (3 - 2 * f));
-  function heartAt(t) {
-    const ph = ((t % 1.5) + 1.5) % 1.5;
-    let h = ph < 0.6 ? Math.sin((Math.PI * ph) / 0.6) ** 4 : 0;
-    for (const p of presses) {
-      const a = t - p;
-      if (a >= 0 && a < 0.65) h = Math.max(h, a < 0.2 ? sCurve(a / 0.2) : 1 - sCurve((a - 0.2) / 0.45));
+  // A press is a beat of its own: its wave runs up the tree about three times faster than a natural one,
+  // peaks after 0.1 s and adds on top of whatever the heart is doing, so it always shows at once.
+  function heartAt(t, dist) {
+    const delay = shared.uDelay.value, ph = ((((t - dist * delay) % 1.5) + 1.5) % 1.5);
+    const h = ph < 0.6 ? Math.sin((Math.PI * ph) / 0.6) ** 4 : 0;
+    let p = 0;
+    for (const at of presses) {
+      const a = t - dist * delay * 0.3 - at;
+      if (a >= 0 && a < 0.6) p = Math.max(p, a < 0.1 ? sCurve(a / 0.1) : 1 - sCurve((a - 0.1) / 0.5));
     }
-    return h;
+    return Math.min(1.7, h + 1.1 * p);
   }
   const beat = (e) => {
     if (e.button !== 0 || e.target.closest("a, button")) return;
@@ -431,14 +440,18 @@ function start() {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), qt = new THREE.Quaternion(), at = V3(), radial = V3(), axis = V3(), scale = V3();
   const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const SPEED = 3;
-  const FOCUS = 3.2, focus = { z: FOCUS, target: FOCUS }, mv = new THREE.Matrix4(), lens = 1 / Math.tan((35 * Math.PI) / 360);
-  // How far from the camera the nearest vessel under the pointer is, or 0 if there is none. Works on screen
-  // pixels: each branch's centre line is projected and tested against its radius, plus a little slack.
-  function depthUnder(x, y, grown) {
+  const FOCUS = 3.2, focus = { z: FOCUS, v: 0, target: FOCUS }, mv = new THREE.Matrix4(), lens = 1 / Math.tan((35 * Math.PI) / 360);
+  const ZONE = 12; // px: the autofocus zone around the cursor, like a camera's
+  // Where to focus for a cursor at (x, y): the depth of the vessels right around it, averaged over a small
+  // soft zone, so where branches cross it slides instead of jumping. The vessel in front under the cursor (or,
+  // between vessels, the nearest one) counts most, since it is the one seen. Over empty space the previous target holds.
+  const hits = [];
+  function focusAt(x, y, grown, prev) {
     mv.multiplyMatrices(camera.matrixWorldInverse, spin.matrixWorld);
     const e = mv.elements, half = hero.clientHeight / 2, k = lens * half, size = place.scale.x * spin.scale.x;
-    const cx = (x * half * camera.aspect), cy = y * half;
-    let best = 0;
+    const cx = (x * half * camera.aspect), cy = y * half, s2 = 2 * ZONE * ZONE;
+    let near = Infinity, under = Infinity; // nearest vessel in the zone, and nearest one right under the cursor
+    hits.length = 0;
     for (const b of branches) {
       if (b.dist > grown) continue;
       let ax = 0, ay = 0, az = 0, ar = 0;
@@ -450,13 +463,25 @@ function start() {
         if (i > 0) {
           const dx = sx - ax, dy = sy - ay, l2 = dx * dx + dy * dy;
           const t = l2 > 0 ? Math.max(0, Math.min(1, ((cx - ax) * dx + (cy - ay) * dy) / l2)) : 0;
-          const d = Math.hypot(cx - ax - dx * t, cy - ay - dy * t), zt = az + (z - az) * t;
-          if (d < Math.max(ar, sr) + 8 && (!best || zt < best)) best = zt;
+          const edge = Math.max(0, Math.hypot(cx - ax - dx * t, cy - ay - dy * t) - (ar + sr) / 2);
+          if (edge < 3 * ZONE) {
+            const zt = az + (z - az) * t;
+            hits.push(Math.exp(-(edge * edge) / s2) * Math.min(Math.sqrt(l2), 2 * ZONE), zt);
+            if (edge < ZONE && zt < near) near = zt;
+            if (edge < 5 && zt < under) under = zt;
+          }
         }
         ax = sx; ay = sy; az = z; ar = sr;
       }
     }
-    return best;
+    if (under < Infinity) near = under;
+    let wz = 0, w = 0;
+    for (let i = 0; i < hits.length; i += 2) {
+      const wi = hits[i] * (near < Infinity ? Math.exp(-Math.abs(hits[i + 1] - near) / 0.06) : 1);
+      wz += wi * hits[i + 1]; w += wi;
+    }
+    const hold = 4; // how strongly an empty zone keeps the last focus
+    return (wz + hold * prev) / (w + hold);
   }
 
   function frame(now) {
@@ -491,21 +516,24 @@ function start() {
     const tanH = Math.tan((35 * Math.PI) / 360), dz = 3.1;
     shared.uLamp.value.set(hover.x * tanH * camera.aspect * dz, hover.y * tanH * dz, -dz);
     shared.uHover.value = hover.f;
+    post.uniforms.uSee.value.set(hover.x * 0.5 + 0.5, hover.y * 0.5 + 0.5);
+    post.uniforms.uSeeOn.value = hover.f;
     shared.uBeat.value = beatClock;
 
-    // Focus: pull it to the vessel under the cursor (the nearest one, if several overlap), and hold it there
-    // over empty space; with no cursor it drifts back to the middle of the tree.
+    // Focus: rack to the vessels around the cursor; with no cursor it drifts back to the middle of the tree.
+    // A critically damped spring moves the focus, so it eases in and out like a lens motor and never snaps.
     spin.updateMatrixWorld();
-    if (pointer) { const z = depthUnder(pointer.x, pointer.y, grown); if (z) focus.target = z; }
-    else focus.target = FOCUS;
-    focus.z += (focus.target - focus.z) * (1 - Math.exp(-dt / 0.3));
+    focus.target = pointer ? focusAt(pointer.x, pointer.y, grown, focus.target) : FOCUS;
+    const w0 = 10;
+    focus.v += (w0 * w0 * (focus.target - focus.z) - 2 * w0 * focus.v) * dt;
+    focus.z += focus.v * dt;
     post.uniforms.uFocus.value = focus.z;
 
     // Blood: move every cell along its vessel and turn it with the shear.
     for (let i = 0; i < COUNT; i++) {
       const c = blood[i];
       let b = branches[c.b];
-      const r = b.rad[0], surge = 0.45 + 1.15 * heartAt(beatClock - (b.dist + c.s) * shared.uDelay.value);
+      const r = b.rad[0], surge = 0.45 + 1.15 * heartAt(beatClock, b.dist + c.s);
       const v = SPEED * Math.pow(r, 0.8) * (1 - 0.85 * c.rho * c.rho) * surge;
       c.s += v * dt;
       c.roll += Math.min(5, (SPEED * Math.pow(r, 0.8) * 1.7 * c.rho) / r) * surge * dt;
