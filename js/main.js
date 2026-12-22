@@ -111,6 +111,8 @@
   const themeNow = () => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
 
   function startFlow() {
+    if (window.hero2d || window.hero3d) return;
+    window.hero2d = true;
     const vessels = document.getElementById("vessels"); // static tree layer
     const flow = document.getElementById("flow");       // particle layer with fading trails
     if (!vessels || !flow) return;
@@ -394,5 +396,19 @@
   follow();
 
   startGreeting();
-  startFlow();
+
+  // The hero is 3D (js/hero3d.js) where WebGL 2 works and motion is welcome. These 2D arteries are the
+  // fallback: with reduced motion, without WebGL 2, or if the 3D fails or has not drawn within 4 s.
+  const webgl2 = (() => {
+    try {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      if (gl) { const lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext(); }
+      return !!gl;
+    } catch (e) { return false; }
+  })();
+  if (reduceMotion || !webgl2) startFlow();
+  else {
+    window.addEventListener("hero3d:fail", startFlow);
+    setTimeout(() => { if (!window.hero3d) startFlow(); }, 4000);
+  }
 })();
