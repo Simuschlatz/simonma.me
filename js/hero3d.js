@@ -385,11 +385,14 @@ function start() {
     // the vessel runs behind the text, dimmed.
     const crownW = box.max.x - box.min.x, top = box.max.y + 1;
     const tall = (0.95 * visH) / top;
-    const s = (narrow ? 1 : 1.5) * Math.min(tall, narrow ? tall : (0.6 * visW) / crownW);
+    const fitW = visW / crownW; // the size at which the crown spans the width
+    // Narrow screens: the crown spans a bit more than the width (on tall phones up to 1.8 times, filling more of
+    // the height), so the tree never shrinks to a small dark shape in a corner.
+    const s = narrow ? Math.max(1.35 * fitW, Math.min(1.15 * tall, 1.8 * fitW)) : 1.5 * Math.min(tall, 0.6 * fitW);
     place.scale.setScalar(s);
     const trunk = narrow ? 0.72 : 0.7 + 0.12 * (1 - Math.min(1, (w - 900) / 600));
     place.position.set((trunk - 0.5) * visW, 1 - visH / 2 + 1 * s, 0);
-    post.uniforms.uDim.value = narrow ? 0.5 : 1;
+    post.uniforms.uDim.value = 1;
     // Focus on the middle of the tree; what lies in front of it or behind it blurs.
     post.uniforms.uBand.value = 0.06 * crownW * s;
     post.uniforms.uRange.value = 0.5 * crownW * s;
@@ -440,17 +443,17 @@ function start() {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), qt = new THREE.Quaternion(), at = V3(), radial = V3(), axis = V3(), scale = V3();
   const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const SPEED = 3;
-  const FOCUS = 3.2, focus = { z: FOCUS, v: 0, target: FOCUS }, mv = new THREE.Matrix4(), lens = 1 / Math.tan((35 * Math.PI) / 360);
+  const FOCUS = 3.2, focus = { z: FOCUS, v: 0, target: FOCUS, on: 0, see: 0 }, mv = new THREE.Matrix4(), lens = 1 / Math.tan((35 * Math.PI) / 360);
   const ZONE = 12; // px: the autofocus zone around the cursor, like a camera's
   // Where to focus for a cursor at (x, y): the depth of the vessels right around it, averaged over a small
   // soft zone, so where branches cross it slides instead of jumping. The vessel in front under the cursor (or,
-  // between vessels, the nearest one) counts most, since it is the one seen. Over empty space the previous target holds.
+  // between vessels, the nearest one) counts most, since it is the one seen. Away from the vessels it returns to normal.
   const hits = [];
-  function focusAt(x, y, grown, prev) {
+  function focusAt(x, y, grown) {
     mv.multiplyMatrices(camera.matrixWorldInverse, spin.matrixWorld);
     const e = mv.elements, half = hero.clientHeight / 2, k = lens * half, size = place.scale.x * spin.scale.x;
     const cx = (x * half * camera.aspect), cy = y * half, s2 = 2 * ZONE * ZONE;
-    let near = Infinity, under = Infinity; // nearest vessel in the zone, and nearest one right under the cursor
+    let near = Infinity, under = Infinity, gap = Infinity; // nearest vessel in the zone and right under the cursor; distance to the closest
     hits.length = 0;
     for (const b of branches) {
       if (b.dist > grown) continue;
@@ -469,6 +472,7 @@ function start() {
             hits.push(Math.exp(-(edge * edge) / s2) * Math.min(Math.sqrt(l2), 2 * ZONE), zt);
             if (edge < ZONE && zt < near) near = zt;
             if (edge < 5 && zt < under) under = zt;
+            if (edge < gap) gap = edge;
           }
         }
         ax = sx; ay = sy; az = z; ar = sr;
@@ -480,8 +484,9 @@ function start() {
       const wi = hits[i] * (near < Infinity ? Math.exp(-Math.abs(hits[i + 1] - near) / 0.06) : 1);
       wz += wi * hits[i + 1]; w += wi;
     }
-    const hold = 4; // how strongly an empty zone keeps the last focus
-    return (wz + hold * prev) / (w + hold);
+    // On a vessel the focus goes to it; moving off, it eases back to normal over the next 20 px or so.
+    focus.on = 1 - Math.min(1, Math.max(0, (gap - 4) / 20));
+    return w > 0 ? FOCUS + (wz / w - FOCUS) * focus.on : FOCUS;
   }
 
   function frame(now) {
@@ -501,7 +506,7 @@ function start() {
     if (pointer) { aim.x = pointer.x; aim.y = pointer.y; } else { aim.x *= 0.98; aim.y *= 0.98; }
     const k = 1 - Math.exp(-dt / 0.6);
     const targetY = -1.3 * (1 - settle) + 0.26 * aim.x * settle + 0.05 * Math.sin(T * 0.25);
-    const targetX = -0.08 * aim.y * settle;
+    const targetX = -0.13 * aim.y * settle; // about ±7° up and down
     spin.rotation.y += (targetY - spin.rotation.y) * (T < 2.4 ? 1 : k);
     spin.rotation.x += (targetX - spin.rotation.x) * (T < 2.4 ? 1 : k);
     spin.scale.setScalar(0.9 + 0.1 * settle);
@@ -517,13 +522,14 @@ function start() {
     shared.uLamp.value.set(hover.x * tanH * camera.aspect * dz, hover.y * tanH * dz, -dz);
     shared.uHover.value = hover.f;
     post.uniforms.uSee.value.set(hover.x * 0.5 + 0.5, hover.y * 0.5 + 0.5);
-    post.uniforms.uSeeOn.value = hover.f;
+    post.uniforms.uSeeOn.value = hover.f * focus.see;
     shared.uBeat.value = beatClock;
 
     // Focus: rack to the vessels around the cursor; with no cursor it drifts back to the middle of the tree.
     // A critically damped spring moves the focus, so it eases in and out like a lens motor and never snaps.
     spin.updateMatrixWorld();
-    focus.target = pointer ? focusAt(pointer.x, pointer.y, grown, focus.target) : FOCUS;
+    if (pointer) focus.target = focusAt(pointer.x, pointer.y, grown); else { focus.target = FOCUS; focus.on = 0; }
+    focus.see += (focus.on - focus.see) * (1 - Math.exp(-dt / 0.25));
     const w0 = 10;
     focus.v += (w0 * w0 * (focus.target - focus.z) - 2 * w0 * focus.v) * dt;
     focus.z += focus.v * dt;

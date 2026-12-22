@@ -118,6 +118,11 @@ img { max-width: 100%; display: block; }
 .btn--small { min-height: 44px; padding: 0 18px; font-size: 15px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .actions--wide { align-items: center; gap: 12px 28px; }
+/* Email, LinkedIn and GitHub beside the hero button: small muted rings like the 馬 piece in the header. */
+.hero__actions { align-items: center; gap: 12px 20px; }
+.socials { display: flex; align-items: center; margin-left: -8px; }
+.socials__link { display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); transition: color 0.3s ease; }
+.socials__link:hover { color: var(--text); }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; overflow: hidden; min-height: 600px; display: flex; flex-direction: column; }
@@ -141,7 +146,7 @@ img { max-width: 100%; display: block; }
 @media (max-width: 900px) {
   .hero__scrim {
     background:
-      linear-gradient(color-mix(in srgb, var(--bg) 42%, transparent), color-mix(in srgb, var(--bg) 42%, transparent)),
+      linear-gradient(color-mix(in srgb, var(--bg) 30%, transparent), color-mix(in srgb, var(--bg) 30%, transparent)),
       linear-gradient(0deg, var(--bg) 0%, transparent 36%);
   }
   .hero .lede { color: var(--text); }
