@@ -199,7 +199,12 @@ img { max-width: 100%; display: block; }
 @media (max-width: 359.98px) { .nav { gap: 0 12px; } }
 @media (prefers-reduced-motion: reduce) { .site-header a, .theme-toggle, .nav a::after { transition: none; } }
 
-.hero__content { padding: 76px 0 72px; max-width: 760px; display: flex; flex-direction: column; gap: 24px; }
+.hero__content {
+  padding: 76px 0 72px; display: flex; flex-direction: column; gap: 24px;
+  /* As wide as the portrait plus the widest greeting line (8.4 times the greeting's size), so the paragraph
+     below ends where the big text does. */
+  max-width: calc(8.4 * clamp(44px, 6.6vw, 88px)); container-type: inline-size;
+}
 .eyebrow { margin: 0; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 
 /* Every greeting takes two lines; the reserved height keeps the page still between languages. */
@@ -207,7 +212,7 @@ img { max-width: 100%; display: block; }
   margin: 0; min-height: 2.1em; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end;
   perspective: 10em; perspective-origin: 0 50%;
   font-family: var(--font-display); font-weight: 500;
-  font-size: clamp(44px, 6.6vw, 88px); line-height: 1.02; letter-spacing: -0.03em;
+  font-size: var(--greet, clamp(44px, 6.6vw, 88px)); line-height: 1.02; letter-spacing: -0.03em;
 }
 /* Greetings share one grid cell and turn like the faces of a cube: the axis sits half a height behind them, so they never overlap. */
 .greeting { grid-area: 1 / 1; transform-origin: 0 50% -1.05em; backface-visibility: hidden; }
@@ -217,15 +222,12 @@ img { max-width: 100%; display: block; }
 @keyframes greeting-out { to { transform: rotateX(-90deg); opacity: 0; } }
 .greeting__word { color: var(--accent); }
 .greeting__rest { white-space: pre-line; }
-.lede { margin: 0; max-width: 36em; color: var(--muted); }
-/* The portrait sits left of the greeting, about as tall as its two lines; on phones it moves above it. */
-.hero__intro { display: flex; align-items: center; gap: 0.3em; font-size: clamp(44px, 6.6vw, 88px); }
+.lede { margin: 0; color: var(--muted); }
+/* The portrait sits left of the greeting, about as tall as its two lines. Where the column is narrower than
+   portrait plus greeting (phones), both shrink together, so the greeting still fits in two lines beside it. */
+.hero__intro { --greet: min(clamp(44px, 6.6vw, 88px), 100cqi / 8.4); display: flex; align-items: center; gap: 0.3em; font-size: var(--greet); }
 .hero__intro .hero__title { flex: 1; min-width: 0; }
 .hero__portrait { flex: none; width: 1.8em; height: 1.8em; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
-@media (max-width: 519.98px) {
-  .hero__intro { flex-direction: column; align-items: flex-start; gap: 20px; }
-  .hero__portrait { width: 84px; height: 84px; }
-}
 
 /* ---------- Sections ---------- */
 .section { padding: 72px 0; border-top: 1px solid var(--line); scroll-margin-top: -72px; } /* a menu link lands on the label, just below the menu */

@@ -128,7 +128,7 @@ function start() {
   /* ---------- Vessel walls: one glassy surface, drawn once per pixel ---------- */
 
   const pos = [], nor = [], aR = [], aDist = [], aFade = [], index = [];
-  const ringSize = (r) => (phone ? (r > 0.45 ? 12 : r > 0.25 ? 8 : 6) : r > 0.45 ? 20 : r > 0.25 ? 12 : 8);
+  const ringSize = (r) => (phone ? (r > 0.45 ? 10 : r > 0.25 ? 7 : 6) : r > 0.45 ? 16 : r > 0.25 ? 10 : 7);
   for (const b of branches) {
     const S = ringSize(b.r0);
     const ring = (c, t, nv, bv, r, dist, fade, lift) => {
@@ -246,16 +246,16 @@ function start() {
 
   // A biconcave disc (Evans and Fung's shape), radius 1, turned around y.
   const profile = [];
-  const SEG = phone ? 7 : 10;
+  const SEG = phone ? 5 : 6; // a few pixels across on screen, so a coarse outline is enough
   for (let i = 0; i <= SEG; i++) {
     const a = (i / SEG) * Math.PI, rho = Math.sin(a), side = Math.cos(a) >= 0 ? 1 : -1;
     const th = 0.5 * Math.sqrt(Math.max(0, 1 - rho * rho)) * (0.207 + 2.003 * rho * rho - 1.123 * rho ** 4);
     profile.push(new THREE.Vector2(Math.max(0.0005, rho), side * Math.max(th, 0.0001) * 0.9));
   }
-  const cellGeo = new THREE.LatheGeometry(profile, phone ? 12 : 18);
+  const cellGeo = new THREE.LatheGeometry(profile, phone ? 8 : 12);
   cellGeo.computeVertexNormals();
   const CELL = 0.16;
-  const COUNT = phone ? 1400 : 4200;
+  const COUNT = phone ? 1300 : 3800;
   const tone = new Float32Array(COUNT);
   for (let i = 0; i < COUNT; i++) tone[i] = rnd();
   cellGeo.setAttribute("aTone", new THREE.InstancedBufferAttribute(tone, 1));
@@ -305,21 +305,27 @@ function start() {
 
   /* ---------- Depth of field, as through a microscope ---------- */
 
-  const target = new THREE.WebGLRenderTarget(1, 1, { samples: phone ? 0 : 4, depthTexture: new THREE.DepthTexture(1, 1) });
-  const TAPS = phone ? 12 : 28;
-  const post = new THREE.ShaderMaterial({
-    uniforms: { tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, uTexel: { value: new THREE.Vector2() }, uMax: { value: 8 }, uFocus: { value: 3.2 }, uBand: { value: 0.1 }, uRange: { value: 0.6 }, uDim: { value: 1 }, uSee: { value: new THREE.Vector2(9, 9) }, uSeeR: { value: 160 }, uSeeOn: { value: 0 } },
-    vertexShader: `varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-    fragmentShader: `
-      uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel; uniform float uMax; uniform float uFocus; uniform float uBand; uniform float uRange; uniform float uDim;
+  // The scene is drawn sharp into \`target\`. The blur is gathered at half resolution into \`half\` (a quarter of the
+  // pixels, and blurred parts lose nothing by it), then one full-resolution pass blends the two per pixel.
+  const target = new THREE.WebGLRenderTarget(1, 1, { samples: phone ? 0 : 2, depthTexture: new THREE.DepthTexture(1, 1) });
+  const half = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const TAPS = phone ? 12 : 24;
+  const DOF = `
+      uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel; uniform float uMax; uniform float uFocus; uniform float uBand; uniform float uRange;
       uniform vec2 uSee; uniform float uSeeR; uniform float uSeeOn;
       varying vec2 vUv;
       float zAt(vec2 uv) { float d = texture2D(tDepth, uv).x; return 0.5 * 12.0 / (12.0 - d * 11.5); }
-      // Around the cursor the blur gives way, so whatever it points at is as clear as the vessel in focus.
+      // How blurred a point is, in full-resolution pixels. Around the cursor the blur gives way, so whatever it
+      // points at is as clear as the vessel in focus.
       float blurAt(float z, vec2 uv) {
         vec2 d = (uv - uSee) / uTexel;
         return uMax * smoothstep(0.0, 1.0, (abs(z - uFocus) - uBand) / uRange) * (1.0 - uSeeOn * exp(-dot(d, d) / (uSeeR * uSeeR)));
-      }
+      }`;
+  const dofUniforms = { tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, uTexel: { value: new THREE.Vector2() }, uMax: { value: 8 }, uFocus: { value: 3.2 }, uBand: { value: 0.1 }, uRange: { value: 0.6 }, uSee: { value: new THREE.Vector2(9, 9) }, uSeeR: { value: 160 }, uSeeOn: { value: 0 } };
+  const quadVertex = `varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+  const gather = new THREE.ShaderMaterial({
+    uniforms: dofUniforms, vertexShader: quadVertex,
+    fragmentShader: DOF + `
       void main() {
         vec4 acc = texture2D(tColor, vUv);
         float z = zAt(vUv), own = blurAt(z, vUv), sum = 1.0;
@@ -331,7 +337,24 @@ function start() {
           if (zs > z + 0.02) w *= clamp(own / r, 0.0, 1.0);    // and never over something sharp in front of it
           acc += texture2D(tColor, uv) * w; sum += w;
         }
-        gl_FragColor = acc / sum * uDim;
+        gl_FragColor = acc / sum;
+      }`,
+    depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+  });
+  const post = new THREE.ShaderMaterial({
+    uniforms: Object.assign({ tHalf: { value: half.texture }, uDim: { value: 1 } }, dofUniforms), vertexShader: quadVertex,
+    fragmentShader: DOF + `
+      uniform sampler2D tHalf; uniform float uDim;
+      void main() {
+        float z = zAt(vUv), t = smoothstep(0.5, 2.0, blurAt(z, vUv));
+        // A blurred vessel in front also spreads over sharp ones behind it: look for one within reach.
+        for (int i = 0; i < 8; i++) {
+          float r = uMax * (i < 4 ? 0.45 : 0.9), a = float(i) * 1.5708 + (i < 4 ? 0.0 : 0.7854);
+          vec2 uv = vUv + vec2(cos(a), sin(a)) * r * uTexel;
+          float zs = zAt(uv);
+          if (zs < z - 0.02) t = max(t, smoothstep(r - 1.0, r + 1.0, blurAt(zs, uv)));
+        }
+        gl_FragColor = mix(texture2D(tColor, vUv), texture2D(tHalf, vUv), t) * uDim;
       }`,
     depthTest: false, depthWrite: false, blending: THREE.NoBlending,
   });
@@ -369,11 +392,12 @@ function start() {
   function fit() {
     const w = hero.clientWidth, h = hero.clientHeight;
     if (!w || !h) return;
-    px = Math.min(phone ? 1.25 : 1.5, window.devicePixelRatio || 1);
+    px = Math.min(1.25, window.devicePixelRatio || 1);
     renderer.setPixelRatio(px);
     renderer.setSize(w, h, false);
     const bw = Math.round(w * px), bh = Math.round(h * px);
     target.setSize(bw, bh);
+    half.setSize(Math.ceil(bw / 2), Math.ceil(bh / 2));
     post.uniforms.uTexel.value.set(1 / bw, 1 / bh);
     post.uniforms.uSeeR.value = 160 * px;
     post.uniforms.uMax.value = (phone ? 4 : 6) * px;
@@ -573,6 +597,10 @@ function start() {
     renderer.setRenderTarget(target);
     renderer.clear();
     renderer.render(scene, camera);
+    quad.material = gather;
+    renderer.setRenderTarget(half);
+    renderer.render(postScene, postCamera);
+    quad.material = post;
     renderer.setRenderTarget(null);
     renderer.render(postScene, postCamera);
 
