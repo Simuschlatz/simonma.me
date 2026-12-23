@@ -15,7 +15,7 @@
 
   // The line break after the comma keeps every language on two lines.
   const GREETINGS = [
-    { word: "Hi", rest: ",\nI'm Simon.", lang: "en" },
+    { word: "Hi", rest: ",\nI’m Simon.", lang: "en" },
     { word: "你好", rest: "，\n我是 Simon。", lang: "zh" },
     { word: "Hallo", rest: ",\nich bin Simon.", lang: "de" },
     { word: "Salut", rest: ",\nje suis Simon.", lang: "fr" },
@@ -433,6 +433,9 @@
     window.addEventListener("resize", relayout);
     window.addEventListener("load", relayout);
     new ResizeObserver(relayout).observe(hero);
+    // Its links stay in the tab order, and the browser counts the stuck hero as in view, so focus moving back
+    // into it by keyboard scrolls up to where it is fully shown.
+    heroInner.addEventListener("focusin", () => { if (window.scrollY > heroFrom + 1) window.scrollTo({ top: heroFrom }); });
     relayout();
   }
 
