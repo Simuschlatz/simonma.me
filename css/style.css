@@ -265,6 +265,17 @@ main, .footer { position: relative; z-index: 1; }
 .stack main .section { position: sticky; }
 .stack main::after { content: ""; display: block; height: var(--stack-tail, 0px); }
 .stack .footer { margin-top: calc(-1 * var(--stack-tail, 0px)); }
+/* The stack separates the cards, so the gaps between them can be small. */
+.stack :is(main .section, .footer__inner) { margin-bottom: var(--stack-gap); }
+:root { --stack-gap: clamp(10px, 1.6vh, 16px); }
+/* The hero recedes like a card while the first one rises over it (main.js holds it in place meanwhile), so its
+   content may reach past the hero's box. */
+.stack .hero { overflow: visible; }
+/* The contact card fills the window below the menu (72 px plus the 12 px a link lands under it), so it covers
+   the last section completely as it rises, and the page ends on it instead of on empty space. Its content sits
+   in the middle, the copyright line at the bottom. */
+.stack .footer__inner { min-height: calc(100svh - 84px - var(--stack-gap)); }
+.stack .footer__title, .stack .footer__fine { margin-top: auto; }
 .section, .footer__inner {
   margin-bottom: clamp(20px, 5vh, 56px); padding: clamp(28px, 4vw, 56px) var(--card-pad);
   background: color-mix(in srgb, var(--bg) 42%, transparent); border: 1px solid var(--line); border-radius: clamp(20px, 2.4vw, 32px);
