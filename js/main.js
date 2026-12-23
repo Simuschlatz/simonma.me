@@ -450,6 +450,14 @@
   if (reduceMotion || !webgl2) startFlow();
   else {
     window.addEventListener("hero3d:fail", startFlow);
-    setTimeout(() => { if (!window.hero3d) startFlow(); }, 4000);
+    // Give the 3D 4 s of time on screen to draw. A tab opened in the background draws no frames, so its wait
+    // starts once the page is shown; before, every background tab fell back to the 2D arteries, which then kept
+    // running (and lighting up) under the 3D once it drew.
+    const wait = () => {
+      if (window.hero3d || window.hero2d) return;
+      if (document.hidden) { document.addEventListener("visibilitychange", wait, { once: true }); return; }
+      setTimeout(() => { if (!window.hero3d) (document.hidden ? wait : startFlow)(); }, 4000);
+    };
+    wait();
   }
 })();
