@@ -268,9 +268,11 @@ main, .footer { position: relative; z-index: 1; }
 /* The stack separates the cards, so the gaps between them can be small. */
 .stack :is(main .section, .footer__inner) { margin-bottom: var(--stack-gap); }
 :root { --stack-gap: clamp(10px, 1.6vh, 16px); }
-/* The hero recedes like a card while the first one rises over it (main.js holds it in place meanwhile), so its
-   content may reach past the hero's box. */
-.stack .hero { overflow: visible; }
+/* The hero is sticky too, so it stays put while the first card rises over it (main.js sets its top and lets its
+   content shrink and fade). Sticky positioning moves with the scroll in the same frame; holding it in place from
+   a script lagged a frame behind fast scrolls, so the hero jumped up. Sticky, unlike a transform, keeps the fixed
+   vessel canvases inside it fixed to the window. */
+.stack .hero { position: sticky; }
 /* The contact card fills the window below the menu (72 px plus the 12 px a link lands under it), so it covers
    the last section completely as it rises, and the page ends on it instead of on empty space. Its content sits
    in the middle, the copyright line at the bottom. */

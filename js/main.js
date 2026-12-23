@@ -421,7 +421,8 @@
       const land = parseFloat(getComputedStyle(root).scrollPaddingTop) + parseFloat(getComputedStyle(stack[0]).scrollMarginTop);
       const end = root.scrollHeight - vh;
       let top = docTop(main) + parseFloat(getComputedStyle(main).paddingTop); // natural top, as if nothing were stuck
-      heroFrom = Math.max(0, docTop(hero) + hero.offsetHeight - vh);
+      heroFrom = Math.max(0, docTop(main) - vh); // the hero ends where main starts (its own offsetTop moves while stuck)
+      hero.style.top = `${Math.min(0, vh - hero.offsetHeight)}px`;
       heroSpan = Math.max(1, top - land - heroFrom); // scroll it takes the first card to rise to where a menu link lands it
       geo = stack.map((el, i) => {
         const h = el.offsetHeight, gap = parseFloat(getComputedStyle(el).marginBottom);
@@ -437,15 +438,16 @@
         return g;
       });
     };
-    // The hero recedes the same way while the first card rises over it: its content is held in place (it is not
-    // a sticky card, since the fixed vessel canvases inside it must not be moved), shrinks and fades. Where the
-    // hero is taller than the window (short phones), it first scrolls until its bottom, with the buttons, is in view.
+    // The hero recedes the same way while the first card rises over it: it is sticky (its top is set in measure),
+    // and only its content shrinks and fades, since a transform on the hero itself would carry the fixed vessel
+    // canvases inside it along. Where the hero is taller than the window (short phones), it first scrolls until its
+    // bottom, with the buttons, is in view.
     const heroInner = document.querySelector(".hero__inner"), hero = heroInner.parentNode;
     let heroFrom = 0, heroSpan = 1;
     const recedeHero = (y) => {
       const t = Math.max(0, Math.min(1, (y - heroFrom) / heroSpan)), e = t * t * (3 - 2 * t);
       if (e < 0.001) { if (heroInner.style.transform) heroInner.style.transform = heroInner.style.opacity = heroInner.style.pointerEvents = ""; return; }
-      heroInner.style.transform = `translateY(${(t * heroSpan).toFixed(1)}px) scale(${(1 - 0.06 * e).toFixed(4)})`;
+      heroInner.style.transform = `scale(${(1 - 0.06 * e).toFixed(4)})`;
       heroInner.style.opacity = (1 - e).toFixed(3);
       heroInner.style.pointerEvents = e > 0.98 ? "none" : "";
     };
