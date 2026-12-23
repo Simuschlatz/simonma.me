@@ -402,96 +402,38 @@
     window.addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(track); } }, { passive: true });
     track();
 
-    // Stacked cards: each section card pins once its bottom has come into view (tall cards are read in full
-    // first; a short one pins just below the menu, where a menu link lands it), and the next card rises over it.
-    // Meanwhile the pinned card recedes, scrubbed by the scroll: it shrinks to 0.94 around the middle of its
-    // visible part and fades out, so it never shows through the translucent card on top. The footer card rises
-    // over the last section the same way. Positions come from the layout (offsetTop and heights), never from the
-    // stuck or scaled boxes, so neither the pinning nor the transforms feed back into them.
-    const root = document.documentElement, footer = document.querySelector(".footer");
-    const stack = [...document.querySelectorAll("main .section")];
-    const next = [...stack.slice(1), footer.querySelector(".footer__inner")];
+    // The hero recedes while the Projects card rises over it: it is sticky (a script that held it in place lagged
+    // a frame behind fast scrolls), and only its content shrinks to 0.94 and fades, scrubbed by the scroll, since a
+    // transform on the hero itself would carry the fixed vessel canvases inside it along. Where the hero is taller
+    // than the window (short phones), it first scrolls until its bottom, with the buttons, is in view. The section
+    // cards below scroll normally.
+    const root = document.documentElement, main = document.querySelector("main");
+    const heroInner = document.querySelector(".hero__inner"), hero = heroInner.parentNode;
     const docTop = (el) => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
-    root.classList.add("stack");
-    let geo = [], stackQueued = false;
+    root.classList.add("pin-hero");
+    let heroFrom = 0, heroSpan = 1, heroQueued = false;
     const measure = () => {
-      const vh = window.innerHeight, main = stack[0].parentNode;
-      // The spacer under the last section lets it stay pinned while the footer card rises over it.
-      root.style.setProperty("--stack-tail", `${footer.offsetHeight}px`);
-      const land = parseFloat(getComputedStyle(root).scrollPaddingTop) + parseFloat(getComputedStyle(stack[0]).scrollMarginTop);
-      const end = root.scrollHeight - vh;
-      let top = docTop(main) + parseFloat(getComputedStyle(main).paddingTop); // natural top, as if nothing were stuck
+      const vh = window.innerHeight, first = main.querySelector(".section");
+      const land = parseFloat(getComputedStyle(root).scrollPaddingTop) + parseFloat(getComputedStyle(first).scrollMarginTop);
+      const top = docTop(main) + parseFloat(getComputedStyle(main).paddingTop); // where the Projects card starts
       heroFrom = Math.max(0, docTop(main) - vh); // the hero ends where main starts (its own offsetTop moves while stuck)
       hero.style.top = `${Math.min(0, vh - hero.offsetHeight)}px`;
-      heroSpan = Math.max(1, top - land - heroFrom); // scroll it takes the first card to rise to where a menu link lands it
-      geo = stack.map((el, i) => {
-        const h = el.offsetHeight, gap = parseFloat(getComputedStyle(el).marginBottom);
-        const stick = Math.min(land, vh - h), pin = top - stick;
-        const after = i < stack.length - 1 ? top + h + gap : docTop(next[i]); // natural top of the card that rises over it
-        // Scroll it takes that card to rise from its starting place to the top of this card's visible part.
-        let span = after - top + stick - Math.max(stick, 0);
-        if (i === stack.length - 1) span = Math.min(span, end - pin); // the page ends before a short footer covers it
-        el.style.top = `${stick.toFixed(1)}px`;
-        const o = ((Math.max(stick, 0) + Math.min(stick + h, vh)) / 2 - stick).toFixed(1);
-        const g = { el, top, pin, span: Math.max(1, span), origin: `50% ${o}px` };
-        top = after;
-        return g;
-      });
+      heroSpan = Math.max(1, top - land - heroFrom); // scroll it takes Projects to rise to where a menu link lands it
     };
-    // The hero recedes the same way while the first card rises over it: it is sticky (its top is set in measure),
-    // and only its content shrinks and fades, since a transform on the hero itself would carry the fixed vessel
-    // canvases inside it along. Where the hero is taller than the window (short phones), it first scrolls until its
-    // bottom, with the buttons, is in view.
-    const heroInner = document.querySelector(".hero__inner"), hero = heroInner.parentNode;
-    let heroFrom = 0, heroSpan = 1;
-    const recedeHero = (y) => {
-      const t = Math.max(0, Math.min(1, (y - heroFrom) / heroSpan)), e = t * t * (3 - 2 * t);
+    const recedeHero = () => {
+      heroQueued = false;
+      const t = Math.max(0, Math.min(1, (window.scrollY - heroFrom) / heroSpan)), e = t * t * (3 - 2 * t);
       if (e < 0.001) { if (heroInner.style.transform) heroInner.style.transform = heroInner.style.opacity = heroInner.style.pointerEvents = ""; return; }
       heroInner.style.transform = `scale(${(1 - 0.06 * e).toFixed(4)})`;
       heroInner.style.opacity = (1 - e).toFixed(3);
-      heroInner.style.pointerEvents = e > 0.98 ? "none" : "";
+      heroInner.style.pointerEvents = e > 0.98 ? "none" : ""; // gone: let clicks through to the vessels
     };
-    const recede = () => {
-      stackQueued = false;
-      const y = window.scrollY;
-      recedeHero(y);
-      for (const { el, pin, span, origin } of geo) {
-        const t = Math.max(0, Math.min(1, (y - pin) / span)), e = t * t * (3 - 2 * t);
-        if (e < 0.001) { if (el.style.transform) el.style.transform = el.style.transformOrigin = el.style.opacity = el.style.pointerEvents = ""; continue; }
-        el.style.transformOrigin = origin;
-        el.style.transform = `scale(${(1 - 0.06 * e).toFixed(4)})`;
-        el.style.opacity = (1 - e).toFixed(3);
-        el.style.pointerEvents = e > 0.98 ? "none" : ""; // gone: let clicks and the cursor through to the vessels
-      }
-    };
-    const queueStack = () => { if (!stackQueued) { stackQueued = true; requestAnimationFrame(recede); } };
-    const relayout = () => { measure(); recede(); };
-    window.addEventListener("scroll", queueStack, { passive: true });
+    const relayout = () => { measure(); recedeHero(); };
+    window.addEventListener("scroll", () => { if (!heroQueued) { heroQueued = true; requestAnimationFrame(recedeHero); } }, { passive: true });
     window.addEventListener("resize", relayout);
     window.addEventListener("load", relayout);
-    const sizes = new ResizeObserver(relayout);
-    sizes.observe(stack[0].parentNode); sizes.observe(footer);
+    new ResizeObserver(relayout).observe(hero);
     relayout();
-
-    // A pinned card can sit underneath, faded, at a place the browser thinks is in view, so a link to it (or
-    // focus moving into it by keyboard) scrolls to where the card starts instead.
-    const unstuck = (el) => { const i = stack.indexOf(el.closest("main .section")); return i < 0 ? null : geo[i]; };
-    document.addEventListener("click", (e) => {
-      const a = e.target.closest && e.target.closest('a[href^="#"]');
-      const target = a && a.hash.length > 1 && document.getElementById(a.hash.slice(1));
-      const g = target && stack.includes(target) && unstuck(target);
-      if (!g) return;
-      e.preventDefault();
-      const land = parseFloat(getComputedStyle(root).scrollPaddingTop) + parseFloat(getComputedStyle(target).scrollMarginTop);
-      window.scrollTo({ top: g.top - land });
-      history.pushState(null, "", a.hash);
-    });
-    document.addEventListener("focusin", (e) => {
-      const g = unstuck(e.target);
-      if (!g || window.scrollY <= g.pin + 1 || !e.target.matches(":focus-visible")) return;
-      let off = 0; for (let n = e.target; n && n !== g.el; n = n.offsetParent) off += n.offsetTop; // its place in the card
-      window.scrollTo({ top: Math.min(g.pin, g.top + off - 0.3 * window.innerHeight) });
-    });
   }
 
   startGreeting();

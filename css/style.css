@@ -258,26 +258,11 @@ img { max-width: 100%; display: block; }
    lines up with the hero text, so the cards reach a little further out than the text. */
 main.container, .footer { --card-pad: clamp(20px, 3.6vw, 56px); padding-left: max(10px, calc(var(--gutter) - var(--card-pad))); padding-right: max(10px, calc(var(--gutter) - var(--card-pad))); }
 main, .footer { position: relative; z-index: 1; }
-/* Stacked cards (main.js sets .stack, the pin heights and the tail, and leaves them off with reduced motion): each
-   section card pins once its bottom is in view while the next one rises over it. The spacer at the end of main is
-   as tall as the footer, which is pulled up over it by as much, so the last section stays pinned while the footer
-   card rises and the page keeps its length. */
-.stack main .section { position: sticky; }
-.stack main::after { content: ""; display: block; height: var(--stack-tail, 0px); }
-.stack .footer { margin-top: calc(-1 * var(--stack-tail, 0px)); }
-/* The stack separates the cards, so the gaps between them can be small. */
-.stack :is(main .section, .footer__inner) { margin-bottom: var(--stack-gap); }
-:root { --stack-gap: clamp(10px, 1.6vh, 16px); }
-/* The hero is sticky too, so it stays put while the first card rises over it (main.js sets its top and lets its
-   content shrink and fade). Sticky positioning moves with the scroll in the same frame; holding it in place from
-   a script lagged a frame behind fast scrolls, so the hero jumped up. Sticky, unlike a transform, keeps the fixed
-   vessel canvases inside it fixed to the window. */
-.stack .hero { position: sticky; }
-/* The contact card fills the window below the menu (72 px plus the 12 px a link lands under it), so it covers
-   the last section completely as it rises, and the page ends on it instead of on empty space. Its content sits
-   in the middle, the copyright line at the bottom. */
-.stack .footer__inner { min-height: calc(100svh - 84px - var(--stack-gap)); }
-.stack .footer__title, .stack .footer__fine { margin-top: auto; }
+/* The hero is sticky, so it stays put while the Projects card rises over it (main.js sets its top, shrinks and
+   fades its content, and leaves all this off with reduced motion). Sticky moves with the scroll in the same
+   frame; holding it in place from a script lagged a frame behind fast scrolls, so the hero jumped up. Unlike a
+   transform, it keeps the fixed vessel canvases inside it fixed to the window. */
+.pin-hero .hero { position: sticky; }
 .section, .footer__inner {
   margin-bottom: clamp(20px, 5vh, 56px); padding: clamp(28px, 4vw, 56px) var(--card-pad);
   background: color-mix(in srgb, var(--bg) 42%, transparent); border: 1px solid var(--line); border-radius: clamp(20px, 2.4vw, 32px);
