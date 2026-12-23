@@ -91,7 +91,10 @@
           <span class="greeting" id="greeting" lang="en" aria-hidden="true"><span class="greeting__word accent">Hi</span><span class="greeting__rest">,&#10;I'm Simon.</span></span>
         </h1>
       </div>
-      <p class="lede">I'm a young researcher specializing in time-series forecasting with high-dimensional data. For three years, I've been developing neural networks that predict blood flow in 4D brain scans, and I'm now working with the Department of Neuroradiology at Hannover Medical School to evaluate and integrate them clinically for faster, lower-dose stroke diagnostics. I like ambitious, interdisciplinary problems and tend to obsess over performance and beauty. Below are some of my favorite projects—hope you get inspired!</p>
+      <div class="hero__lede">
+        <p class="lede">I'm a young researcher specializing in time-series forecasting with high-dimensional data. For three years, I've been developing self-supervised neural networks that predict blood flow in 4D brain scans, and I'm now working with the Department of Neuroradiology at Hannover Medical School to evaluate and integrate them clinically for faster, lower-dose stroke diagnostics.</p>
+        <p class="lede">Previously, I worked on everything from reinforcement learning to language models. I like ambitious, interdisciplinary problems and tend to obsess over performance and beauty. Below are some of my favorite projects—hope you get inspired!</p>
+      </div>
       <div class="actions hero__actions">
         <a class="btn btn--primary" href="#work">See my work</a>
         <div class="socials">
@@ -145,7 +148,6 @@
           <p class="card__meta">2024 to now · Hannover Medical School since 2026</p>
           <h3 class="card__title">HemoCast: forecasting 4D stroke scans</h3>
           <p class="card__text">CT perfusion tracks contrast agent through the brain, and every extra frame means more radiation for the patient. My research asks whether a network can forecast the later frames from the early ones, so that the scan could stop sooner. I treat it as spatio-temporal video prediction with CNNs and vision transformers, and I built the preprocessing from raw DICOM files myself, including segmentation, registration and filtering.</p>
-          <p class="card__proof">It won the national “AI for Good” prize in 2025, and the paper is in preparation.</p>
           <p class="card__stack"><span>Video Prediction ·</span> <span>CNNs ·</span> <span>Vision Transformers ·</span> <span>Medical Imaging</span></p>
         </div>
       </article>
@@ -160,8 +162,7 @@
         <div class="card__body">
           <p class="card__meta">2022 to 2023 · Open source</p>
           <h3 class="card__title">AlphaBing: a self-taught Xiangqi engine</h3>
-          <p class="card__text">At fourteen I wanted to build my own AlphaZero for Chinese chess. The original code was never released and training it takes far more hardware than I had, so I designed a smaller residual network that guides the tree search and learns through parallel self-play on a single computer. I then combined it with a classical alpha-beta search, so that each method covers the other's weak points.</p>
-          <p class="card__proof">I spent six months making it the fastest Python Xiangqi engine in the world, with a move generator that gets through up to 1.08 million positions a second.</p>
+          <p class="card__text">I spent six months making AlphaBing the fastest Python Xiangqi engine in the world, with a move generator that gets through up to 1.08 million positions a second. I started it at fourteen because I wanted to build my own AlphaZero for Chinese chess. The original code was never released and training it takes far more hardware than I had, so I designed a smaller residual network that guides the tree search and learns through parallel self-play on a single computer. I then combined it with a classical alpha-beta search, so that each method covers the other's weak points.</p>
           <div class="card__foot">
             <p class="card__stack"><span>Self-Play Policy Iteration ·</span> <span>Neural MCTS ·</span> <span>Alpha-Beta Search</span></p>
             <a class="card__link" href="https://github.com/Simuschlatz/AlphaBing">GitHub →</a>
@@ -189,7 +190,6 @@
           <p class="card__meta">2026 · IB Mathematics HL investigation</p>
           <h3 class="card__title">Chaos as a random number generator</h3>
           <p class="card__text">A double pendulum is deterministic, yet you cannot predict it for long, because tiny differences in the start grow exponentially. A pseudo-random number generator is just as deterministic, and a new seed changes its whole sequence. I wanted to know how far that parallel goes, so I simulated the pendulum, turned its angular velocity into uniform numbers and tested them for autocorrelation.</p>
-          <p class="card__proof">The numbers pass the test for independence, but only when the pendulum is chaotic.</p>
           <div class="chips" role="group" aria-label="Pendulum start">
             <button class="chip" type="button" data-start="90,180" aria-pressed="true">Chaotic start</button>
             <button class="chip" type="button" data-start="20,20" aria-pressed="false">Calm start</button>

@@ -218,7 +218,9 @@ img { max-width: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) { .site-header a, .theme-toggle, .nav a::after { transition: none; } }
 
 .hero__content {
-  padding: 76px 0 72px; display: flex; flex-direction: column; gap: 24px;
+  /* Generous, uneven spacing: the eyebrow sits close to the greeting it labels, the paragraphs get room to
+     breathe below it, and the buttons stand apart as the last step. The bottom keeps clear of the scroll cue. */
+  padding: clamp(88px, 12vh, 128px) 0 clamp(104px, 13vh, 136px); display: flex; flex-direction: column;
   /* As wide as the portrait plus the widest greeting line (8.4 times the greeting's size), so the paragraph
      below ends where the big text does. */
   max-width: calc(8.4 * clamp(44px, 6.6vw, 88px)); container-type: inline-size;
@@ -241,6 +243,10 @@ img { max-width: 100%; display: block; }
 .greeting__word { color: var(--accent); }
 .greeting__rest { white-space: pre-line; }
 .lede { margin: 0; color: var(--muted); }
+.hero .eyebrow { margin-bottom: clamp(20px, 3vh, 28px); }
+.hero__lede { display: flex; flex-direction: column; gap: 0.9em; margin-top: clamp(32px, 5vh, 48px); }
+.hero__lede .lede { font-size: clamp(16px, 0.6vw + 10px, 18px); line-height: 1.7; text-wrap: pretty; }
+.hero__actions { margin-top: clamp(36px, 5.5vh, 52px); }
 /* The portrait sits left of the greeting, about as tall as its two lines. Where the column is narrower than
    portrait plus greeting (phones), both shrink together, so the greeting still fits in two lines beside it. */
 .hero__intro { --greet: min(clamp(44px, 6.6vw, 88px), 100cqi / 8.4); display: flex; align-items: center; gap: 0.3em; font-size: var(--greet); }
@@ -280,7 +286,7 @@ main, .footer { position: relative; z-index: 1; }
 .card__meta { margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
 .card__title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 24px; line-height: 1.2; }
 .card__text { margin: 0; font-size: 16px; color: var(--muted); }
-.card__proof { margin: auto 0 0; padding-top: 8px; font-family: var(--font-display); font-size: 19px; line-height: 1.35; color: var(--accent); }
+.card__body > .card__text + * { margin-top: auto; } /* what follows the text (buttons, keywords, link) sits at the bottom, level across a row */
 .card__stack { margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
 .card__stack span { white-space: nowrap; }
 .card__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
