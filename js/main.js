@@ -15,7 +15,7 @@
 
   // The line break after the comma keeps every language on two lines.
   const GREETINGS = [
-    { word: "Hi", rest: ",\nI'm Simon.", lang: "en" },
+    { word: "Hi", rest: ",\nI’m Simon.", lang: "en" },
     { word: "你好", rest: "，\n我是 Simon。", lang: "zh" },
     { word: "Hallo", rest: ",\nich bin Simon.", lang: "de" },
     { word: "Salut", rest: ",\nje suis Simon.", lang: "fr" },
@@ -401,6 +401,42 @@
     const track = () => { queued = false; document.documentElement.style.setProperty("--p", Math.min(1, window.scrollY / window.innerHeight).toFixed(3)); };
     window.addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(track); } }, { passive: true });
     track();
+
+    // The hero recedes while the Projects card rises over it: it is sticky (a script that held it in place lagged
+    // a frame behind fast scrolls), and only its content shrinks to 0.94 and fades, scrubbed by the scroll, since a
+    // transform on the hero itself would carry the fixed vessel canvases inside it along. Where the hero is taller
+    // than the window (short phones), it first scrolls until its bottom, with the buttons, is in view. The section
+    // cards below scroll normally.
+    const root = document.documentElement, main = document.querySelector("main");
+    const heroInner = document.querySelector(".hero__inner"), hero = heroInner.parentNode;
+    const docTop = (el) => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
+    root.classList.add("pin-hero");
+    let heroFrom = 0, heroSpan = 1, heroQueued = false;
+    const measure = () => {
+      const vh = window.innerHeight, first = main.querySelector(".section");
+      const land = parseFloat(getComputedStyle(root).scrollPaddingTop) + parseFloat(getComputedStyle(first).scrollMarginTop);
+      const top = docTop(main) + parseFloat(getComputedStyle(main).paddingTop); // where the Projects card starts
+      heroFrom = Math.max(0, docTop(main) - vh); // the hero ends where main starts (its own offsetTop moves while stuck)
+      hero.style.top = `${Math.min(0, vh - hero.offsetHeight)}px`;
+      heroSpan = Math.max(1, top - land - heroFrom); // scroll it takes Projects to rise to where a menu link lands it
+    };
+    const recedeHero = () => {
+      heroQueued = false;
+      const t = Math.max(0, Math.min(1, (window.scrollY - heroFrom) / heroSpan)), e = t * t * (3 - 2 * t);
+      if (e < 0.001) { if (heroInner.style.transform) heroInner.style.transform = heroInner.style.opacity = heroInner.style.pointerEvents = ""; return; }
+      heroInner.style.transform = `scale(${(1 - 0.06 * e).toFixed(4)})`;
+      heroInner.style.opacity = (1 - e).toFixed(3);
+      heroInner.style.pointerEvents = e > 0.98 ? "none" : ""; // gone: let clicks through to the vessels
+    };
+    const relayout = () => { measure(); recedeHero(); };
+    window.addEventListener("scroll", () => { if (!heroQueued) { heroQueued = true; requestAnimationFrame(recedeHero); } }, { passive: true });
+    window.addEventListener("resize", relayout);
+    window.addEventListener("load", relayout);
+    new ResizeObserver(relayout).observe(hero);
+    // Its links stay in the tab order, and the browser counts the stuck hero as in view, so focus moving back
+    // into it by keyboard scrolls up to where it is fully shown.
+    heroInner.addEventListener("focusin", () => { if (window.scrollY > heroFrom + 1) window.scrollTo({ top: heroFrom }); });
+    relayout();
   }
 
   startGreeting();
@@ -417,6 +453,14 @@
   if (reduceMotion || !webgl2) startFlow();
   else {
     window.addEventListener("hero3d:fail", startFlow);
-    setTimeout(() => { if (!window.hero3d) startFlow(); }, 4000);
+    // Give the 3D 4 s of time on screen to draw. A tab opened in the background draws no frames, so its wait
+    // starts once the page is shown; before, every background tab fell back to the 2D arteries, which then kept
+    // running (and lighting up) under the 3D once it drew.
+    const wait = () => {
+      if (window.hero3d || window.hero2d) return;
+      if (document.hidden) { document.addEventListener("visibilitychange", wait, { once: true }); return; }
+      setTimeout(() => { if (!window.hero3d) (document.hidden ? wait : startFlow)(); }, 4000);
+    };
+    wait();
   }
 })();
