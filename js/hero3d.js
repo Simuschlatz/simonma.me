@@ -387,7 +387,7 @@ function start() {
 
   /* ---------- Size and place: right of the text on wide screens, behind it on phones ---------- */
 
-  let px = 1;
+  let px = 1, baseY = 0, rise = 0;
   const visH = 2 * 3.2 * Math.tan((35 * Math.PI) / 360);
   function fit() {
     const w = canvas.clientWidth, h = canvas.clientHeight; // the window: the vessels are the page's background
@@ -416,6 +416,8 @@ function start() {
     place.scale.setScalar(s);
     const trunk = narrow ? 0.72 : 0.7 + 0.12 * (1 - Math.min(1, (w - 900) / 600));
     place.position.set((trunk - 0.5) * visW, 1 - visH / 2 + 1 * s, 0);
+    baseY = place.position.y;
+    rise = Math.max(0, baseY + box.max.y * s - (1 + visH / 2)); // how far the crown runs off the top
     post.uniforms.uDim.value = 1;
     // Focus on the middle of the tree; what lies in front of it or behind it blurs.
     post.uniforms.uBand.value = 0.06 * crownW * s;
@@ -456,6 +458,39 @@ function start() {
   // The vessels answer the cursor wherever they show: on the landing page and in the gaps between the cards.
   // Over a card the tree still turns with the cursor, but the light and the focus, hidden by the card, rest.
   const onCard = (e) => e.target.closest && e.target.closest(CARDS);
+
+  // Dragging turns the tree in 3D: sideways all the way round its trunk, up and down a little (it eases back
+  // to level when let go, since a steep tilt swings the crown out of view). A flick keeps it turning for a
+  // moment. It starts anywhere the vessels show, but not on the hero text, so text can still be selected; on
+  // touch screens only sideways swipes in the hero turn it, so vertical swipes still scroll the page.
+  const drag = { id: null, x: 0, y: 0, t: 0, yaw: 0, pitch: 0, v: 0, shownYaw: 0, shownPitch: 0 };
+  const PER_PX = 0.006; // radians of turn per pixel dragged
+  const canDrag = (e) => e.button === 0 && !onCard(e) && !e.target.closest("a, button, .hero__content");
+  hero.style.touchAction = "pan-y";
+  const setGrip = (v) => { if (root.dataset.vessel !== v) { if (v) root.dataset.vessel = v; else delete root.dataset.vessel; } };
+  window.addEventListener("pointerdown", (e) => {
+    if (!canDrag(e) || (e.pointerType === "touch" && !e.target.closest(".hero"))) return;
+    if (e.pointerType !== "touch") e.preventDefault(); // no text selection while turning
+    Object.assign(drag, { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, v: 0 });
+    setGrip("grabbing");
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.pointerType === "touch" ? 0 : e.clientY - drag.y, dt = Math.max(1, e.timeStamp - drag.t) / 1000;
+    drag.yaw += dx * PER_PX;
+    drag.pitch = Math.max(-0.3, Math.min(0.3, drag.pitch + dy * PER_PX * 0.6));
+    drag.v += ((dx * PER_PX) / dt - drag.v) * Math.min(1, dt / 0.05); // recent speed, for the flick
+    Object.assign(drag, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+  });
+  const letGo = (e) => {
+    if (e.pointerId !== drag.id) return;
+    drag.id = null;
+    if (e.timeStamp - drag.t > 80) drag.v = 0; // held still before letting go: no flick
+    setGrip("");
+  };
+  window.addEventListener("pointerup", letGo);
+  window.addEventListener("pointercancel", letGo);
+
   window.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch") return;
     look = locate(e);
@@ -481,6 +516,12 @@ function start() {
   let visible = true, last = 0, hurry = false, clock = window.scrollY > 80 ? 3 : 0; // already scrolled: skip the launch
   window.addEventListener("scroll", () => { if (clock < 3 && window.scrollY > 40) hurry = true; }, { passive: true });
   const ease = (f) => 1 - Math.pow(1 - Math.max(0, Math.min(1, f)), 3);
+  // Scrolling moves through the tree: over the length of the page it sinks until the crown's top reaches the
+  // top of the window, and turns about 40° around its trunk. Both are real 3D movements, so near branches
+  // slide past far ones. The value follows the scroll through a short lag, like a camera on a dolly.
+  const pageAt = () => Math.max(0, Math.min(1, window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)));
+  let travel = pageAt();
+  const turn = { x: 0, y: 0 }; // the turn from the launch, the cursor and the scroll; a drag adds to it
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), qt = new THREE.Quaternion(), at = V3(), radial = V3(), axis = V3(), scale = V3();
   const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const SPEED = 3;
@@ -547,12 +588,26 @@ function start() {
     const grown = reach * ease((T - 0.15) / 2.1) + (T > 2.3 ? 1 : 0);
     shared.uGrow.value = grown;
     const settle = ease(T / 2.4);
-    if (look) { aim.x = look.x; aim.y = look.y; } else { aim.x *= 0.98; aim.y *= 0.98; }
+    if (drag.id !== null) {} // while dragging, the drag alone turns the tree
+    else if (look) { aim.x = look.x; aim.y = look.y; } else { aim.x *= 0.98; aim.y *= 0.98; }
     const k = 1 - Math.exp(-dt / 0.6);
-    const targetY = -1.3 * (1 - settle) + 0.26 * aim.x * settle + 0.05 * Math.sin(T * 0.25);
+    travel += (pageAt() - travel) * (1 - Math.exp(-dt / 0.35));
+    const glide = travel * travel * (3 - 2 * travel); // eased at both ends of the page
+    place.position.y = baseY - rise * glide;
+    const targetY = -1.3 * (1 - settle) + 0.26 * aim.x * settle + 0.05 * Math.sin(T * 0.25) + 0.7 * glide;
     const targetX = -0.13 * aim.y * settle; // about ±7° up and down
-    spin.rotation.y += (targetY - spin.rotation.y) * (T < 2.4 ? 1 : k);
-    spin.rotation.x += (targetX - spin.rotation.x) * (T < 2.4 ? 1 : k);
+    turn.y += (targetY - turn.y) * (T < 2.4 ? 1 : k);
+    turn.x += (targetX - turn.x) * (T < 2.4 ? 1 : k);
+    if (drag.id === null) {
+      drag.yaw += drag.v * dt; // a flick coasts and slows down
+      drag.v *= Math.exp(-dt / 0.45);
+      drag.pitch *= Math.exp(-dt / 0.9); // and the tilt levels out again
+    }
+    const smooth = 1 - Math.exp(-dt / 0.06); // just enough lag to smooth the pointer's steps
+    drag.shownYaw += (drag.yaw - drag.shownYaw) * smooth;
+    drag.shownPitch += (drag.pitch - drag.shownPitch) * smooth;
+    spin.rotation.y = turn.y + drag.shownYaw;
+    spin.rotation.x = turn.x + drag.shownPitch;
     spin.scale.setScalar(0.9 + 0.1 * settle);
 
     // Cursor light, eased like the 2D one; it sits just in front of the vessel, under the pointer.
@@ -571,9 +626,10 @@ function start() {
 
     // Focus: rack to the vessels around the cursor; with no cursor it drifts back to the middle of the tree.
     // A critically damped spring moves the focus, so it eases in and out like a lens motor and never snaps.
-    spin.updateMatrixWorld();
+    place.updateMatrixWorld(); // place moves with the scroll, spin with the cursor
     if (pointer) focus.target = focusAt(pointer.x, pointer.y, grown); else { focus.target = FOCUS; focus.on = 0; }
     focus.see += (focus.on - focus.see) * (1 - Math.exp(-dt / 0.25));
+    if (drag.id === null) setGrip(pointer && focus.on > 0.5 ? "grab" : ""); // the cursor offers a grip on a vessel
     const w0 = 10;
     focus.v += (w0 * w0 * (focus.target - focus.z) - 2 * w0 * focus.v) * dt;
     focus.z += focus.v * dt;
