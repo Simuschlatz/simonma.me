@@ -634,7 +634,7 @@
       },
       blunder: {
         rows: [{ name: "MCTS’s move", pi: 0.7, beta: -9 }, { name: "Alpha-beta’s move", pi: 0.2, beta: 0.3 }],
-        note: "Alpha-beta sees that the network’s favourite loses a chariot, so its own move is played until w passes 18.6.",
+        note: "Alpha-beta sees that the network’s favorite loses a chariot, so its own move is played until w passes 18.6.",
       },
     };
     let scene = "close";

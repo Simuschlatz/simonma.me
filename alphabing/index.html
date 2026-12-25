@@ -83,7 +83,7 @@
   <section class="prose preface" id="preface" aria-labelledby="preface-title">
     <h2 id="preface-title">Preface.</h2>
     <p>I was fourteen when I started AlphaBing, and I was endlessly fascinated by the beauty of seeing intelligence emerge from code I had written myself. I loved playing against it and watching how each design choice played out on the board. What started as a passion project turned into my first small research project, and it opened my eyes to how much is possible in AI research.</p>
-    <p>Rereading the paper and the code recently, I remember how pleased I was with the speed of the move generator after months of optimisation. I was also happy with two ideas that let it train on little hardware. Showing every position from the side of the player to move shrank the network, and keeping the subtree of the previous search let the next search look further with the same number of simulations. I would still particularly recommend reading those two sections, <a href="#move-generation">the move generator</a> and <a href="#laptop">making it fit a laptop</a>, and both are marked below. That being said, it has been quite a while, and there are things I would do differently today, so I added <a href="#now">a section on those</a> at the end.</p>
+    <p>Rereading the paper and the code recently, I remember how pleased I was with the speed of the move generator after months of optimization. I was also happy with two ideas that let it train on little hardware. Showing every position from the side of the player to move shrank the network, and keeping the subtree of the previous search let the next search look further with the same number of simulations. I would still particularly recommend reading those two sections, <a href="#move-generation">the move generator</a> and <a href="#laptop">making it fit a laptop</a>, and both are marked below. That being said, it has been quite a while, and there are things I would do differently today, so I added <a href="#now">a section on those</a> at the end.</p>
   </section>
 
   <nav class="contents" aria-label="On this page">
@@ -108,7 +108,7 @@
     </figure>
     <p>Xiangqi has been played all over China since the ninth century. It looks like chess at first, but the pieces stand on the 90 intersections of a 9 × 10 grid, a river splits the board in two, and each general lives in a palace of nine points marked with diagonals. Four pieces matter most for what follows.</p>
     <ul class="rules">
-      <li><strong>The general</strong> moves one point sideways, forwards or backwards and never leaves the palace. The two generals may never face each other on an open file.</li>
+      <li><strong>The general</strong> moves one point sideways, forward or backward and never leaves the palace. The two generals may never face each other on an open file.</li>
       <li><strong>The cannon</strong> moves like a chariot, the rook of Xiangqi, but to capture it has to jump over exactly one piece, its screen.</li>
       <li><strong>The elephant</strong> moves exactly two points diagonally and never crosses the river. It is blocked if the point in between is taken.</li>
       <li><strong>The horse</strong> moves like a knight, first one point straight and then one diagonally, and it is blocked if the first point is taken.</li>
@@ -120,10 +120,10 @@
     <p>Before an AI can play, it needs a world to play in. The first part of the project was writing that world as fast as I could, because a search asks it for moves millions of times before it decides on one. When I started, there was no good Xiangqi implementation in Python, so I wrote my own.</p>
 
     <h3>One board, five views</h3>
-    <p>Each piece is a tuple of colour and type, which in Python turned out faster than packing it into a 5-bit number. The board is kept in several forms at once, since each answers a different question quickly. A flat list of 90 points says what stands on a point, and a piece list for every type and colour says where all the horses are. Bitboards, binary maps of one piece type, are fast in low-level languages but not in Python, so in AlphaBing they became the input of the neural network. Positions load from FEN, a standard text format, and every position also gets a Zobrist key.</p>
+    <p>Each piece is a tuple of color and type, which in Python turned out faster than packing it into a 5-bit number. The board is kept in several forms at once, since each answers a different question quickly. A flat list of 90 points says what stands on a point, and a piece list for every type and color says where all the horses are. Bitboards, binary maps of one piece type, are fast in low-level languages but not in Python, so in AlphaBing they became the input of the neural network. Positions load from FEN, a standard text format, and every position also gets a Zobrist key.</p>
 
     <h3>Zobrist hashing and LaZo</h3>
-    <p>The search keeps data about positions it has already seen in a hash table, so every position needs a short fingerprint. Zobrist hashing gives each combination of colour, piece and point a random 64-bit number, which I stored in a three-dimensional NumPy array, and combines the numbers of all pieces on the board with XOR, plus one number for the side to move. With 2<sup>64</sup> possible keys, two positions almost never share one.</p>
+    <p>The search keeps data about positions it has already seen in a hash table, so every position needs a short fingerprint. Zobrist hashing gives each combination of color, piece and point a random 64-bit number, which I stored in a three-dimensional NumPy array, and combines the numbers of all pieces on the board with XOR, plus one number for the side to move. With 2<sup>64</sup> possible keys, two positions almost never share one.</p>
     <p>I noticed that this rebuilds the key from every piece after each move, although a move changes at most two pieces, the one that moves and the one it captures. Since XOR undoes itself, (<i>A</i> ⊕ <i>B</i>) ⊕ <i>B</i> = <i>A</i>, a piece can be taken out of the key without starting over. That gave me an update that touches only what changed:</p>
     <p class="math"><i>H<sub>t</sub></i> = <i>H</i><sub><i>t</i>−1</sub> ⊕ <i>Z</i><span class="ss"><sup><i>f</i></sup><sub><i>t</i>−1</sub></span> ⊕ <i>Z</i><span class="ss"><sup><i>f</i></sup><sub><i>t</i></sub></span> ⊕ <i>Z</i><span class="ss"><sup><i>c</i></sup><sub><i>t</i>−1</sub></span></p>
     <p>The moving piece <i>f</i> is taken out at its old point and put back at its new one, and a captured piece <i>c</i> is taken out. I called it Lazy Zobrist, or LaZo. I came up with it on my own and only found out later that this incremental update was already known. It gives exactly the same key, and in my measurements it needed less than a tenth of the XOR operations per move. The board below updates its key this way after every move.</p>
@@ -221,7 +221,7 @@
     <p>Say a piece X stands on a strong point but can be taken on the next move. The evaluation sees the strong point and misses the threat, which is called the horizon problem. So I added a quiescence search, which plays a position on until no captures are left and only evaluates quiet positions. It does not help with a second kind of case, where X stands on a strong point but is hemmed in and can hardly move, so in many positions the evaluation stays inaccurate.</p>
 
     <h3>Minimax and alpha-beta pruning</h3>
-    <p>Minimax looks a fixed number of moves ahead and assumes that both sides always play their best move. One player maximises the evaluation and the other minimises it, so the values of the leaves are passed up the tree, each node taking the highest or the lowest value of its children. It is simple, and it is the conceptual basis even of Stockfish, but it is brute force. My first version needed more than 35 seconds to look four moves ahead, because its time grows as <i>O</i>(<i>b<sup>d</sup></i>) with the branching factor <i>b</i> and the depth <i>d</i>.</p>
+    <p>Minimax looks a fixed number of moves ahead and assumes that both sides always play their best move. One player maximizes the evaluation and the other minimizes it, so the values of the leaves are passed up the tree, each node taking the highest or the lowest value of its children. It is simple, and it is the conceptual basis even of Stockfish, but it is brute force. My first version needed more than 35 seconds to look four moves ahead, because its time grows as <i>O</i>(<i>b<sup>d</sup></i>) with the branching factor <i>b</i> and the depth <i>d</i>.</p>
     <p>Alpha-beta pruning keeps two bounds at every node. α is the best value the player to move can already reach, and β the worst the opponent will allow. Once α ≥ β, the remaining branches of the node can be cut, because a player who plays well will never let the game get there. At best this brings the cost down to Ω(<i>b</i><sup><i>d</i>/2</sup>).</p>
     <p>How close the search gets to that bound depends on the order of the moves, since good moves found early lead to more cuts. So I sort the moves at every node by a priority computed from the value of the moving piece <i>f</i> and of a captured piece <i>c</i>:</p>
     <p class="math"><i>v</i>(<i>a</i>) = <i>c<sub>a</sub></i> × <i>m</i> − <i>f<sub>a</sub></i></p>
@@ -241,7 +241,7 @@
     <svg class="tree" viewBox="0 0 810 262" role="img" aria-label="A game tree three moves wide and four moves deep, searched step by step. Evaluated leaves light up, cut branches fade."></svg>
     <div class="demo__bottom">
       <p class="tree__count" data-tree="count" aria-live="polite"></p>
-      <p class="demo__fine">White nodes maximise, dark ones minimise, and each leaf shows its evaluation as a bar. The sorted search orders the moves by a cheap guess first, as the move ordering does with captures.</p>
+      <p class="demo__fine">White nodes maximize, dark ones minimize, and each leaf shows its evaluation as a bar. The sorted search orders the moves by a cheap guess first, as the move ordering does with captures.</p>
     </div>
     <div class="demo__paper">
       <p class="demo__title">In the paper: positions evaluated at depth 4, from 105 searches each</p>
@@ -264,7 +264,7 @@
     <p>Next I wanted to train on professional games with supervised learning, as AlphaGo did in its first step, but I could not find such databases. Those who could ran into the limits of that data. Langer trained networks on 70,000 professional games and found that they overfit, partly because 20% of the players had produced 80% of the games. DeepShuai added temporal-difference learning against a commercial engine, which I did not have, and still predicted only 19.28% of moves correctly. Too little and too uniform data is the main problem, and a network that learns from humans can at best imitate them.</p>
 
     <h3>Learning from scratch</h3>
-    <p>That points towards generating more varied data, ideally without being held back by human skill at all. AlphaGo Zero and AlphaZero learned several board games from scratch with one general reinforcement learning algorithm, only by playing against themselves. That removes the need for expert knowledge and hand-tuning, which was exactly what I was looking for, so my task was to make it work on normal hardware.</p>
+    <p>That points toward generating more varied data, ideally without being held back by human skill at all. AlphaGo Zero and AlphaZero learned several board games from scratch with one general reinforcement learning algorithm, only by playing against themselves. That removes the need for expert knowledge and hand-tuning, which was exactly what I was looking for, so my task was to make it work on normal hardware.</p>
 
     <h3>The network</h3>
     <p>Based on AlphaZero, I designed a deep convolutional residual network in TensorFlow and Keras which, as a person does, takes the structure of the board into account. It had to be as small as possible and as large as necessary. It takes a position <i>s</i> and returns two things:</p>
@@ -281,7 +281,7 @@
     <h3 id="mcts-title">Neural Monte Carlo tree search</h3>
     <p>The network alone can already play, but only about as well as a person who picks a move by intuition without thinking further. A neural Monte Carlo tree search (nMCTS) adds the thinking, and it also produces the data to train the network. Every branch of its tree stores four numbers: the prior <i>P</i>(<i>s</i>, <i>a</i>) from the network’s policy, the total value <i>W</i>(<i>s</i>, <i>a</i>), the mean value <i>Q</i>(<i>s</i>, <i>a</i>) = <i>W</i> / <i>N</i> and the visit count <i>N</i>(<i>s</i>, <i>a</i>). Each simulation then runs through four steps.</p>
     <ol>
-      <li><strong>Selection.</strong> From the root down, it picks at every node the branch that maximises <i>Q</i>(<i>s</i>, <i>a</i>) + <i>U</i>(<i>s</i>, <i>a</i>), where the exploration term <i>U</i> favours moves that look promising but have rarely been tried:
+      <li><strong>Selection.</strong> From the root down, it picks at every node the branch that maximizes <i>Q</i>(<i>s</i>, <i>a</i>) + <i>U</i>(<i>s</i>, <i>a</i>), where the exploration term <i>U</i> favors moves that look promising but have rarely been tried:
         <span class="math"><i>U</i>(<i>s</i>, <i>a</i>) = <i>c</i><sub>puct</sub> · <i>P</i>(<i>s</i>, <i>a</i>) · √(Σ<sub><i>b</i></sub> <i>N</i>(<i>s</i>, <i>b</i>)) / (1 + <i>N</i>(<i>s</i>, <i>a</i>))</span>
         I set <i>c</i><sub>puct</sub> to 1.5.</li>
       <li><strong>Expansion.</strong> At a leaf, it adds the legal moves and labels them with the network’s probabilities <b>p</b>.</li>
@@ -309,13 +309,13 @@
       <label class="slider"><span>Temperature <i>τ</i> = <output data-mcts="tau">1.0</output></span><input type="range" min="0.1" max="2" step="0.1" value="1" data-mcts="tau-in"></label>
       <p class="tree__count" data-mcts="count" aria-live="polite"></p>
     </div>
-    <p class="demo__fine">Toy numbers, not AlphaBing’s network: each move has a hidden true value, and every evaluation returns it with some noise. The network’s favourite, move a, is weaker than it looks, so the visits soon move to the better moves it rated lower.</p>
+    <p class="demo__fine">Toy numbers, not AlphaBing’s network: each move has a hidden true value, and every evaluation returns it with some noise. The network’s favorite, move a, is weaker than it looks, so the visits soon move to the better moves it rated lower.</p>
   </div>
 
   <section class="prose" aria-labelledby="training-title">
     <h3 id="training-title">Self-play and training</h3>
     <p>The training data comes from games the network plays against itself with this search. At every move, the search turns the current network’s <b>p</b> into a sharper <i>π</i>, and at the end of the game the result <i>z</i> is added, so every example has the form (<i>s</i>, <i>π</i>, <i>z</i>). The network then learns to move its <b>p</b> closer to <i>π</i> and its <i>v</i> closer to <i>z</i>. Since the search result is always one step ahead of the raw network, the network keeps getting better at spotting good moves and at judging who is winning.</p>
-    <p>Early in each game <i>τ</i> stays above 0 so that the weak network explores more positions, and later it goes to 0 so that the play uses everything the network knows. I trained with stochastic gradient descent on a loss that adds the squared error of the value and the cross-entropy of the policy, plus L2 regularisation with weight <i>c</i> against overfitting:</p>
+    <p>Early in each game <i>τ</i> stays above 0 so that the weak network explores more positions, and later it goes to 0 so that the play uses everything the network knows. I trained with stochastic gradient descent on a loss that adds the squared error of the value and the cross-entropy of the policy, plus L2 regularization with weight <i>c</i> against overfitting:</p>
     <p class="math"><i>l</i> = (<i>z</i> − <i>v</i>)<sup>2</sup> − <i>π</i><sup>T</sup> log <b>p</b> + <i>c</i>‖<i>θ</i>‖<sup>2</sup></p>
     <p>Both terms count the same, since <i>v</i> and <i>z</i>, like <b>p</b> and <i>π</i>, have the same units.</p>
     <figure class="fig fig--small">
@@ -324,9 +324,9 @@
     </figure>
 
     <h3 id="laptop">Making it fit a laptop <span class="pick">Recommended</span></h3>
-    <p>Once self-play worked, generating training data on my laptop, an M1 Pro with eight cores, stayed slow even after many improvements, and I had no better hardware. So I changed what the network sees. The board and the moves are always shown from the perspective of the player to move, so moves that are the same after flipping the board, such as from point 0 to 9 for one player and from 89 to 80 for the other, share one label. That makes the network’s output smaller and removes the input plane that says whose turn it is, and since the training data is standardised, the network learns faster and picks up more general patterns. The original algorithms do not do this.</p>
+    <p>Once self-play worked, generating training data on my laptop, an M1 Pro with eight cores, stayed slow even after many improvements, and I had no better hardware. So I changed what the network sees. The board and the moves are always shown from the perspective of the player to move, so moves that are the same after flipping the board, such as from point 0 to 9 for one player and from 89 to 80 for the other, share one label. That makes the network’s output smaller and removes the input plane that says whose turn it is, and since the training data is standardized, the network learns faster and picks up more general patterns. The original algorithms do not do this.</p>
     <p>I also mirrored every position along the board’s vertical axis, which doubles the training data without lowering its quality and helps against overfitting.</p>
-    <p>After the first write-up, I parallelised self-play with multiprocessing, which added about five samples per second. I also changed the search into what I call Conservative MCTS (CMCTS). After a move, it keeps the branch of that move with its whole subtree instead of building a new tree from scratch, so the next search can save simulations or look at more positions with the same number. That added about one more sample per second.</p>
+    <p>After the first write-up, I parallelized self-play with multiprocessing, which added about five samples per second. I also changed the search into what I call Conservative MCTS (CMCTS). After a move, it keeps the branch of that move with its whole subtree instead of building a new tree from scratch, so the next search can save simulations or look at more positions with the same number. That added about one more sample per second.</p>
     <figure class="fig">
       <img src="../assets/img/alphabing/sampling.webp" alt="Histogram of self-play speed for three versions. The original pipeline clusters just above one per second, the parallel one around six, and the parallel one with Conservative MCTS around seven" width="1000" height="488" loading="lazy">
       <figcaption>Speed of the original self-play pipeline, the parallel one (Multi) and the parallel one with CMCTS, as a histogram over many runs (Anzahl means count, pro Sekunde per second). Figure 15 of the paper.</figcaption>
@@ -335,7 +335,7 @@
 
   <section class="prose" id="alpha-beta-zero" aria-labelledby="abz-title">
     <h2 id="abz-title">Alpha-Beta-Zero.</h2>
-    <p>At this point I had two very different algorithms, and on simple hardware both had their limits. Alpha-beta search depends on an inaccurate evaluation and cannot look very far. MCTS goes much deeper and is not limited by human knowledge, but it is only as good as the network that guides it. Even AlphaGo, trained on thousands of CPUs and GPUs, made obvious and fatal mistakes in its fourth game against Lee Sedol, because in games with trees this large even big networks do not always generalise. On a laptop the problem gets much worse. The good news is that most weaknesses apply to only one of the two methods.</p>
+    <p>At this point I had two very different algorithms, and on simple hardware both had their limits. Alpha-beta search depends on an inaccurate evaluation and cannot look very far. MCTS goes much deeper and is not limited by human knowledge, but it is only as good as the network that guides it. Even AlphaGo, trained on thousands of CPUs and GPUs, made obvious and fatal mistakes in its fourth game against Lee Sedol, because in games with trees this large even big networks do not always generalize. On a laptop the problem gets much worse. The good news is that most weaknesses apply to only one of the two methods.</p>
     <div class="compare-wrap">
       <table class="compare">
         <caption class="sr-only">Strengths and weaknesses of alpha-beta search and AlphaZero</caption>
@@ -343,7 +343,7 @@
         <tbody>
           <tr><th scope="row">Strength limited by human knowledge</th><td class="is-bad">Yes</td><td class="is-good">No, it learns by self-play</td></tr>
           <tr><th scope="row">Depth in the opening, where the tree branches most</th><td class="is-bad">5</td><td class="is-good">Much deeper, depending on the position<sup>1</sup></td></tr>
-          <tr><th scope="row">Blunders</th><td class="is-good">No, thanks to quiescence search and the evaluation</td><td class="is-bad">Yes, where the network does not generalise</td></tr>
+          <tr><th scope="row">Blunders</th><td class="is-good">No, thanks to quiescence search and the evaluation</td><td class="is-bad">Yes, where the network does not generalize</td></tr>
           <tr><th scope="row">Sees the structure of the board</th><td class="is-bad">Not in the evaluation, partly through quiescence search</td><td class="is-good">Yes, through the network</td></tr>
         </tbody>
       </table>
@@ -369,17 +369,17 @@
 
   <section class="prose" aria-labelledby="results-title">
     <h3 id="results-title">Where it stands</h3>
-    <p>AlphaBing ended up as a Xiangqi engine in which a self-learning algorithm and classical alpha-beta search complement each other. On the learning side, the smaller network, the standardised inputs and the board’s symmetry brought the hardware down to a laptop, so generating two training examples takes no more than three seconds and training runs smoothly on a single GPU. Since the first write-up, I have also built a Bayes-Elo system that measures how the playing strength changes over the self-play iterations.</p>
+    <p>AlphaBing ended up as a Xiangqi engine in which a self-learning algorithm and classical alpha-beta search complement each other. On the learning side, the smaller network, the standardized inputs and the board’s symmetry brought the hardware down to a laptop, so generating two training examples takes no more than three seconds and training runs smoothly on a single GPU. Since the first write-up, I have also built a Bayes-Elo system that measures how the playing strength changes over the self-play iterations.</p>
   </section>
 
   <section class="prose" id="now" aria-labelledby="now-title">
     <h2 id="now-title">What I would do now.</h2>
     <p>I started this project when I was just getting into AI, and today I would do a few things differently.</p>
     <p><strong>Use alpha-beta to start the training.</strong> The alpha-beta search could teach the network before self-play takes over, much as AlphaGo first learned from human games, which trades some independence for faster training.</p>
-    <p><strong>Try a vision transformer.</strong> Vision transformers now often beat CNNs at recognising patterns, and they suit Xiangqi because they see the whole board at once.</p>
+    <p><strong>Try a vision transformer.</strong> Vision transformers now often beat CNNs at recognizing patterns, and they suit Xiangqi because they see the whole board at once.</p>
     <p><strong>Train in the cloud.</strong> Cloud training never fully worked, because its memory system needed changes to the code that I could not make at the time. Today I would run one long session and watch with the Elo system as a really strong player emerges.</p>
     <p><strong>Replace the evaluation with NNUE.</strong> Modern versions of Stockfish evaluate positions with a very efficient network called NNUE, which is my first idea of replacing the heuristic evaluation with a network, done properly.</p>
-    <p>Chess has been called the Drosophila of AI since the 1960s, a simple test bed that teaches us about more complex systems. Alpha-Beta-Zero itself seems limited to zero-sum games, but a learned tree search checked by a classical algorithm could carry over to planning problems such as routing in logistics, where methods built on MCTS have already been applied to hard travelling-salesman problems.</p>
+    <p>Chess has been called the Drosophila of AI since the 1960s, a simple test bed that teaches us about more complex systems. Alpha-Beta-Zero itself seems limited to zero-sum games, but a learned tree search checked by a classical algorithm could carry over to planning problems such as routing in logistics, where methods built on MCTS have already been applied to hard traveling-salesman problems.</p>
     <p>AlphaBing is open source, so that others can play against it too.</p>
   </section>
 
