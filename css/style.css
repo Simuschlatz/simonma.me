@@ -97,6 +97,15 @@ body {
 a { color: var(--text); }
 a:hover { color: var(--text-strong); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--forecast); outline-offset: 3px; }
+/* Links light up and also grow a little on hover. `scale` is its own property, so it adds to the transforms of
+   the header's entrance instead of replacing them. Links inside running text are left out: they would need
+   inline-block to scale, and then a long link could no longer wrap. */
+:where(.btn, a.card__link, .card__title-link, .footer__link, .footer__theme, .article__back, .contents a) { transition: color 0.3s ease, filter 0.3s ease, scale 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+:is(.btn, .socials__link, .site-header a, .theme-toggle, a.card__link, .footer__link, .footer__theme, .article__back, .contents a):hover { scale: 1.06; } /* the sun/moon switch in the header and the light/dark button in the footer too */
+.theme-toggle:hover { scale: 1.12; } /* a small icon, so it grows a little more than the text links */
+.card__title-link { display: inline-block; transform-origin: 0 50%; } /* a two-line title grows from its left edge, and less */
+.card__title-link:hover { scale: 1.02; }
+@media (prefers-reduced-motion: reduce) { :is(.btn, .socials__link, .site-header a, .theme-toggle, a.card__link, .footer__link, .footer__theme, .article__back, .contents a, .card__title-link):hover { scale: none; } }
 
 img { max-width: 100%; display: block; }
 
@@ -125,7 +134,7 @@ img { max-width: 100%; display: block; }
 /* Email, LinkedIn and GitHub beside the hero button: small muted rings like the 馬 piece in the header. */
 .hero__actions { align-items: center; gap: 12px 20px; }
 .socials { display: flex; align-items: center; margin-left: -8px; }
-.socials__link { display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); transition: color 0.3s ease; }
+.socials__link { display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); transition: color 0.3s ease, scale 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .socials__link:hover { color: var(--text); }
 
 /* ---------- Hero ---------- */
@@ -184,14 +193,14 @@ img { max-width: 100%; display: block; }
 .site-header.is-scrolled::before { opacity: 0.94; }
 .site-header__inner { position: relative; display: flex; align-items: center; padding-top: 12px; padding-bottom: 12px; }
 /* Name and links ease in one after another once the page has loaded (see the script in the header). */
-.site-header a { color: var(--muted); text-decoration: none; transition: opacity 0.8s ease var(--wait, 0s), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait, 0s), color 0.3s ease; }
+.site-header a { color: var(--muted); text-decoration: none; transition: opacity 0.8s ease var(--wait, 0s), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait, 0s), color 0.3s ease, scale 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .site-header a:hover { color: var(--text); }
 .site-header.is-waiting :is(a, button) { opacity: 0; transform: translateY(-12px); }
 /* Theme switch: a sun in dark mode, a moon in light mode, as quiet as the links. */
 .theme-toggle {
   display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0 -13px 0 clamp(10px, 2vw, 22px); padding: 0;
   border: 0; background: none; color: var(--muted); cursor: pointer; --wait: 0.54s;
-  transition: opacity 0.8s ease var(--wait), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait), color 0.3s ease;
+  transition: opacity 0.8s ease var(--wait), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait), color 0.3s ease, scale 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .theme-toggle:hover { color: var(--text); }
 .theme-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
@@ -276,7 +285,7 @@ main, .footer { position: relative; z-index: 1; }
 }
 /* On the home page the sections and the contact footer join into one long card: no gaps between them, square
    corners and no border where they meet, and the shadow only under the last one. The 404 page keeps its single card. */
-main .section { margin-bottom: 0; border-radius: 0; border-top: 0; border-bottom: 0; box-shadow: none; }
+main .section { margin-bottom: 0; padding-top: clamp(24px, 3.2vw, 44px); padding-bottom: clamp(24px, 3.2vw, 44px); border-radius: 0; border-top: 0; border-bottom: 0; box-shadow: none; } /* joined, a section's bottom and the next one's top padding add up, so each is a little smaller */
 main .section:first-child { border-top: 1px solid var(--line); border-top-left-radius: clamp(20px, 2.4vw, 32px); border-top-right-radius: clamp(20px, 2.4vw, 32px); }
 main + .footer .footer__inner { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 /* Below the landing page the 3D draws the tree out of focus itself (js/hero3d.js, haze), so once the hero text has
