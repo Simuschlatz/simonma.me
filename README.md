@@ -2,7 +2,9 @@
 
 Personal site of Simon Ma: CS at ETH Zurich, deep learning for high-dimensional time-series forecasting.
 
-A static site with no build step: `index.html`, `css/style.css`, `js/main.js`, `js/hemocast.js` and `js/pendulum.js`. The hero's artery animation is plain canvas 2D.
+A static site with no build step: `index.html`, `css/style.css`, `js/main.js`, `js/hemocast.js`, `js/pendulum.js` and `js/chaos-map.js`. The hero's artery animation is plain canvas 2D.
+
+The double-pendulum project has its own page, `pendulum/index.html` (served at `/pendulum/`), styled by `css/project.css` and driven by `js/pendulum-page.js`, with the 5000 s simulation in `js/pendulum-worker.js`. The physics and statistics live in `js/pendulum-physics.js`. The chaos map in `js/chaos-map.js` is shared by the page and the pendulum card on the home page.
 
 ## Run locally
 

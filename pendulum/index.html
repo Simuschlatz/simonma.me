@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07080C">
+  <script>
+    // Theme before the first paint: the visitor's saved choice, otherwise the system setting (js/theme.js switches it).
+    (function () {
+      var root = document.documentElement, light = matchMedia("(prefers-color-scheme: light)");
+      window.siteTheme = function () {
+        var saved = null;
+        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        var theme = saved === "light" || saved === "dark" ? saved : light.matches ? "light" : "dark";
+        root.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = theme === "light" ? "#F6F4F0" : "#07080C";
+      };
+      window.siteTheme();
+      light.addEventListener("change", window.siteTheme);
+    })();
+  </script>
+  <title>Generating pseudo-random numbers with a double pendulum | Simon Ma</title>
+  <meta name="description" content="To what extent can the chaotic properties of a double pendulum be used to generate pseudo-random numbers? Simon Ma’s IB Mathematics HL investigation, with interactive figures.">
+  <meta property="og:title" content="Generating pseudo-random numbers with a double pendulum">
+  <meta property="og:description" content="Can a chaotic double pendulum generate pseudo-random numbers? Simon Ma's IB Mathematics HL investigation, with interactive figures.">
+  <meta property="og:url" content="https://simonma.me/pendulum/">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://simonma.me/pendulum/">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/project.css">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+    <style>[data-theme-toggle], .fig__panel { display: none; } .fig__noscript { display: block; }</style>
+  </noscript>
+  <script src="../js/pendulum-physics.js" defer></script>
+  <script src="../js/chaos-map.js" defer></script>
+  <script src="../js/pendulum-page.js" defer></script>
+  <script src="../js/cursor.js" defer></script>
+  <script src="../js/theme.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <script>
+    // The menu eases in once the page has loaded, or after 2.5 s if something is slow.
+    (function (header) {
+      const show = () => header.classList.remove("is-waiting");
+      header.classList.add("is-waiting");
+      addEventListener("load", () => setTimeout(show, 400));
+      setTimeout(show, 2500);
+    })(document.currentScript.parentNode);
+  </script>
+  <div class="container site-header__inner">
+    <a class="brand" href="../" aria-label="Simon Ma, home page">
+      <!-- The horse (馬, "ma") from Xiangqi -->
+      <svg class="brand__piece" viewBox="0 0 28 28" width="28" height="28" fill="currentColor" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M13.0 19.4Q13.0 19.3 13.0 19.1Q12.5 18.0 12.3 17.4Q12.0 16.8 11.8 16.6Q11.7 16.3 11.6 16.2Q11.5 16.2 11.4 16.2Q11.2 16.2 10.9 16.3Q10.6 16.5 10.6 16.7Q10.6 16.8 10.7 17.0Q11.0 17.5 11.2 18.3Q11.5 19.0 11.7 19.6Q11.9 20.0 12.2 20.0Q12.4 20.0 12.7 19.8Q13.0 19.7 13.0 19.4ZM9.0 16.1Q8.7 16.1 8.6 16.5Q8.2 17.3 7.8 18.2Q7.4 19.1 6.9 19.8Q6.8 20.0 6.8 20.1Q6.8 20.3 7.0 20.5Q7.1 20.6 7.3 20.7Q7.5 20.8 7.6 20.8Q7.8 20.8 8.0 20.5Q8.5 19.7 8.9 18.8Q9.3 18.0 9.6 17.4Q9.8 16.8 9.8 16.6Q9.8 16.4 9.6 16.2Q9.4 16.1 9.2 16.1ZM16.0 18.7Q16.0 18.5 15.7 18.1Q15.4 17.6 15.1 17.1Q14.7 16.5 14.4 16.1Q14.2 15.9 14.0 15.9Q13.8 15.9 13.5 16.0Q13.3 16.2 13.3 16.4Q13.3 16.5 13.3 16.6Q13.4 16.7 13.4 16.7Q13.7 17.2 14.1 17.8Q14.5 18.4 14.7 19.0Q14.9 19.3 15.1 19.3Q15.4 19.3 15.7 19.2Q16.0 19.0 16.0 18.7ZM18.8 18.1Q18.8 18.0 18.6 17.8Q18.4 17.5 18.1 17.1Q17.9 16.7 17.6 16.4Q17.3 16.0 17.1 15.7Q16.8 15.5 16.7 15.5Q16.5 15.5 16.2 15.7Q16.0 15.9 16.0 16.1Q16.0 16.2 16.1 16.4Q16.4 16.8 16.8 17.4Q17.3 17.9 17.5 18.4Q17.6 18.6 17.7 18.7Q17.8 18.8 18.0 18.8Q18.0 18.8 18.2 18.7Q18.4 18.6 18.6 18.4Q18.8 18.3 18.8 18.1ZM13.9 12.7L13.9 14.2L10.8 14.4L10.8 12.9ZM13.9 10.3L13.9 11.7L10.8 11.9L10.8 10.6ZM13.9 8.0L13.9 9.3L10.8 9.5L10.8 8.2ZM18.7 20.1L18.7 20.1Q18.1 19.9 17.7 19.7Q17.2 19.5 16.7 19.3Q16.3 19.2 16.2 19.2Q15.9 19.2 15.9 19.4Q15.9 19.6 16.2 19.9Q16.6 20.3 17.1 20.6Q17.6 21.0 18.1 21.2Q18.6 21.5 18.8 21.5Q19.2 21.5 19.5 21.2Q19.8 21.0 20.0 20.7Q20.1 20.4 20.2 20.1Q20.6 19.1 20.8 17.9Q21.0 16.8 21.1 15.1Q21.1 15.0 21.2 14.9Q21.2 14.8 21.2 14.6Q21.2 14.4 21.0 14.2Q20.7 13.9 20.3 13.9L20.2 13.9L15.2 14.2L15.2 12.7L18.4 12.4Q18.5 12.4 18.5 12.4Q19.0 12.3 19.0 12.1Q19.0 11.9 18.8 11.7Q18.6 11.5 18.4 11.4Q18.2 11.3 18.0 11.3Q17.9 11.3 17.7 11.3Q17.4 11.5 17.0 11.5L15.2 11.6L15.2 10.3L18.3 10.0Q18.6 10.0 18.8 9.9Q18.9 9.8 18.9 9.6Q18.9 9.4 18.7 9.2Q18.5 9.1 18.3 9.0Q18.0 8.9 17.9 8.9Q17.8 8.9 17.7 8.9Q17.5 8.9 17.3 9.0Q17.1 9.0 16.9 9.0L15.2 9.2L15.2 7.9L19.0 7.7Q19.2 7.7 19.4 7.6Q19.6 7.5 19.6 7.3Q19.6 7.1 19.4 6.9Q19.1 6.7 18.9 6.6Q18.6 6.5 18.5 6.5Q18.4 6.5 18.4 6.5Q18.3 6.5 18.2 6.5Q18.0 6.6 17.9 6.6Q17.7 6.7 17.5 6.7L10.8 7.1Q10.3 6.9 10.0 6.8Q9.8 6.7 9.6 6.7Q9.3 6.7 9.3 6.9Q9.3 7.1 9.4 7.2Q9.5 7.6 9.5 8.1L9.4 14.0Q9.4 14.3 9.4 14.6Q9.4 14.9 9.3 15.2Q9.3 15.3 9.3 15.4Q9.3 15.7 9.5 15.8Q9.8 16.0 10.0 16.0Q10.2 16.1 10.3 16.1Q10.8 16.1 10.8 15.6L10.8 15.5L19.8 15.1Q19.7 16.6 19.5 17.8Q19.2 18.9 18.7 20.0Q18.7 20.1 18.7 20.1Z"/></svg>
+      <span class="brand__name">Simon Ma</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="../#work" aria-current="true">Work</a>
+      <a href="../#awards">Awards</a>
+      <a href="../#path">Path</a>
+      <a class="nav__wide" href="../#off-screen">Off-Screen</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><svg class="theme-toggle__sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg><svg class="theme-toggle__moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.6 12.3A7 7 0 0 1 7.7 3.4a7 7 0 1 0 8.9 8.9Z"/></svg></button>
+  </div>
+</header>
+
+<main class="article" id="top">
+
+  <header class="article__head">
+    <a class="article__back" href="../#work">← All projects</a>
+    <p class="card__meta">2026 · IB Mathematics: Analysis and Approaches HL · Internal Assessment · 27 min read</p>
+    <h1 class="article__title">Generating pseudo-random numbers with a double pendulum</h1>
+    <p class="article__question">To what extent can the chaotic properties of a double pendulum be used to generate pseudo-random numbers?</p>
+  </header>
+
+    <figure class="fig fig--wide" id="map">
+    <div class="fig__panel map">
+      <div class="map__half">
+        <canvas class="map__grid" role="img" aria-label="A square map of double pendulums. Each pixel is one pendulum started at rest from the angles at that point and coloured by where its arms are. As time runs, the edges and corners turn into noise while the middle stays smooth." data-pick></canvas>
+        <p class="fig__read"><span data-map="time">t = 0.0 s</span><span data-map="hover">Click a pixel to see its pendulum</span></p>
+      </div>
+      <div class="map__half">
+        <canvas class="map__view" role="img" aria-label="The double pendulum picked on the map, swinging"></canvas>
+        <p class="fig__read"><span data-map="pick">Start 90°, 180°</span><span class="fig__key"><i class="key key--accent"></i>first arm <i class="key key--forecast"></i>second arm</span></p>
+      </div>
+      <div class="fig__controls">
+        <button class="fig__btn" type="button" data-map="play">Pause</button>
+        <button class="fig__btn" type="button" data-map="reset">Restart</button>
+      </div>
+    </div>
+    <p class="fig__noscript">The interactive figures on this page need JavaScript.</p>
+    <figcaption><span class="fig__num">Figure 1.</span> The phase-space map of initial conditions (θ₁, θ₂), recomputed in your browser after the one in the Drew’s Campfire video. Every pixel is a double pendulum started at rest from the angles at that point, θ₁ across and θ₂ up. Its colour shows where the arms point now: orange where the first arm hangs down, blue where the second does, white where both do and black where both point up. Each pixel is integrated with RK4 at h = 0.01 s, which is coarse but enough for a picture. Click a pixel to see its pendulum.</figcaption>
+  </figure>
+
+  <nav class="contents" aria-label="On this page">
+    <a href="#introduction">Introduction</a>
+    <a href="#background">Background</a>
+    <a href="#investigation">Investigation</a>
+    <a href="#discussion">Discussion</a>
+    <a href="#island">Chaos and noise</a>
+    <a href="#conclusion">Conclusion</a>
+  </nav>
+
+  <div class="prose">
+    <h2 id="introduction">Introduction.</h2>
+    <p>When you read the research question, you might think it is paradoxical to use a deterministic system like the double pendulum (DP) to generate random numbers. This thought is well justified, and it is exactly what makes this investigation mathematically interesting: it is a counter-intuitive attempt to bridge two seemingly disparate mathematical concepts, chaos and randomness.</p>
+    <p>Chaotic systems<sup class="cite"><a href="#ref-1">[1]</a></sup> like the DP are fully deterministic, governed by fixed laws, yet they produce behaviour that is unpredictable and seemingly random because of their extreme sensitivity to initial conditions. A pseudo-random number generator (PRNG) has similar properties. It generates a deterministic sequence that appears random, and this sequence changes entirely with small perturbations to the seed, the analogue of the initial condition. Furthermore, chaotic systems exhibit state-space mixing: for certain parameters, the DP explores a wide range of its accessible phase space, much like the sequence of a good PRNG should cover its full output range.</p>
+    <p>My personal connection to this topic began four years ago, when I built a DP simulation myself. The complex equations of motion fascinated me, it was my first encounter with numerical methods in calculus, and I was captivated by the beauty of its chaotic motion. But at the time I lacked the knowledge to understand the concepts on a deeper level, so I saw this investigation as an opportunity to go deeper into numerical integration, chaos theory and statistics.</p>
+    <p>This year, I came across several videos investigating the properties of DPs, particularly the boundary between initial conditions that lead to chaotic behaviour and those that result in stable, quasi-periodic motion. One video, by Drew’s Campfire, visualised this boundary beautifully. It mapped each point of the initial-condition plane (θ₁, θ₂) to a colour and ran a DP simulation for each initial state. Over time the colours changed, and an “island” of stability formed in the middle, surrounded by a “sea” of chaos (Figure 1). I noticed that the chaotic regions looked like random noise, which sparked the research question of this investigation.</p>
+  </div>
+
+
+  <div class="prose">
+    <h2 id="background">Background theory.</h2>
+    <h3>Pseudo-random number generators</h3>
+    <p>A pseudo-random number generator is a deterministic algorithm that produces a sequence of numbers which are not truly random but exhibit the statistical properties of random variables<sup class="cite"><a href="#ref-2">[2]</a></sup>:</p>
+    <ol>
+      <li><strong>Uniformity.</strong> Each possible output value should occur with equal probability.</li>
+      <li><strong>Independence.</strong> Consecutive values should be uncorrelated: knowing one value should give no information about the next.</li>
+      <li><strong>Long period.</strong> The sequence should not repeat for a very long time.</li>
+    </ol>
+    <p>For the same seed, a PRNG always generates the same sequence. The most widely used algorithm is the Mersenne Twister (MT19937), with a period of 2<sup>19937</sup> − 1<sup class="cite"><a href="#ref-3">[3]</a></sup>.</p>
+
+    <h3>Chaotic systems</h3>
+    <p>A chaotic system is a deterministic dynamical system that exhibits extreme sensitivity to initial conditions<sup class="cite"><a href="#ref-4">[4]</a></sup>. It is characterised by four major properties:</p>
+    <ol>
+      <li><strong>Determinism.</strong> Chaotic systems are fully deterministic.</li>
+      <li><strong>Sensitivity to initial conditions.</strong> Tiny differences in starting states grow exponentially over time. This is the famous butterfly effect.</li>
+      <li><strong>State-space mixing.</strong> The system explores its accessible phase space.</li>
+      <li><strong>Dense periodic orbits.</strong> The system comes arbitrarily close to periodic behaviour infinitely often, yet never quite settles into a repeating pattern.</li>
+    </ol>
+    <p>These properties mirror the requirements for a good PRNG. Sensitivity corresponds to seed dependence, mixing corresponds to covering the full output range, and the absence of periodicity corresponds to a long period.</p>
+
+    <h3>The Lyapunov exponent</h3>
+    <p>The sensitivity to initial conditions can be quantified precisely with the Lyapunov exponent λ<sup class="cite"><a href="#ref-5">[5]</a></sup>. If two trajectories start with an initial separation δ₀, their separation at time t grows approximately exponentially:</p>
+    <math display="block"><mrow><mi>δ</mi><mrow><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mo>≈</mo><msub><mi>δ</mi><mn>0</mn></msub><mo>·</mo><msup><mi>e</mi><mrow><mi>λ</mi><mi>t</mi></mrow></msup></mrow></math>
+    <p>A positive λ is the mathematical signature of chaos. Even for minuscule perturbations of the initial condition, the DP’s path becomes completely different after enough time. For using the DP as a PRNG this is an essential property, because it means that small differences in the initial condition produce very different state-variable sequences, just like the seed of a PRNG. It also implies that, since the initial state can only be defined to limited precision, the future path of the DP is effectively unpredictable.</p>
+  </div>
+
+  <figure class="fig fig--wide" id="butterfly">
+    <div class="fig__panel bf">
+      <div class="bf__half">
+        <canvas class="bf__rods" role="img" aria-label="Two double pendulums drawn on top of each other. They move as one at first and then split apart."></canvas>
+        <p class="fig__read"><span class="fig__key"><i class="key key--text"></i>start 90°, 180° <i class="key key--accent"></i>first arm nudged by δ</span></p>
+      </div>
+      <div class="bf__half">
+        <canvas class="bf__plot" role="img" aria-label="Distance between the two pendulums on a log scale against time. It rises along a straight line, which means exponential growth, until it reaches the size of the angles themselves."></canvas>
+        <p class="fig__read"><span data-bf="time">t = 0.0 s</span><span data-bf="gap"></span></p>
+        <p class="fig__read"><span class="fig__key"><i class="key key--accent"></i>measured <i class="key key--dash"></i>growth at λ = 1.32 s⁻¹</span></p>
+      </div>
+      <div class="fig__controls">
+        <label class="fig__range">Nudge δ = <output data-bf="delta">10⁻⁶</output> rad<input type="range" min="-12" max="-2" step="1" value="-6" data-bf="slider" aria-label="Size of the nudge, as a power of ten"></label>
+        <button class="fig__btn" type="button" data-bf="play">Pause</button>
+      </div>
+    </div>
+    <figcaption><span class="fig__num">Figure 2.</span> Two pendulums from my initial state, one with θ₁ nudged by δ. The plot shows the distance between their angles on a log scale, where exponential growth is a straight line; the dashed line has slope λ = 1.32 s⁻¹. Change δ and the earlier runs stay as grey lines. Every factor of ten in δ buys only ln 10 / λ ≈ 1.7 s.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>The double pendulum</h3>
+    <figure class="fig fig--aside">
+      <svg class="schematic" viewBox="0 0 250 180" role="img" aria-label="Diagram of a double pendulum: a fixed pivot, a first arm of length L1 with mass m1 at angle theta 1 from the vertical, and a second arm of length L2 with mass m2 at angle theta 2.">
+        <path class="schematic__guide" d="M80 18V92M125.9 83.5V150"/>
+        <path class="schematic__arm" d="M80 18L125.9 83.5L198.4 117.3"/>
+        <path class="schematic__arc" d="M80 48A30 30 0 0 0 97.2 42.6M125.9 113.5A30 30 0 0 0 153.1 96.2"/>
+        <rect x="68" y="12" width="24" height="3" class="schematic__fill"/>
+        <circle cx="80" cy="18" r="3" class="schematic__fill"/>
+        <circle cx="125.9" cy="83.5" r="7" class="schematic__fill"/>
+        <circle cx="198.4" cy="117.3" r="7" class="schematic__mass"/>
+        <text x="86" y="66">θ₁</text><text x="134" y="128">θ₂</text>
+        <text x="110" y="44">L₁</text><text x="163" y="92">L₂</text>
+        <text x="138" y="76">m₁</text><text x="210" y="122">m₂</text>
+      </svg>
+    </figure>
+    <p>The double pendulum is a classical physical system that exhibits chaos. It consists of two rigid, massless arms of lengths L₁ and L₂, with point masses m₁ and m₂ attached at their ends. The first pendulum hangs from a fixed pivot; the second hangs from the end of the first. Assuming massless arms makes deriving the equations of motion much easier.</p>
+    <p>The system has four state variables: the two angles θ₁ and θ₂, measured from the downward vertical, and their angular velocities ω₁ = dθ₁/dt and ω₂ = dθ₂/dt. Together they form the state vector (θ₁, ω₁, θ₂, ω₂), and the DP can be described as a system of four ordinary differential equations:</p>
+    <math display="block"><mtable displaystyle="true"><mtr><mtd><mfrac><mrow><mi>d</mi><msub><mi>θ</mi><mn>1</mn></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mtd><mtd><mrow><mo>=</mo><msub><mi>ω</mi><mn>1</mn></msub></mrow></mtd></mtr><mtr><mtd><mfrac><mrow><mi>d</mi><msub><mi>ω</mi><mn>1</mn></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mtd><mtd><mrow><mo>=</mo><msub><mi>f</mi><mn>1</mn></msub><mrow><mo stretchy="false">(</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>,</mo><msub><mi>ω</mi><mn>1</mn></msub><mo>,</mo><msub><mi>ω</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></mrow></mtd></mtr><mtr><mtd><mfrac><mrow><mi>d</mi><msub><mi>θ</mi><mn>2</mn></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mtd><mtd><mrow><mo>=</mo><msub><mi>ω</mi><mn>2</mn></msub></mrow></mtd></mtr><mtr><mtd><mfrac><mrow><mi>d</mi><msub><mi>ω</mi><mn>2</mn></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mtd><mtd><mrow><mo>=</mo><msub><mi>f</mi><mn>2</mn></msub><mrow><mo stretchy="false">(</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>,</mo><msub><mi>ω</mi><mn>1</mn></msub><mo>,</mo><msub><mi>ω</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></mrow></mtd></mtr></mtable></math>
+    <details class="more">
+      <summary><span class="more__title">The functions f₁ and f₂ in full</span><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
+      <div class="more__body">
+    <p>With Δ = θ₂ − θ₁ and M = m₁ + m₂,</p>
+    <math display="block"><mtable displaystyle="true"><mtr><mtd><msub><mi>f</mi><mn>1</mn></msub></mtd><mtd><mrow><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mn>2</mn></msub><msub><mi>L</mi><mn>1</mn></msub><msup><msub><mi>ω</mi><mn>1</mn></msub><mn>2</mn></msup><mrow><mspace width="0.17em"/><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mi>Δ</mi></mrow><mrow><mspace width="0.17em"/><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mi>Δ</mi></mrow><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><mi>g</mi><mrow><mspace width="0.17em"/><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mn>2</mn></msub></mrow><mrow><mspace width="0.17em"/><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mi>Δ</mi></mrow><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><msub><mi>L</mi><mn>2</mn></msub><msup><msub><mi>ω</mi><mn>2</mn></msub><mn>2</mn></msup><mrow><mspace width="0.17em"/><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mi>Δ</mi></mrow><mo>−</mo><mi>M</mi><mi>g</mi><mrow><mspace width="0.17em"/><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mn>1</mn></msub></mrow></mrow><mrow><mi>M</mi><msub><mi>L</mi><mn>1</mn></msub><mo>−</mo><msub><mi>m</mi><mn>2</mn></msub><msub><mi>L</mi><mn>1</mn></msub><mspace width="0.17em"/><msup><mi mathvariant="normal">cos</mi><mn>2</mn></msup><mo>&#x2061;</mo><mi>Δ</mi></mrow></mfrac></mrow></mtd></mtr><mtr><mtd><msub><mi>f</mi><mn>2</mn></msub></mtd><mtd><mrow><mo>=</mo><mfrac><mrow><mo>−</mo><msub><mi>m</mi><mn>2</mn></msub><msub><mi>L</mi><mn>2</mn></msub><msup><msub><mi>ω</mi><mn>2</mn></msub><mn>2</mn></msup><mrow><mspace width="0.17em"/><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mi>Δ</mi></mrow><mrow><mspace width="0.17em"/><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mi>Δ</mi></mrow><mo>+</mo><mi>M</mi><mi>g</mi><mrow><mspace width="0.17em"/><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mn>1</mn></msub></mrow><mrow><mspace width="0.17em"/><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mi>Δ</mi></mrow><mo>−</mo><mi>M</mi><msub><mi>L</mi><mn>1</mn></msub><msup><msub><mi>ω</mi><mn>1</mn></msub><mn>2</mn></msup><mrow><mspace width="0.17em"/><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mi>Δ</mi></mrow><mo>−</mo><mi>M</mi><mi>g</mi><mrow><mspace width="0.17em"/><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mn>2</mn></msub></mrow></mrow><mrow><mi>M</mi><msub><mi>L</mi><mn>2</mn></msub><mo>−</mo><msub><mi>m</mi><mn>2</mn></msub><msub><mi>L</mi><mn>2</mn></msub><mspace width="0.17em"/><msup><mi mathvariant="normal">cos</mi><mn>2</mn></msup><mo>&#x2061;</mo><mi>Δ</mi></mrow></mfrac></mrow></mtd></mtr></mtable></math>
+      </div>
+    </details>
+    <p>The derivation is based on the Lagrangian formulation<sup class="cite"><a href="#ref-6">[6]</a></sup>, an approach in physics that works with action instead of forces. What matters here is that the equations are nonlinear and coupled: each pendulum’s motion depends on the other’s, and this is what makes the system chaotic. These properties only give rise to chaos when the DP starts with sufficiently high energy, meaning that the angles are large enough (as Figure 1 shows) or the initial angular velocities are high.</p>
+
+    <details class="more">
+      <summary><h3>Chi-squared goodness-of-fit test</h3><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
+      <div class="more__body">
+    <p>To test whether the generated integers are uniformly distributed, I use the chi-squared test<sup class="cite"><a href="#ref-7">[7]</a></sup>. Partitioning the output range into k bins, let O<sub>i</sub> be the observed count in bin i. Under uniformity, the expected count is E<sub>i</sub> = n/k. The chi-squared value</p>
+    <math display="block"><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover></mrow><mfrac><msup><mrow><mo stretchy="false">(</mo><msub><mi>O</mi><mi>i</mi></msub><mo>−</mo><msub><mi>E</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msub><mi>E</mi><mi>i</mi></msub></mfrac><mo>,</mo><mspace width="1.5em"/><mi>p</mi><mo>=</mo><mn>1</mn><mo>−</mo><msub><mi>F</mi><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>,</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="false">(</mo><msubsup><mi>χ</mi><mtext>obs</mtext><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow></mrow></math>
+    <p>thus measures the total deviation from expectation. Under the null hypothesis of uniformity, χ² follows a chi-squared distribution with k − 1 degrees of freedom, which gives the p-value above. A small χ² (large p) indicates consistency with uniformity. Intuitively, p is the probability that a deviation at least this large from the uniform distribution arises purely by chance. By convention, uniformity is rejected if p &lt; 0.05. I used k = 16 bins of 16 values each.</p>
+      </div>
+    </details>
+
+    <details class="more">
+      <summary><h3>Autocorrelation</h3><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
+      <div class="more__body">
+    <p>The chi-squared test measures uniformity but not dependence between values. The elements of an arithmetic sequence, for instance, are uniformly distributed but highly correlated, since knowing two elements makes the next one perfectly predictable. To detect such patterns, we can compute the correlation between a sequence s and a copy of itself shifted by k indices (the lag)<sup class="cite"><a href="#ref-8">[8]</a></sup>:</p>
+    <math display="block"><mrow><mi>R</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></munderover><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>−</mo><mover><mi>s</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>+</mo><mi>k</mi></mrow></msub><mo>−</mo><mover><mi>s</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow></mrow><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>−</mo><mover><mi>s</mi><mo>¯</mo></mover><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="1.5em"/><mo>|</mo><mi>R</mi><mrow><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><mo>|</mo><mo>&lt;</mo><mfrac><mn>1.96</mn><msqrt><mi>n</mi></msqrt></mfrac></mrow></math>
+    <p>where s̄ is the mean of the sequence. For independent values, R(k) ≈ 0 for all k ≥ 1. For a sequence of n independent values, the autocorrelation at any lag k ≥ 1 is approximately normally distributed with mean 0 and standard deviation 1/√n, so by the sigma rules the 95% confidence bounds are ±1.96/√n, as on the right. Values beyond this bound indicate statistically significant correlation at lag k. I tested lags 1 to 30.</p>
+      </div>
+    </details>
+
+    <h2 id="investigation">Investigation.</h2>
+    <h3>The problem of solving nonlinear ODEs</h3>
+    <p>Unfortunately, the equations of motion of the DP have no general closed-form solution, because they are highly nonlinear and coupled (except for small-angle approximations and special cases). The compound trigonometric terms involving both θ₁ and θ₂ make this apparent. So we cannot write down an elementary function for θ₁(t) or θ₂(t), but we can approximate the solution numerically. Intuitively, numerical integration works by iteratively tracing out the curve on a slope field from an initial condition. Given a general first-order initial value problem</p>
+    <math display="block"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>f</mi><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><mo>,</mo><mspace width="1em"/><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub></mrow></math>
+    <p>we seek y(t₁), y(t₂), … at discrete time steps t<sub>n</sub> = t₀ + n·h, where h is the step size. By the fundamental theorem of calculus, integrating both sides from t<sub>n</sub> to t<sub>n+1</sub> = t<sub>n</sub> + h gives</p>
+    <math display="block"><mrow><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow><mo>+</mo><mrow><msubsup><mo>∫</mo><msub><mi>t</mi><mi>n</mi></msub><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></msubsup><mi>f</mi><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>y</mi><mrow><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mo stretchy="false">)</mo></mrow><mi>d</mi><mi>t</mi></mrow></mrow></math>
+    <p>However, the integral on the right cannot be evaluated analytically, since y(t) is unknown. The challenge of numerical integration is to approximate it using only values we can compute.</p>
+    <p>The simplest approach is Euler’s method, which is part of the IB Mathematics AA HL curriculum. It approximates the integral by assuming f is constant over the interval, so the integral becomes h·f(t<sub>n</sub>, y(t<sub>n</sub>)) and</p>
+    <math display="block"><mrow><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow><mo>+</mo><mi>h</mi><mo>·</mo><mi>f</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>,</mo><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow><mo stretchy="false">)</mo></mrow></mrow></math>
+    <p>This is equivalent to a left Riemann sum, so Euler’s method integrates only constant functions (polynomials of degree 0) exactly. For anything of higher order it accumulates considerable error: for dy/dt = y, y(0) = 1, Euler’s error comes out about five orders of magnitude larger than that of the method below. In a chaotic system, small errors grow exponentially, so a more accurate method is needed.</p>
+
+    <h3>Deriving RK4 from Simpson’s rule</h3>
+    <p>To get higher accuracy, I use Simpson’s rule, which fits a parabola through three points instead of assuming a constant value.</p>
+    <div class="lemma"><p><strong>Lemma 1 (Simpson’s rule).</strong> Let g(x) be a quadratic. Then, without approximation error,</p><math display="block"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>g</mi><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><mn>6</mn></mfrac><mrow><mo stretchy="true">(</mo><mi>g</mi><mrow><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><mo>+</mo><mn>4</mn><mi>g</mi><mrow><mo stretchy="true">(</mo><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>2</mn></mfrac><mo stretchy="true">)</mo></mrow><mo>+</mo><mi>g</mi><mrow><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">)</mo></mrow></mrow></math></div>
+    <p>Since fitting a quadratic through the integration bounds and the midpoint is more accurate than a Riemann sum, we can apply Lemma 1 to the integral above with a = t<sub>n</sub>, b = t<sub>n+1</sub> and midpoint t<sub>n</sub> + h/2:</p>
+    <math display="block"><mrow><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><mo>≈</mo><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow><mo>+</mo><mfrac><mi>h</mi><mn>6</mn></mfrac><mrow><mo stretchy="true">(</mo><mi>f</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>,</mo><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow><mo stretchy="false">)</mo></mrow><mo>+</mo><mn>4</mn><mi>f</mi><mrow><mo stretchy="true">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><mo>,</mo><mi>y</mi><mrow><mo stretchy="true">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><mo stretchy="true">)</mo></mrow><mo stretchy="true">)</mo></mrow><mo>+</mo><mi>f</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><mo stretchy="false">)</mo></mrow><mo stretchy="true">)</mo></mrow></mrow></math>
+    <p>However, this requires knowing y(t<sub>n</sub> + h/2) and y(t<sub>n+1</sub>), which are precisely what we are trying to compute. The fourth-order Runge–Kutta method (RK4) resolves this by building successive approximations. We define four slope estimates:</p>
+    <math display="block"><mtable displaystyle="true"><mtr><mtd><msub><mi>k</mi><mn>1</mn></msub></mtd><mtd><mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>,</mo><mrow><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow></mrow><mo stretchy="false">)</mo></mrow></mrow></mtd><mtd><mtext>slope at the start</mtext></mtd></mtr><mtr><mtd><msub><mi>k</mi><mn>2</mn></msub></mtd><mtd><mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><mo>,</mo><mrow><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow></mrow><mo>+</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><msub><mi>k</mi><mn>1</mn></msub><mo stretchy="true">)</mo></mrow></mrow></mtd><mtd><mtext>slope at the midpoint, using k₁ to get there</mtext></mtd></mtr><mtr><mtd><msub><mi>k</mi><mn>3</mn></msub></mtd><mtd><mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="true">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><mo>,</mo><mrow><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow></mrow><mo>+</mo><mfrac><mi>h</mi><mn>2</mn></mfrac><msub><mi>k</mi><mn>2</mn></msub><mo stretchy="true">)</mo></mrow></mrow></mtd><mtd><mtext>refined midpoint slope, using k₂</mtext></mtd></mtr><mtr><mtd><msub><mi>k</mi><mn>4</mn></msub></mtd><mtd><mrow><mo>=</mo><mi>f</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mo>,</mo><mrow><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow></mrow><mo>+</mo><mi>h</mi><msub><mi>k</mi><mn>3</mn></msub><mo stretchy="false">)</mo></mrow></mrow></mtd><mtd><mtext>slope at the end, using k₃ to get there</mtext></mtd></mtr></mtable></math>
+    <p>The first slope k₁ is evaluated at the starting point (t<sub>n</sub>, y(t<sub>n</sub>)). We use k₁ to estimate where we would be at the midpoint via Euler’s method, and evaluate k₂ there. Since k₂ is a better estimate of the midpoint slope, we use it to refine the midpoint position and compute k₃. Finally, k₃ takes us to the end point, where we evaluate k₄. The weighted average of these slopes gives</p>
+    <math display="block"><mrow><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow></mrow><mo>+</mo><mfrac><mi>h</mi><mn>6</mn></mfrac><mrow><mo stretchy="false">(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>3</mn></msub><mo>+</mo><msub><mi>k</mi><mn>4</mn></msub><mo stretchy="false">)</mo></mrow></mrow></math>
+    <p>The weights 1, 2, 2, 1 correspond directly to Simpson’s weights 1, 4, 1: the two midpoint slopes k₂ and k₃ are averaged to approximate the 4·f(midpoint) term.</p>
+    <p>Since the DP is described by four coupled ODEs, I treat the state as a vector y = (θ₁, ω₁, θ₂, ω₂)ᵀ and apply RK4 component-wise. Each k<sub>i</sub> is then a four-dimensional vector of derivatives, (ω₁, f₁, ω₂, f₂)ᵀ, evaluated at the respective point with the equations of motion.</p>
+  </div>
+
+  <figure class="fig fig--wide" id="rk4">
+    <div class="fig__panel">
+      <canvas class="rk4__plot" role="img" aria-label="Energy error over ten seconds on a log scale for Euler's method and RK4. Euler's error is many orders of magnitude larger at every step size."></canvas>
+      <p class="fig__read"><span data-rk4="read"></span></p>
+      <div class="fig__controls">
+        <label class="fig__range">Step h = <output data-rk4="h">0.001</output> s<input type="range" min="0" max="4" step="1" value="0" data-rk4="slider" aria-label="Step size"></label>
+      </div>
+    </div>
+    <figcaption><span class="fig__num">Figure 3.</span> Euler against RK4 on the double pendulum itself, an extra check I added for this page. A frictionless pendulum keeps its energy, so the drift from the 9.81 J it starts with measures the integration error. Euler’s pendulum gains energy with every step. Move over the plot to read the values.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>Experimental setup</h3>
+    <p>The initial plan was to sample nearby pendulums from the noisy-looking sections of the initial-state map and evaluate to what extent they pass statistical tests for randomness. After looking deeper into this approach, however, I found a major hindrance. The time it takes for the small deviations between neighbouring initial states to become clearly visible is far from negligible, and simulating hundreds or thousands of DPs for that long was intractable in the experimentation phase. So I decided to focus on a single double pendulum instead, knowing that its initial state should have high potential energy, meaning that both θ₁ and θ₂ are far from the vertical. The DP was simulated with these parameters:</p>
+    <ul>
+      <li>Initial state θ₁ = π/2, θ₂ = π, ω₁ = ω₂ = 0 s⁻¹, forming an inverted “L”.</li>
+      <li>Physical parameters L₁ = L₂ = 1 m, m₁ = m₂ = 1 kg, g = 9.81 m/s².</li>
+      <li>Simulation time step h = 0.001 s.</li>
+    </ul>
+    <details class="more">
+      <summary><span class="more__title">Worked example: the first RK4 step</span><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
+      <div class="more__body">
+    <p>Consider the first RK4 step from this initial state, y₀ = (π/2, 0, π, 0)ᵀ, with h = 0.001 s. With Δ = θ₂ − θ₁ = π/2, we have sin Δ = 1, cos Δ = 0, sin θ₁ = 1 and sin θ₂ = 0. Substituting into f₁ gives</p>
+    <math display="block"><mrow><msub><mi>f</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>0</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>0</mn><mo>−</mo><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><mn>9.81</mn><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mrow><mrow><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mo>−</mo><mn>0</mn></mrow></mfrac><mo>=</mo><mn>−9.81</mn><mtext>&#x2009;rad/s²</mtext></mrow></math>
+    <p>and f₂ = 0, since all terms in its numerator vanish. Thus k₁ = (0, −9.81, 0, 0)ᵀ. The subsequent slopes follow from the definitions of k₂, k₃ and k₄:</p>
+    <p class="vectors">k₂ = (−0.0049, −9.81, 0, 0)ᵀ<br>k₃ = (−0.0049, −9.81, 0, 0)ᵀ<br>k₄ = (−0.0098, −9.81, 0, 0)ᵀ<br>y₁ = (1.5708, −0.0098, 3.1416, 0)ᵀ</p>
+      </div>
+    </details>
+    <p>The simulation repeats this step 5,000,000 times, which makes 5000 s of simulation time.</p>
+
+    <h3>Number extraction by sampling a state variable</h3>
+    <p>As established in the background theory, the DP has many properties similar to PRNGs. However, the DP itself is not a native number generator, so we need a method to sample numbers related to its behaviour. There are more complex and interesting ways to extract numbers from the state vector, such as the interval between zero crossings of a state variable, but the most intuitive and consistent method is simply sampling a state variable at regular intervals. This raises the question of which state variable and which interval to choose.</p>
+
+    <h3>Choosing the sample variable</h3>
+    <p>Table 1 shows that all state variables share approximately the same Lyapunov exponent. This makes sense, since they are all part of the same chaotic system, and it means that each variable is a good choice as far as chaos is concerned. I estimated each exponent with a linear regression of the log-scaled divergence after perturbing θ₁ by 10⁻¹⁰ rad (Figure 2 shows the same growth). The divergence doubles every ln 2 / 1.32 ≈ 0.525 s, and since an angular difference cannot exceed a full rotation, it saturates at around ln 2π.</p>
+    <div class="table-wrap">
+      <table class="results">
+        <caption><span class="fig__num">Table 1.</span> Lyapunov exponent estimates for each state variable, with an initial perturbation of δθ₁ = 10⁻¹⁰ rad. The right column is fitted in your browser from t = 0 until the difference first reaches 1.</caption>
+        <thead><tr><th scope="col">Variable</th><th scope="col">λ in my IA (s⁻¹)</th><th scope="col">λ in your browser (s⁻¹)</th></tr></thead>
+        <tbody><tr><th scope="row">θ₁</th><td>1.3096</td><td><span data-lyap="0">…</span></td></tr><tr><th scope="row">ω₁</th><td>1.3188</td><td><span data-lyap="1">…</span></td></tr><tr><th scope="row">θ₂</th><td>1.3042</td><td><span data-lyap="2">…</span></td></tr><tr><th scope="row">ω₂</th><td>1.3151</td><td><span data-lyap="3">…</span></td></tr></tbody>
+      </table>
+    </div>
+    <p>A discrete Fourier transform (DFT)<sup class="cite"><a href="#ref-9">[9]</a></sup> then decomposes the chaotic oscillations into their underlying harmonic frequencies. It shows that the angular velocities have a more uniform frequency spectrum than the angles themselves (Figure 4). This makes sense mathematically. In the simplified case of harmonic oscillation, θ(t) = cos(νt) and dθ/dt = −ν sin(νt): differentiation multiplies each frequency component by its frequency, so it amplifies higher frequencies, while integration suppresses them. Since ω₂ = dθ₂/dt, it has more high-frequency content than θ₂. I chose ω₂ as the sample variable because it had the most uniform frequency spectrum.</p>
+  </div>
+
+  <figure class="fig fig--wide" id="spectra">
+    <div class="fig__panel sp">
+      <div class="sp__controls" role="group" aria-label="Which arm">
+        <button class="chip" type="button" data-arm="1" aria-pressed="false">First arm: θ₁, ω₁</button>
+        <button class="chip" type="button" data-arm="2" aria-pressed="true">Second arm: θ₂, ω₂</button>
+      </div>
+      <div class="sp__col">
+        <p class="rng__label" data-sp="angle-label">θ₂ (rad), first 60 s</p>
+        <canvas class="sp__trace" data-sp="angle-trace" role="img" aria-label="The angle over the first minute"></canvas>
+        <p class="rng__label">Power spectrum, log scale</p>
+        <canvas class="sp__spec" data-sp="angle-spec" role="img" aria-label="Power spectrum of the angle: most of its power sits at the lowest frequencies"></canvas>
+        <p class="fig__read"><span data-sp="angle-peak"></span></p>
+      </div>
+      <div class="sp__col">
+        <p class="rng__label" data-sp="vel-label">ω₂ (rad/s), first 60 s</p>
+        <canvas class="sp__trace" data-sp="vel-trace" role="img" aria-label="The angular velocity over the first minute"></canvas>
+        <p class="rng__label">Power spectrum, log scale</p>
+        <canvas class="sp__spec" data-sp="vel-spec" role="img" aria-label="Power spectrum of the angular velocity: its power is spread much more evenly over the frequencies"></canvas>
+        <p class="fig__read"><span data-sp="vel-peak"></span></p>
+      </div>
+    </div>
+    <figcaption><span class="fig__num">Figure 4.</span> Each state variable over the first 60 s (top) and its power spectrum from a DFT of 4096 samples taken every 0.05 s (bottom, normalised to the strongest frequency), computed in your browser from my initial state. The angles keep most of their power at the lowest frequencies, while the angular velocities spread it far more evenly. In this run ω₁ and ω₂ come out very close to each other.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>Mapping the samples to the output range</h3>
+    <p>Let {s<sub>i</sub>} for i = 1, …, N be the sequence of sampled values. I define the linear mapping φ: ℝ → {0, 1, …, 255} by</p>
+    <math display="block"><mrow><mi>φ</mi><mrow><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mo>⌊</mo><mfrac><mrow><mi>s</mi><mo>−</mo><msub><mi>s</mi><mtext>min</mtext></msub></mrow><mrow><msub><mi>s</mi><mtext>max</mtext></msub><mo>−</mo><msub><mi>s</mi><mtext>min</mtext></msub></mrow></mfrac><mo>×</mo><mn>256</mn><mo>⌋</mo></mrow></mrow></math>
+    <p>where s<sub>min</sub> and s<sub>max</sub> are the smallest and largest samples (the largest is mapped to 255).</p>
+
+    <h3>Results of direct sampling</h3>
+    <p>We can now test whether directly sampling ω₂ at different regular intervals Δt produces acceptable pseudo-random numbers. Table 2 shows the statistical analysis for Δt ∈ {0.5, 1, 3, 5} s after 5000 s of simulation. You can see the histograms, autocorrelations and sequential pairs behind it in Figure 6 below, with the mapping set to Linear.</p>
+    <div class="table-wrap">
+      <table class="results">
+        <caption><span class="fig__num">Table 2.</span> Statistical analysis of ω₂ sampled with linear mapping to [0, 255].</caption>
+        <thead><tr><th scope="col">Δt</th><th scope="col">n</th><th scope="col">χ²</th><th scope="col">p</th><th scope="col">R(1)</th><th scope="col">Sig. lags</th><th scope="col">Result</th></tr></thead>
+        <tbody><tr><th scope="row">0.5 s</th><td>10000</td><td>3618.83</td><td>0.0000</td><td>0.4738</td><td>9</td><td>Fail</td></tr><tr><th scope="row">1 s</th><td>5000</td><td>1725.73</td><td>0.0000</td><td>0.2492</td><td>5</td><td>Fail</td></tr><tr><th scope="row">3 s</th><td>1667</td><td>492.44</td><td>0.0000</td><td>0.0352</td><td>0</td><td>Fail</td></tr><tr><th scope="row">5 s</th><td>1000</td><td>307.81</td><td>0.0000</td><td>0.0238</td><td>0</td><td>Fail</td></tr></tbody>
+      </table>
+    </div>
+    <p>The results show that direct sampling with linear mapping does not produce a uniform distribution for any of the chosen intervals. The large χ² values mean that the deviations from a uniform distribution are practically impossible to have arisen by chance. The histograms show that ω₂ has a bell-shaped distribution, meaning the pendulum spends more time at certain angular velocities than at others. This aligns with physical intuition, because when the angular velocity is low, the DP tends to “spend more time” in that state. It reflects that the DP has preferred regions in its phase space.</p>
+    <p>Notably, the autocorrelation does decrease with larger Δt, dropping from R(1) = 0.474 at Δt = 0.5 s to R(1) = 0.024 at Δt = 5 s. This makes sense because the DP’s motion is continuous, and so is ω₂, so short sample intervals inevitably lead to correlated samples. On the other hand, the DP’s long-term unpredictability means that for large enough intervals the autocorrelation fades. This is reflected by |R(k)| &lt; 1.96/√n for all k ∈ [1, 30], meaning zero significant correlations for Δt ∈ {3, 5} s. The results also show that the DP has no dominant periods, since a period would cause significant autocorrelation at the lag that resonates with it. Furthermore, the sequential-pair plots show how the pairs cluster around y = x at short intervals, meaning that sequential samples are similar, whereas they spread out as the interval grows.</p>
+    <p>So sample independence is given at larger intervals, but distribution uniformity is not. This motivates the need for a transformation that converts the bell-shaped distribution of ω₂ into a uniform one without changing the low autocorrelation.</p>
+
+    <h3>Histogram equalisation</h3>
+    <p>We need to “spread out” the clustered values and “compress” the sparse regions to create a uniform distribution. Remarkably, such a transformation exists and is surprisingly simple.</p>
+    <div class="lemma"><p><strong>Lemma 2 (probability integral transform<sup class="cite"><a href="#ref-10">[10]</a></sup>).</strong> For any continuous random variable X with cumulative distribution function F<sub>X</sub>, the variable U below is uniform on [0, 1]:</p><math display="block"><mrow><mi>U</mi><mo>=</mo><msub><mi>F</mi><mi>X</mi></msub><mrow><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow><mo>,</mo><mspace width="1em"/><msub><mi>F</mi><mi>X</mi></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo stretchy="false">(</mo><mi>X</mi><mo>≤</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mrow></math></div>
+    <p>Even though ω₂ is not random, we can treat it as if it were. Lemma 2 then means that the CDF of ω₂ transforms its Gaussian-shaped distribution into a uniform one. In practice, however, we do not know the true CDF of our samples, but we can estimate it empirically from the rank of each observation, where rank(s<sub>i</sub>) is the index of s<sub>i</sub> after sorting the samples in ascending order. Then we apply the same linear mapping to [0, 255] as with direct sampling:</p>
+    <math display="block"><mrow><mover><mi>F</mi><mo>^</mo></mover><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mtext>rank</mtext><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></mrow><mi>n</mi></mfrac><mo>,</mo><mspace width="1.5em"/><mi>ψ</mi><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mo>⌊</mo><mfrac><mrow><mtext>rank</mtext><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></mrow><mi>n</mi></mfrac><mo>×</mo><mn>256</mn><mo>⌋</mo></mrow></mrow></math>
+    <p>At this point it becomes even clearer why the result is uniform. With n samples and 256 possible output values, each output value is assigned to about n/256 samples, so the transformation guarantees an output distribution that is as uniform as the discrete distribution allows.</p>
+  </div>
+
+  <figure class="fig fig--wide" id="equalise">
+    <div class="fig__panel">
+      <canvas class="eq__plot" role="img" aria-label="The empirical distribution function of the omega 2 samples as a rising curve. Below it the samples' bell-shaped histogram, left of it the flat histogram of the numbers they become." data-pick></canvas>
+      <p class="fig__read"><span data-eq="read">Simulating 5000 s of motion…</span></p>
+    </div>
+    <figcaption><span class="fig__num">Figure 5.</span> The empirical CDF of the 1667 ω₂ samples at Δt = 3 s from the run your browser computes for Figure 6. Move along it: each sample on the bottom axis (a bell) is replaced by its rank, scaled to 0–255 on the left axis (flat).</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>Results with histogram equalisation</h3>
+    <p>Unsurprisingly, the χ² values are now essentially zero at all intervals, with p = 1.0, reflecting the uniform distributions. This also means that after equalisation the χ² test no longer tests anything, because the output is uniform by construction.</p>
+    <div class="table-wrap">
+      <table class="results">
+        <caption><span class="fig__num">Table 3.</span> Statistical analysis of ω₂ sampled with histogram equalisation.</caption>
+        <thead><tr><th scope="col">Δt</th><th scope="col">n</th><th scope="col">χ²</th><th scope="col">p</th><th scope="col">R(1)</th><th scope="col">Sig. lags</th><th scope="col">Result</th></tr></thead>
+        <tbody><tr><th scope="row">0.5 s</th><td>10000</td><td>0.00</td><td>1.0000</td><td>0.478</td><td>9</td><td>Fail</td></tr><tr><th scope="row">1 s</th><td>5000</td><td>0.01</td><td>1.0000</td><td>0.234</td><td>5</td><td>Fail</td></tr><tr><th scope="row">3 s</th><td>1667</td><td>0.02</td><td>1.0000</td><td>0.033</td><td>0</td><td>Pass</td></tr><tr><th scope="row">5 s</th><td>1000</td><td>0.06</td><td>1.0000</td><td>0.022</td><td>0</td><td>Pass</td></tr></tbody>
+      </table>
+    </div>
+    <p>Importantly, the autocorrelation patterns stay the same, with zero significant lags for Δt ∈ {3, 5} s. Indeed, the autocorrelation is nearly identical for both methods at each interval. This can be explained by the probability integral transform being rank-preserving: if s<sub>i</sub> &lt; s<sub>j</sub> in the original sequence, then ψ(s<sub>i</sub>) &lt; ψ(s<sub>j</sub>) in the transformed one. The relative ordering is preserved, and so are the general autocorrelation patterns. Since the transformation is not linear, the autocorrelation values differ slightly. The transform also spreads out the sequential pairs, which were rather clustered before, even at larger intervals. In total, all statistical tests are passed for Δt ∈ {3, 5} s with histogram equalisation applied.</p>
+
+    <h3>Reproducing the results in your browser</h3>
+    <p>Figure 6 runs the whole pipeline: the same equations, initial state and step, all 5,000,000 steps, then sampling, mapping and both tests. Switch the interval and the mapping to go through Tables 2 and 3.</p>
+  </div>
+
+  <figure class="fig fig--wide" id="lab">
+    <div class="fig__panel rng">
+      <div class="rng__controls">
+        <div class="rng__group" role="group" aria-label="Source of the numbers"><span>Source</span>
+          <button class="chip" type="button" data-src="dp" aria-pressed="true">Double pendulum</button>
+          <button class="chip" type="button" data-src="sp" aria-pressed="false">Single pendulum</button>
+          <button class="chip" type="button" data-src="mt" aria-pressed="false">Mersenne Twister</button>
+        </div>
+        <div class="rng__group" role="group" aria-label="Sampling interval"><span>Interval Δt</span>
+          <button class="chip" type="button" data-dt="0.5" aria-pressed="false">0.5 s</button>
+          <button class="chip" type="button" data-dt="1" aria-pressed="false">1 s</button>
+          <button class="chip" type="button" data-dt="3" aria-pressed="true">3 s</button>
+          <button class="chip" type="button" data-dt="5" aria-pressed="false">5 s</button>
+        </div>
+        <div class="rng__group" role="group" aria-label="Mapping onto 0 to 255"><span>Mapping</span>
+          <button class="chip" type="button" data-mapping="lin" aria-pressed="false">Linear</button>
+          <button class="chip" type="button" data-mapping="eq" aria-pressed="true">Equalised</button>
+        </div>
+      </div>
+      <div class="rng__trace">
+        <p class="rng__label" data-lab="trace-label">ω₂ over the first 60 s, with a dot at every sample</p>
+        <canvas class="rng__signal" role="img" aria-label="The sampled signal over the first minute, with dots where samples are taken"></canvas>
+      </div>
+      <div class="rng__plots">
+        <div><p class="rng__label">Histogram, 16 bins</p><canvas class="rng__hist" role="img" aria-label="Histogram of the numbers in 16 bins, with the count expected if they were uniform"></canvas></div>
+        <div><p class="rng__label">Autocorrelation, lags 1 to 30</p><canvas class="rng__acf" role="img" aria-label="Autocorrelation for lags 1 to 30, with the 95 percent band"></canvas></div>
+        <div><p class="rng__label">Each number against the next</p><canvas class="rng__pairs" role="img" aria-label="Scatter plot of each number against the next one"></canvas></div>
+      </div>
+      <div class="rng__foot">
+        <div class="rng__seed">
+          <canvas class="rng__rod" role="img" aria-label="The pendulum's starting position. Drag either weight to choose a new seed." data-drag></canvas>
+          <p class="fig__read"><span data-lab="seed">Seed 90°, 180°</span><span data-lab="seed-hint">Drag a weight</span><button class="fig__link" type="button" data-lab="reset" hidden>Back to 90°, 180°</button></p>
+        </div>
+        <dl class="rng__stats" aria-live="polite">
+          <div><dt>Numbers</dt><dd data-stat="n">–</dd></div>
+          <div><dt>χ² (p)</dt><dd data-stat="chi">–</dd></div>
+          <div><dt>R(1)</dt><dd data-stat="r1">–</dd></div>
+          <div><dt>Lags outside band</dt><dd data-stat="out">–</dd></div>
+          <div class="rng__verdict"><dt>Uniform</dt><dd data-stat="uniform">–</dd></div>
+          <div class="rng__verdict"><dt>Independent</dt><dd data-stat="indep">–</dd></div>
+          <div class="rng__ia"><dt>In my IA</dt><dd data-stat="ia">–</dd></div>
+        </dl>
+      </div>
+    </div>
+    <figcaption><span class="fig__num">Figure 6.</span> The full pipeline: 5,000,000 RK4 steps in a background thread, sampling, mapping and both tests. Linear mapping reproduces Table 2, equalised mapping Table 3, and the Mersenne Twister (seeded with 130707 as in NumPy) and the single pendulum reproduce Tables 4 and 5 exactly. Drag the small pendulum to try another seed.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>The MT19937 and single-pendulum numbers match my IA exactly, but your browser’s double pendulum does not match mine number for number. My Python code and this JavaScript round differently in the last digit, and the pendulum grows that difference like any other perturbation: at λ ≈ 1.3 s⁻¹, a difference of 10⁻¹⁶ reaches a whole radian in under 30 s of simulated time. The browser therefore produces a second, equally valid sequence. At Δt = 3 s it has three significant lags where mine had none, which is within what chance allows, since with 30 lags tested at the 95% level more than three fall outside the band by chance only about 6% of the time.</p>
+
+    <h2 id="discussion">Discussion.</h2>
+    <h3>Comparison with a standard PRNG</h3>
+    <p>As this investigation used Python for simulating the DP and running all the statistical analyses, I could compare the numbers extracted from the DP with those of a standard PRNG. I used NumPy’s <code>np.random.randint()</code> function, which is an implementation of MT19937, to generate sequences of the same lengths as those of the DP that passed all tests (Δt ∈ {3, 5} s with histogram equalisation). The seed was 130707.</p>
+    <div class="table-wrap">
+      <table class="results">
+        <caption><span class="fig__num">Table 4.</span> Statistical analysis of NumPy’s <code>np.random.randint()</code> (MT19937, seed 130707).</caption>
+        <thead><tr><th scope="col">n</th><th scope="col">χ²</th><th scope="col">p</th><th scope="col">R(1)</th><th scope="col">Sig. lags</th></tr></thead>
+        <tbody><tr><th scope="row">1667</th><td>14.65</td><td>0.4768</td><td>0.0330</td><td>2</td></tr><tr><th scope="row">1000</th><td>21.34</td><td>0.1262</td><td>0.0503</td><td>1</td></tr></tbody>
+      </table>
+    </div>
+    <p>Unsurprisingly, MT19937 passes all statistical tests. That the histograms of the transformed ω₂ values are more uniform, with lower χ² and higher p, is no surprise either. It does not mean that MT19937 fails to generate a uniform distribution; it simply does not smooth out the stochastic fluctuations that are expected of a good PRNG. MT19937 even shows slightly more autocorrelation than the ω₂ samples, with 2 and 1 significant lags against 0 and 0 for the DP. With 30 lags tested at the 95% level, one or two significant lags are expected by chance alone, so this does not make the DP the better generator.</p>
+
+    <h3>The role of chaos</h3>
+    <p>From the results, the chaotic properties of the DP seem essential for the independence of the sample values. The DP has no dominant periods and is unpredictable in the long term, which makes it suitable for generating uncorrelated values at large enough sample intervals.</p>
+    <p>To show that chaos is essential for independence, I used the same methods to sample the angular velocity of a periodic, non-chaotic single pendulum (SP) in simulation, started at 90°. 1667 samples were generated with Δt = 3 s. The SP’s angular velocity is highly autocorrelated, with 29 of 30 lags significant.</p>
+    <div class="table-wrap">
+      <table class="results">
+        <caption><span class="fig__num">Table 5.</span> Single pendulum (non-chaotic) against double pendulum (chaotic), both with histogram equalisation, 1667 samples at Δt = 3 s.</caption>
+        <thead><tr><th scope="col">System</th><th scope="col">χ²</th><th scope="col">p</th><th scope="col">R(1)</th><th scope="col">Sig. lags</th></tr></thead>
+        <tbody><tr><th scope="row">Single pendulum</th><td>0.02</td><td>1.0000</td><td>−0.102</td><td>29</td></tr><tr><th scope="row">Double pendulum</th><td>0.02</td><td>1.0000</td><td>0.033</td><td>0</td></tr></tbody>
+      </table>
+    </div>
+    <p>What the chaotic properties of the DP cannot do with the methods applied is produce a reasonably uniform distribution. The DP might explore its accessible phase space extensively, but not uniformly, for physical reasons.</p>
+
+    <h3 id="island">The island of stability</h3>
+    <p>This part goes beyond my IA: it returns to the map in Figure 1, which started the investigation, and connects it to the results above. Every pixel of the map starts at rest, so all of its energy is potential energy. With m = 1 kg and L = 1 m, the two masses hang −cos θ₁ and −cos θ₁ − cos θ₂ below the pivot, so the energy of a start is</p>
+    <math display="block"><mrow><mi>E</mi><mo>=</mo><mo>−</mo><mi>g</mi><mrow><mo stretchy="false">(</mo><mn>2</mn><mspace width="0.17em"/><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mo>.</mo></mrow></math>
+    <p>For an arm to swing over the top, the pendulum must at some moment hold at least the potential energy of that position. The cheapest such position has the first arm hanging straight down and the second pointing straight up, θ₁ = 0 and θ₂ = π, where E = −g. Flipping the first arm costs more, at least E = g. Since energy is conserved, no arm can ever flip from a start with</p>
+    <math display="block"><mrow><mn>2</mn><mspace width="0.17em"/><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>&gt;</mo><mn>1</mn><mo>.</mo></mrow></math>
+    <p>This curve is the edge of the island, drawn dashed in Figure 7 below. I checked it on the 120 × 120 grid of Figure 1 over 30 s of simulated time: none of the 4404 starts inside the curve flipped an arm, while 92% of the starts outside it did. Inside, the arms can only swing back and forth, and neighbouring pixels drift apart slowly, so that after 30 s their colours differed less than a third as much as those of neighbours in the sea. The island is energy conservation made visible, and it gives the first condition of my conclusion a precise shape: a start inside it can never flip an arm, and its neighbours stay alike for a long time, which is the opposite of what a seed needs. My start, (90°, 180°), has E = g, far above the edge at −g.</p>
+
+    <h3 id="undersampling">Noise as undersampling</h3>
+    <p>Outside the island the map turns to noise within a few seconds, and it is worth asking what that noise is. At any fixed time t, the state of a pendulum is a smooth function of its start, because the equations of motion have smooth right-hand sides, so their solutions depend smoothly on the initial conditions. The map is therefore a smooth picture at every finite time, and what chaos changes is its scale. Two starts δ apart end up about δe<sup>λt</sup> apart, so a full change of colour at time t comes from starts only about e<sup>−λt</sup> radians apart. The detail of the picture gets finer exponentially.</p>
+    <p>The screen samples this picture on a grid. Neighbouring pixels in Figure 1 start 3° (0.052 rad) apart, so they stop resembling each other once 0.052 · e<sup>λt</sup> reaches about a radian, after ln 19 / 1.32 ≈ 2.2 s. That is about when the sea in Figure 1 turns grainy. From then on the colour changes faster from one pixel to the next than the grid can follow. A grid needs at least two pixels for every stripe it shows, the Nyquist limit of the sampling theorem, so the finer stripes fold back into the picture as aliasing, which looks like noise. The noise in the map is deterministic structure that is finer than a pixel.</p>
+    <p>This makes a prediction I could test. Zooming in by a factor k brings the pixels k times closer together, so the noise should arrive ln k / λ later, about ln 4 / 1.32 ≈ 1.05 s for every fourfold zoom, whatever the resolution. Figure 7 runs the whole map next to three nested windows, each a quarter as wide as the one before. In each window the noise first resolves into the stretched and folded filaments it came from, and then turns to noise again, a little later each time. At four centres in the sea, the noise reached the 64× window 2.0 to 2.5 s after the 4× window, against 2 ln 4 / λ ≈ 2.1 s predicted.</p>
+  </div>
+
+  <figure class="fig fig--wide" id="zoom">
+    <div class="fig__panel zm">
+      <div class="zm__maps">
+        <div class="zm__cell"><canvas class="zm__map" role="img" aria-label="The whole chaos map, with the edge of the island dashed and the first zoom window outlined" data-pick></canvas><p class="fig__read"><span class="fig__key"><i class="key key--dim"></i>whole map</span></p></div>
+        <div class="zm__cell"><canvas class="zm__map" role="img" aria-label="The map zoomed in four times around the centre" data-pick></canvas><p class="fig__read"><span class="fig__key"><i class="key key--text"></i>4×</span></p></div>
+        <div class="zm__cell"><canvas class="zm__map" role="img" aria-label="The map zoomed in sixteen times around the same centre" data-pick></canvas><p class="fig__read"><span class="fig__key"><i class="key key--forecast"></i>16×</span></p></div>
+        <div class="zm__cell"><canvas class="zm__map" role="img" aria-label="The map zoomed in sixty-four times around the same centre" data-pick></canvas><p class="fig__read"><span class="fig__key"><i class="key key--accent"></i>64×</span></p></div>
+      </div>
+      <canvas class="zm__plot" role="img" aria-label="Share of neighbouring pixels that differ in colour against time, one line per window. Each line rises later than the one before, by about a second per fourfold zoom."></canvas>
+      <p class="fig__read"><span data-zm="time">t = 0.0 s</span><span data-zm="read"></span></p>
+      <div class="fig__controls">
+        <button class="fig__btn" type="button" data-zm="play">Pause</button>
+        <button class="fig__btn" type="button" data-zm="reset">Restart</button>
+        <span class="fig__read" data-zm="centre"></span>
+      </div>
+    </div>
+    <figcaption><span class="fig__num">Figure 7.</span> The whole map and three windows around the same centre, each four times narrower than the one before, all run in step at the same resolution. Each window is outlined on the map before it, and the dashed curve is the edge of the island, 2 cos θ₁ + cos θ₂ = 1. The plot shows the share of neighbouring pixels in the sea whose colours differ by more than half their range, and the dots mark where each window reaches 40%. Click any of the maps to zoom in there instead.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>Since the stretching never stops while the energy keeps the motion in a bounded region, the filaments have to fold over each other again and again. In the limit of long times the map has structure at every scale, like a fractal, and any grid, however fine, shows it as noise after a finite time.</p>
+
+    <h3 id="generator">From the map to the generator</h3>
+    <p>The map and my generator undersample the same chaos in two directions. The map samples many starts at one moment, and its neighbouring pixels behave like neighbouring seeds: once the noise has set in, starts 3° apart are in unrelated states, which is what a seed should do. The generator samples one start at many moments, and the sample interval Δt plays the part of the pixel spacing. If ω₂ is known to some precision at one sample, that uncertainty has grown by e<sup>λΔt</sup> at the next, by a factor of 1.9 at Δt = 0.5 s and of about 50 at Δt = 3 s. This is the pattern of the autocorrelation in Tables 2 and 3, high at short intervals and gone at long ones.</p>
+    <p>The same view gives a limit on how much randomness the pendulum can produce. An uncertainty that grows by e<sup>λ</sup> every second reveals λ / ln 2 ≈ 1.9 new bits of the start each second. For a system like the DP, whose energy is conserved, this rate is its Kolmogorov–Sinai entropy (by Pesin’s formula), the most new information that any sequence read off the system can carry. Each of my numbers takes 8 bits, but between two samples the pendulum only reveals about λΔt / ln 2 bits, 5.7 at Δt = 3 s and 9.5 at Δt = 5 s. If λ ≈ 1.3 s⁻¹ holds over the whole run, consecutive numbers below Δt = 8 ln 2 / λ ≈ 4.2 s cannot be fully independent. The autocorrelation test at Δt = 3 s does not see this, because it only looks for linear dependence between numbers a fixed lag apart, so by this bound Δt = 5 s is the safer choice.</p>
+
+    <h3>Limitations of the double pendulum as a PRNG</h3>
+    <ul>
+      <li>The DP’s accessible state space is fundamentally limited by physical constraints like energy conservation.</li>
+      <li>Speed: simulating the DP, sampling a state variable and equalising the histogram is far more compute-intensive than traditional PRNGs like MT19937, which severely limits its practical use.</li>
+      <li>The method needs post-processing with histogram equalisation to create uniform distributions. This is mathematically elegant, but it produces a perfectly uniform distribution every time, which is not realistic, as the fluctuations around the theoretical uniform distribution in MT19937’s output show.</li>
+      <li>Histogram equalisation requires batch processing. All numbers need to be generated beforehand, which makes procedural real-time number generation impossible.</li>
+      <li>Limited floating-point precision might fail to capture tiny deviations between similar states, which could cause eventual periodicity: even if the exact same state is never reached, the simulation cannot represent the difference. This is a minor limitation.</li>
+    </ul>
+
+    <h2 id="conclusion">Conclusion.</h2>
+    <p>This investigation showed how the DP can be simulated numerically with RK4, and it quantified the pendulum’s sensitivity to perturbations of a given initial state. Through frequency analysis, ω₂ was chosen as the sample state variable.</p>
+    <p>The analyses of autocorrelation and uniformity showed that simply sampling ω₂ at regular, large intervals creates independent numbers, reflecting the DP’s unpredictable behaviour. However, this simple sampling produces Gaussian-like distributed values, which the probability integral transform corrects.</p>
+    <p>The investigation thus confirmed that the DP shares most of the key properties of PRNGs (sensitivity to the initial condition or seed, independence and uniformity of the distribution) and that chaos is essential in creating them. But this is not unconditional. My answer to the question “To what extent can the chaotic properties of a DP be used to generate pseudo-random numbers?” is that the DP can generate sequences that reliably pass statistical tests for uniformity and independence if</p>
+    <ol>
+      <li>the DP starts from a chaotic, high-energy initial condition,</li>
+      <li>the sample interval is long enough (Δt ≥ 3 s), and</li>
+      <li>histogram equalisation is applied to enforce uniformity.</li>
+    </ol>
+
+    <h3>Reflection</h3>
+    <p>This investigation was a journey through calculus, statistics and chaos theory. Having started more than four years ago, it feels a little like a full-circle moment, at least for the time being. It has been a great learning experience, and it left me with many new questions about the connections between chaos and randomness to investigate in the future.</p>
+    <details class="more">
+      <summary><span class="more__title">Strengths and limitations of the investigation</span><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
+      <div class="more__body">
+    <p>The strengths of this investigation lie in</p>
+    <ol>
+      <li>the transparency of the sampling method and the mathematical elegance of post-processing with the probability integral transform,</li>
+      <li>the connection of the results to physical intuition, for example in the distribution of ω₂ and its frequency spectrum,</li>
+      <li>the connections between different fields, such as calculus and chaos theory in explaining the differences between the frequency spectra, and</li>
+      <li>the reproducibility of the results.</li>
+    </ol>
+    <p>It also has limitations:</p>
+    <ul>
+      <li>It is essentially a case study of one initial condition, or seed. The results should generalise to other high-energy initial conditions, but investigating this was beyond the scope of the investigation. Figure 6 lets you try other seeds.</li>
+      <li>Despite RK4’s accuracy, numerical errors grow exponentially because of the Lyapunov instability, so the results will not perfectly mirror an ideal physical pendulum.</li>
+      <li>The statistical tests connect well to the major properties a good PRNG should have, but there are more thorough tests, like the NIST Statistical Test Suite<sup class="cite"><a href="#ref-11">[11]</a></sup>, which also test for cryptographic security.</li>
+    </ul>
+      </div>
+    </details>
+
+    <h3>Future work</h3>
+    <ul>
+      <li>Addressing the limitations, especially with more rigorous statistical tests.</li>
+      <li>Investigating other chaotic systems, such as the Lorenz attractor or the logistic map.</li>
+      <li>A physical implementation using sensor data from a real double pendulum.</li>
+    </ul>
+
+    <details class="more">
+      <summary><h2>Code.</h2><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
+      <div class="more__body">
+    <p>The core of the simulation and the number extraction, in Python with NumPy:</p>
+    <pre class="code"><code>def rk4_step(state, dt):
+    """Single RK4 integration step."""
+    k1 = derivatives(state)
+    k2 = derivatives(state + 0.5 * dt * k1)
+    k3 = derivatives(state + 0.5 * dt * k2)
+    k4 = derivatives(state + dt * k3)
+    return state + (dt / 6.0) * (k1 + 2*k2 + 2*k3 + k4)
+
+def simulate(initial_state, duration, dt=0.001):
+    """Simulate double pendulum for given duration."""
+    n_steps = int(duration / dt)
+    states = np.zeros((n_steps, 4))
+    states[0] = initial_state
+
+    for i in range(1, n_steps):
+        states[i] = rk4_step(states[i-1], dt)
+
+    return states
+
+# Run simulation
+initial_state = np.array([np.pi/2, 0.0, np.pi, 0.0])
+states = simulate(initial_state, duration=5000, dt=0.001)</code></pre>
+    <pre class="code"><code>def sample_omega2(states, dt, delta_t):
+    """Sample omega2 at regular intervals."""
+    step = int(delta_t / dt)
+    return states[::step, 3]  # omega2 is index 3
+
+def histogram_equalization(samples):
+    """Apply histogram equalization to [0, 255]."""
+    n = len(samples)
+    sorted_indices = np.argsort(samples)
+    ranks = np.empty_like(sorted_indices)
+    ranks[sorted_indices] = np.arange(n)
+    return (ranks / n * 256).astype(int) % 256
+
+# Extract pseudo-random numbers
+omega2_samples = sample_omega2(states, dt=0.001, delta_t=3.0)
+random_integers = histogram_equalization(omega2_samples)</code></pre>
+      </div>
+    </details>
+
+    <details class="more">
+      <summary><h2>Works cited.</h2><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
+      <div class="more__body">
+    <ol class="refs">
+      <li id="ref-1">J. Gleick, <cite>Chaos: Making a New Science</cite>. New York: Viking Penguin, 1987.</li>
+      <li id="ref-2">D. E. Knuth, <cite>The Art of Computer Programming, Volume 2: Seminumerical Algorithms</cite>, 3rd ed. Reading, MA: Addison-Wesley, 1997.</li>
+      <li id="ref-3">M. Matsumoto and T. Nishimura, “Mersenne twister: A 623-dimensionally equidistributed uniform pseudo-random number generator,” <cite>ACM Transactions on Modeling and Computer Simulation</cite>, vol. 8, no. 1, pp. 3–30, 1998. <a href="https://doi.org/10.1145/272991.272995">doi:10.1145/272991.272995</a></li>
+      <li id="ref-4">S. H. Strogatz, <cite>Nonlinear Dynamics and Chaos</cite>, 2nd ed. Boulder, CO: Westview Press, 2015.</li>
+      <li id="ref-5">A. Wolf, J. B. Swift, H. L. Swinney and J. A. Vastano, “Determining Lyapunov exponents from a time series,” <cite>Physica D</cite>, vol. 16, no. 3, pp. 285–317, 1985. <a href="https://doi.org/10.1016/0167-2789(85)90011-9">doi:10.1016/0167-2789(85)90011-9</a></li>
+      <li id="ref-6">J. Murad, “The double pendulum: Equations of motion &amp; Lagrangian mechanics,” 2023. <a href="https://www.engineered-mind.com/engineering/double-pendulum-1/">engineered-mind.com</a></li>
+      <li id="ref-7">Wikipedia contributors, “Chi-squared test.” <a href="https://en.wikipedia.org/wiki/Chi-squared_test">wikipedia.org</a></li>
+      <li id="ref-8">NIST/SEMATECH, “Autocorrelation,” <cite>e-Handbook of Statistical Methods</cite>, 2012. <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda35c.htm">nist.gov</a></li>
+      <li id="ref-9">Wikipedia contributors, “Discrete Fourier transform.” <a href="https://en.wikipedia.org/wiki/Discrete_Fourier_transform">wikipedia.org</a></li>
+      <li id="ref-10">Wikipedia contributors, “Probability integral transform.” <a href="https://en.wikipedia.org/wiki/Probability_integral_transform">wikipedia.org</a></li>
+      <li id="ref-11">A. Rukhin, J. Soto, J. Nechvatal et al., “A statistical test suite for random and pseudorandom number generators for cryptographic applications,” NIST Special Publication 800-22 Rev. 1a, 2010. <a href="https://csrc.nist.gov/publications/detail/sp/800-22/rev-1a/final">nist.gov</a></li>
+    </ol>
+      </div>
+    </details>
+  </div>
+
+</main>
+
+<footer class="article-foot">
+  <div class="article-foot__inner">
+    <a class="btn btn--ghost" href="../#work">← All projects</a>
+    <div class="actions actions--wide">
+      <a class="footer__link" href="mailto:simoma@student.ethz.ch">simoma@student.ethz.ch</a>
+      <a class="footer__link" href="../cv.pdf">CV (PDF)</a>
+      <a class="footer__link" href="https://github.com/Simuschlatz">GitHub</a>
+      <a class="footer__link" href="https://www.linkedin.com/in/simon-maa/">LinkedIn</a>
+      <button class="footer__link footer__theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><span class="when-dark">Light mode</span><span class="when-light">Dark mode</span></button>
+    </div>
+    <p class="footer__fine">© 2026 Simon Ma</p>
+  </div>
+</footer>
+
+</body>
+</html>

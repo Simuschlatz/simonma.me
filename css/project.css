@@ -1,0 +1,193 @@
+/* Project pages (pendulum/): a reading column with wider figures. Loaded after css/style.css and built only
+   from its tokens. The figure panels stay dark in both themes, like the animation panels on the home page. */
+
+.article { --col: 680px; --wide: 1040px; padding: 0 var(--gutter); }
+.article > *, .article-foot__inner { max-width: var(--col); margin-left: auto; margin-right: auto; }
+.article > .fig--wide { max-width: var(--wide); }
+
+/* ---------- Head ---------- */
+.article__head { padding-top: clamp(104px, 16vh, 168px); margin-bottom: clamp(40px, 6vh, 64px); display: flex; flex-direction: column; gap: 14px; }
+.article__back { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 4px; color: var(--muted); font-size: 15px; text-decoration: none; }
+.article__back:hover { color: var(--text); }
+.article__title {
+  margin: 0; font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(38px, 6vw, 64px); line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance;
+}
+.article__question { margin: 8px 0 0; font-family: var(--font-display); font-size: clamp(20px, 1vw + 14px, 25px); line-height: 1.4; letter-spacing: -0.01em; color: var(--muted); text-wrap: balance; }
+
+/* On this page: one line of section links under the first figure. */
+.contents { display: flex; flex-wrap: wrap; gap: 0 22px; margin-bottom: clamp(40px, 6vh, 64px); padding: 6px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 13px; }
+.contents a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
+.contents a:hover { color: var(--text); }
+
+/* ---------- Text ---------- */
+.prose { font-size: 18px; line-height: 1.72; }
+.prose::after { content: ""; display: table; clear: both; }
+.prose p, .prose ul { margin: 0 0 1.15em; text-wrap: pretty; }
+.prose ul { padding-left: 1.2em; }
+.prose li { margin-bottom: 0.5em; }
+.prose li::marker { color: var(--dim); }
+.prose h2 {
+  margin: 2.2em 0 0.7em; font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(26px, 3vw, 32px); line-height: 1.15; letter-spacing: -0.02em;
+}
+.prose > h2:first-child { margin-top: 0; }
+.prose h3 { margin: 1.9em 0 0.55em; font-family: var(--font-display); font-weight: 500; font-size: 21px; line-height: 1.25; letter-spacing: -0.01em; }
+.prose h2 + h3 { margin-top: 0.4em; }
+.prose ol { margin: 0 0 1.15em; padding-left: 1.4em; }
+.prose strong { font-weight: 600; }
+.cite { font-size: 0.68em; line-height: 0; margin-left: 1px; }
+.cite a { color: var(--dim); text-decoration: none; }
+.cite a:hover { color: var(--text); }
+/* Lemmas: set apart by a thin rule, like a boxed statement in the paper. */
+.lemma { margin: 1.4em 0 1.5em; padding: 2px 0 2px 20px; border-left: 2px solid var(--line-strong); }
+.lemma > p { margin: 0; }
+.lemma math[display="block"] { margin: 0.9em 0 0.2em; }
+.vectors { font-family: var(--font-mono); font-size: 15px; line-height: 1.9; }
+.code { margin: 0 0 1.4em; padding: 18px 20px; overflow-x: auto; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); font-size: 13.5px; line-height: 1.6; }
+.prose .code code { padding: 0; border: 0; background: none; font-size: inherit; color: var(--text); }
+.refs { font-size: 15px; line-height: 1.6; color: var(--muted); }
+.refs li { margin-bottom: 0.6em; scroll-margin-top: 96px; }
+.refs a { color: var(--muted); overflow-wrap: anywhere; }
+.refs cite { font-style: italic; }
+/* Toggles: the standard or mechanical parts start closed, so the reading line stays on the ideas. */
+.more { margin: 1.6em 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.more + .more { margin-top: -1.6em; border-top: 0; }
+.more > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 8px 0; list-style: none; cursor: pointer; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary :is(h2, h3) { margin: 0; }
+.more__title { font-family: var(--font-display); font-weight: 500; font-size: 19px; line-height: 1.3; }
+.more__hint { display: inline-flex; align-items: center; gap: 10px; flex: none; font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
+.more__hint::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 0.25s ease, margin 0.25s ease; }
+.more[open] > summary .more__hint::after { transform: rotate(-135deg); margin-top: 4px; }
+.more > summary:hover .more__hint { color: var(--text); }
+.more__open, .more[open] > summary .more__closed { display: none; }
+.more[open] > summary .more__open { display: inline; }
+.more__body { padding: 4px 0 8px; }
+.more__body > :last-child { margin-bottom: 0.6em; }
+@media (prefers-reduced-motion: reduce) { .more__hint::after { transition: none; } }
+.fig__num { font-family: var(--font-mono); font-size: 13px; color: var(--text); margin-right: 4px; }
+.prose code { font-family: var(--font-mono); font-size: 0.86em; padding: 0.1em 0.35em; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
+.prose sub, .prose sup { line-height: 0; }
+math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; font-size: 1.1em; }
+math mtd:first-child { text-align: right; padding-right: 0.1em; }
+math mtd + mtd { text-align: left; }
+math mtd:nth-child(3) { padding-left: 2em; color: var(--dim); }
+math[display="block"] { margin: 1.3em 0 1.4em; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+
+/* ---------- Figures ---------- */
+.fig { margin-top: clamp(32px, 5vh, 48px); margin-bottom: clamp(40px, 6vh, 64px); }
+.fig figcaption { max-width: var(--col); margin: 14px auto 0; font-size: 15px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
+.fig__panel {
+  position: relative; background: var(--panel); color: var(--panel-text); border-radius: var(--radius);
+  padding: clamp(14px, 2.4vw, 24px); display: grid; gap: 16px;
+}
+.fig__panel canvas { display: block; width: 100%; }
+.fig__noscript { display: none; margin: 0; color: var(--muted); }
+/* Readouts under a picture: small mono text, one line each side. */
+.fig__read { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--panel-muted); font-variant-numeric: tabular-nums; }
+.fig__key { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.key { display: inline-block; width: 14px; height: 2px; border-radius: 1px; vertical-align: middle; }
+.key + * { margin-right: 6px; }
+.key--accent { background: var(--panel-accent); }
+.key--forecast { background: var(--panel-forecast); }
+.key--text { background: var(--panel-text); }
+.key--dim { background: var(--panel-dim); }
+.key--dash { background: repeating-linear-gradient(90deg, var(--panel-forecast) 0 4px, transparent 4px 7px); }
+.fig__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; grid-column: 1 / -1; }
+.fig__btn {
+  min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--panel-line); background: transparent;
+  color: var(--panel-text); font-family: var(--font-body); font-size: 14px; cursor: pointer;
+}
+.fig__btn:hover { border-color: var(--panel-muted); }
+.fig__link { padding: 0; border: 0; background: none; color: var(--panel-text); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fig__link[hidden] { display: none; }
+.fig__range { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 44px; font-family: var(--font-mono); font-size: 12px; color: var(--panel-muted); }
+.fig__range output { color: var(--panel-text); min-width: 3.2em; }
+.fig__range input { width: min(260px, 60vw); min-height: 44px; margin: 0; accent-color: var(--panel-accent); }
+.fig .chip { border-color: var(--panel-line); color: var(--panel-muted); }
+.fig .chip:hover { color: var(--panel-text); }
+.fig .chip[aria-pressed="true"] { border-color: var(--panel-text); color: var(--panel-text); }
+.fig .chip:disabled { opacity: 0.4; cursor: default; }
+[data-pick] { touch-action: pan-y; }
+
+/* The diagram of the pendulum floats beside the text where there is room. */
+.fig--aside { margin: 0 0 16px; }
+.schematic { display: block; width: 100%; max-width: 280px; margin: 0 auto; overflow: visible; font-family: var(--font-body); font-size: 13px; fill: var(--muted); }
+.schematic__guide { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 4; }
+.schematic__arm { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.schematic__arc { fill: none; stroke: var(--muted); stroke-width: 1; }
+.schematic__fill { fill: var(--text); }
+.schematic__mass { fill: var(--accent); }
+@media (min-width: 720px) { .fig--aside { float: right; width: 250px; margin: 6px -8px 12px 28px; } }
+
+/* Chaos map and pendulum, side by side; stacked on phones. */
+.map, .bf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.map__half, .bf__half { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.map canvas, .bf__rods { aspect-ratio: 1; }
+.bf__plot { flex: 1; min-height: 220px; }
+@media (max-width: 599.98px) {
+  .map, .bf { grid-template-columns: minmax(0, 1fr); }
+  .bf__rods { aspect-ratio: 4 / 3; }
+}
+/* Zooming into the noise: the whole map and three windows in a row (two by two on phones), the plot below. */
+.zm__maps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.zm__cell { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.zm__map { aspect-ratio: 1; }
+.zm__plot { height: 200px; }
+@media (max-width: 599.98px) { .zm__maps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Frequency spectra: angle and angular velocity side by side, stacked on phones. */
+.sp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.sp__controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.sp__col { min-width: 0; display: flex; flex-direction: column; }
+.sp__trace { height: 90px; margin-bottom: 16px; }
+.sp__spec { aspect-ratio: 16 / 10; min-height: 200px; margin-bottom: 8px; }
+@media (max-width: 599.98px) { .sp { grid-template-columns: minmax(0, 1fr); } }
+.rk4__plot { aspect-ratio: 16 / 7; min-height: 240px; }
+.eq__plot { aspect-ratio: 16 / 9; min-height: 300px; }
+
+/* ---------- The lab ---------- */
+.rng { gap: 20px; }
+.rng__controls { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.rng__group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+/* No capitals here: they would turn ω into Ω, Δt into ΔT and χ into Χ. */
+.rng__group > span, .rng__label { font-family: var(--font-mono); font-size: 12px; color: var(--panel-dim); }
+.rng__group > span { width: 100%; }
+.rng__label { margin: 0 0 8px; }
+.rng__signal { height: 96px; }
+.rng__plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.rng__plots canvas { aspect-ratio: 1; }
+@media (max-width: 719.98px) {
+  .rng__plots { grid-template-columns: minmax(0, 1fr); }
+  .rng__plots canvas { aspect-ratio: 16 / 9; }
+}
+.rng.is-busy :is(.rng__signal, .rng__plots canvas) { opacity: 0.35; transition: opacity 0.3s ease; }
+.rng__foot { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 20px 28px; align-items: start; padding-top: 16px; border-top: 1px solid var(--panel-line); }
+.rng__seed { display: flex; flex-direction: column; gap: 8px; }
+.rng__seed .fig__read { flex-direction: column; justify-content: flex-start; }
+.rng__rod { aspect-ratio: 1; touch-action: pan-y; }
+.rng__stats { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 20px; align-content: start; }
+.rng__stats div { min-width: 0; }
+.rng__stats dt { font-family: var(--font-mono); font-size: 12px; color: var(--panel-dim); }
+.rng__stats dd { margin: 2px 0 0; font-family: var(--font-mono); font-size: 15px; color: var(--panel-text); font-variant-numeric: tabular-nums; }
+.rng__stats .is-no { color: var(--panel-accent); }
+.rng__verdict dd { font-family: var(--font-body); }
+.rng__ia { grid-column: 1 / -1; }
+.rng__ia dd { font-size: 13px; color: var(--panel-muted); }
+@media (max-width: 479.98px) { .rng__foot { grid-template-columns: minmax(0, 1fr); } .rng__seed { flex-direction: row; align-items: center; } .rng__seed .rng__rod { width: 120px; flex: none; } }
+
+/* ---------- Results table ---------- */
+.table-wrap { overflow-x: auto; margin: 1.6em 0 1.8em; }
+.results { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.results caption { caption-side: bottom; text-align: left; padding-top: 10px; font-size: 14px; color: var(--muted); }
+.results th, .results td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.results th[scope="row"], .results thead th:first-child { text-align: left; font-weight: 500; }
+/* No capitals: they would turn λ into Λ and s⁻¹ into S⁻¹. */
+.results thead th { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--dim); border-bottom-color: var(--line-strong); }
+.results td { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.results td:last-child { color: var(--text); }
+
+/* ---------- Foot ---------- */
+.article-foot { padding: 0 var(--gutter); margin-top: clamp(56px, 9vh, 96px); }
+.article-foot__inner { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding: 40px 0 48px; border-top: 1px solid var(--line); }
+.article-foot .footer__fine { margin: 8px 0 0; }
