@@ -404,6 +404,13 @@
     links.forEach((a, i) => { if (i === now) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
   }
   perFrame.push(follow);
+
+  // Back to the top. #top is the hero, which is sticky, so while it is pinned the browser finds it already in
+  // view and the link would not scroll at all; it scrolls to the very top instead (smoothly, from the CSS).
+  document.querySelectorAll('a[href="#top"]').forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0 });
+  }));
   window.addEventListener("resize", follow);
   window.addEventListener("load", follow);
   follow();
