@@ -270,6 +270,11 @@ main, .footer { position: relative; z-index: 1; }
   box-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.5);
   scroll-margin-top: 12px; /* a menu link lands on the card, just below the menu */
 }
+/* On the home page the sections and the contact footer join into one long card: no gaps between them, square
+   corners and no border where they meet, and the shadow only under the last one. The 404 page keeps its single card. */
+main .section { margin-bottom: 0; border-radius: 0; border-top: 0; border-bottom: 0; box-shadow: none; }
+main .section:first-child { border-top: 1px solid var(--line); border-top-left-radius: clamp(20px, 2.4vw, 32px); border-top-right-radius: clamp(20px, 2.4vw, 32px); }
+main + .footer .footer__inner { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 /* Below the landing page the 3D draws the tree out of focus itself (js/hero3d.js, haze), so once the hero text has
    gone the cards drop their own blur, which the browser would otherwise redo over the whole window every frame.
    While the text is still there, the Projects card keeps it, so the text does not show through it sharp. */
