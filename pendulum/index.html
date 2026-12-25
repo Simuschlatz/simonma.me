@@ -113,7 +113,7 @@
   </nav>
 
   <div class="prose">
-    <h2 id="introduction">Introduction.</h2>
+    <h2 id="introduction">Introduction</h2>
     <p>When you read the research question, you might think it is paradoxical to use a deterministic system like the double pendulum (DP) to generate random numbers. This thought is well justified, and it is exactly what makes this investigation mathematically interesting: it is a counter-intuitive attempt to bridge two seemingly disparate mathematical concepts, chaos and randomness.</p>
     <p>Chaotic systems<sup class="cite"><a href="#ref-1">[1]</a></sup> like the DP are fully deterministic, governed by fixed laws, yet they produce behaviour that is unpredictable and seemingly random because of their extreme sensitivity to initial conditions. A pseudo-random number generator (PRNG) has similar properties. It generates a deterministic sequence that appears random, and this sequence changes entirely with small perturbations to the seed, the analogue of the initial condition. Furthermore, chaotic systems exhibit state-space mixing: for certain parameters, the DP explores a wide range of its accessible phase space, much like the sequence of a good PRNG should cover its full output range.</p>
     <p>My personal connection to this topic began four years ago, when I built a DP simulation myself. The complex equations of motion fascinated me, it was my first encounter with numerical methods in calculus, and I was captivated by the beauty of its chaotic motion. But at the time I lacked the knowledge to understand the concepts on a deeper level, so I saw this investigation as an opportunity to go deeper into numerical integration, chaos theory and statistics.</p>
@@ -122,7 +122,7 @@
 
 
   <div class="prose">
-    <h2 id="background">Background theory.</h2>
+    <h2 id="background">Background theory</h2>
     <h3>Pseudo-random number generators</h3>
     <p>A pseudo-random number generator is a deterministic algorithm that produces a sequence of numbers which are not truly random but exhibit the statistical properties of random variables<sup class="cite"><a href="#ref-2">[2]</a></sup>:</p>
     <ol>
@@ -213,7 +213,7 @@
       </div>
     </details>
 
-    <h2 id="investigation">Investigation.</h2>
+    <h2 id="investigation">Investigation</h2>
     <h3>The problem of solving nonlinear ODEs</h3>
     <p>Unfortunately, the equations of motion of the DP have no general closed-form solution, because they are highly nonlinear and coupled (except for small-angle approximations and special cases). The compound trigonometric terms involving both θ₁ and θ₂ make this apparent. So we cannot write down an elementary function for θ₁(t) or θ₂(t), but we can approximate the solution numerically. Intuitively, numerical integration works by iteratively tracing out the curve on a slope field from an initial condition. Given a general first-order initial value problem</p>
     <math display="block"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>f</mi><mrow><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><mo>,</mo><mspace width="1em"/><mi>y</mi><mrow><mo stretchy="false">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub></mrow></math>
@@ -407,7 +407,7 @@
   <div class="prose">
     <p>The MT19937 and single-pendulum numbers match my IA exactly, but your browser’s double pendulum does not match mine number for number. My Python code and this JavaScript round differently in the last digit, and the pendulum grows that difference like any other perturbation: at λ ≈ 1.3 s⁻¹, a difference of 10⁻¹⁶ reaches a whole radian in under 30 s of simulated time. The browser therefore produces a second, equally valid sequence. At Δt = 3 s it has three significant lags where mine had none, which is within what chance allows, since with 30 lags tested at the 95% level more than three fall outside the band by chance only about 6% of the time.</p>
 
-    <h2 id="discussion">Discussion.</h2>
+    <h2 id="discussion">Discussion</h2>
     <h3>Comparison with a standard PRNG</h3>
     <p>As this investigation used Python for simulating the DP and running all the statistical analyses, I could compare the numbers extracted from the DP with those of a standard PRNG. I used NumPy’s <code>np.random.randint()</code> function, which is an implementation of MT19937, to generate sequences of the same lengths as those of the DP that passed all tests (Δt ∈ {3, 5} s with histogram equalisation). The seed was 130707.</p>
     <div class="table-wrap">
@@ -479,7 +479,7 @@
       <li>Limited floating-point precision might fail to capture tiny deviations between similar states, which could cause eventual periodicity: even if the exact same state is never reached, the simulation cannot represent the difference. This is a minor limitation.</li>
     </ul>
 
-    <h2 id="conclusion">Conclusion.</h2>
+    <h2 id="conclusion">Conclusion</h2>
     <p>This investigation showed how the DP can be simulated numerically with RK4, and it quantified the pendulum’s sensitivity to perturbations of a given initial state. Through frequency analysis, ω₂ was chosen as the sample state variable.</p>
     <p>The analyses of autocorrelation and uniformity showed that simply sampling ω₂ at regular, large intervals creates independent numbers, reflecting the DP’s unpredictable behaviour. However, this simple sampling produces Gaussian-like distributed values, which the probability integral transform corrects.</p>
     <p>The investigation thus confirmed that the DP shares most of the key properties of PRNGs (sensitivity to the initial condition or seed, independence and uniformity of the distribution) and that chaos is essential in creating them. But this is not unconditional. My answer to the question “To what extent can the chaotic properties of a DP be used to generate pseudo-random numbers?” is that the DP can generate sequences that reliably pass statistical tests for uniformity and independence if</p>
@@ -518,7 +518,7 @@
     </ul>
 
     <details class="more">
-      <summary><h2>Code.</h2><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
+      <summary><h2>Code</h2><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
       <div class="more__body">
     <p>The core of the simulation and the number extraction, in Python with NumPy:</p>
     <pre class="code"><code>def rk4_step(state, dt):
@@ -563,7 +563,7 @@ random_integers = histogram_equalization(omega2_samples)</code></pre>
     </details>
 
     <details class="more">
-      <summary><h2>Works cited.</h2><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
+      <summary><h2>Works cited</h2><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
       <div class="more__body">
     <ol class="refs">
       <li id="ref-1">J. Gleick, <cite>Chaos: Making a New Science</cite>. New York: Viking Penguin, 1987.</li>

@@ -310,6 +310,8 @@ main + .footer .footer__inner { border-top: 0; border-top-left-radius: 0; border
 .card__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .card__link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; text-underline-offset: 4px; }
 .card__links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.card__link--pending { color: var(--dim); } /* HemoCast: no page until the paper is out, so plain text in the link's place */
+.card__rights { color: var(--text); } /* HemoCast's licence: all rights reserved until publication */
 /* A card with its own page (AlphaBing): the picture and the title lead there too. */
 a.card__media { display: block; }
 .card__title-link { color: inherit; text-decoration: none; }

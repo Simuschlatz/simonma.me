@@ -81,7 +81,7 @@
   </figure>
 
   <section class="prose preface" id="preface" aria-labelledby="preface-title">
-    <h2 id="preface-title">Preface.</h2>
+    <h2 id="preface-title">Preface</h2>
     <p>I was fourteen when I started AlphaBing, and I was endlessly fascinated by the beauty of seeing intelligence emerge from code I had written myself. I loved playing against it and watching how each design choice played out on the board. What started as a passion project turned into my first small research project, and it opened my eyes to how much is possible in AI research.</p>
     <p>Rereading the paper and the code recently, I remember how pleased I was with the speed of the move generator after months of optimization. I was also happy with two ideas that let it train on little hardware. Showing every position from the side of the player to move shrank the network, and keeping the subtree of the previous search let the next search look further with the same number of simulations. I would still particularly recommend reading those two sections, <a href="#move-generation">the move generator</a> and <a href="#laptop">making it fit a laptop</a>, and both are marked below. That being said, it has been quite a while, and there are things I would do differently today, so I added <a href="#now">a section on those</a> at the end.</p>
   </section>
@@ -96,7 +96,7 @@
   </nav>
 
   <section class="prose" id="why" aria-labelledby="why-title">
-    <h2 id="why-title">Why Xiangqi.</h2>
+    <h2 id="why-title">Why Xiangqi</h2>
     <p>Most strong chess engines, Stockfish among them, combine very fast search with an evaluation function that experts have tuned by hand for decades. In 2017, DeepMind’s AlphaZero replaced that evaluation with a network that taught itself chess, shogi and Go by playing against itself, and it beat the strongest program in each game. Its code was never released, though, and it was trained on more than 5,000 TPUs, which no ordinary player has.</p>
     <p>Xiangqi, Chinese chess, has several hundred million players, but it is hardly played in the West and far less researched than chess. Xiangqi programs as strong as Stockfish exist, and they are just as closed as AlphaZero. I noticed myself how quickly the fun fades when there is nobody good to play against, and I think a program is the way to bring a game, and with it a culture, to the most people.</p>
     <p>So I wanted to build a training partner that anyone can run and change, which meant cutting the hardware AlphaZero needs down to a laptop. I also wanted to combine AlphaZero’s ideas with Stockfish’s classical search, so that the strengths of one method make up for the weaknesses of the other.</p>
@@ -116,7 +116,7 @@
   </section>
 
   <section class="prose" id="engine" aria-labelledby="engine-title">
-    <h2 id="engine-title">A fast digital twin.</h2>
+    <h2 id="engine-title">A fast digital twin</h2>
     <p>Before an AI can play, it needs a world to play in. The first part of the project was writing that world as fast as I could, because a search asks it for moves millions of times before it decides on one. When I started, there was no good Xiangqi implementation in Python, so I wrote my own.</p>
 
     <h3>One board, five views</h3>
@@ -201,7 +201,7 @@
   </div>
 
   <section class="prose" id="search" aria-labelledby="search-title">
-    <h2 id="search-title">Searching.</h2>
+    <h2 id="search-title">Searching</h2>
     <p>Searching means trying different moves, judging them and choosing the best. It helps to picture the game as a tree, with positions as nodes and moves as branches. Ideally you would explore the whole tree, but Xiangqi’s has about 10<sup>150</sup> nodes, so the value of a position has to be estimated.</p>
 
     <h3>A heuristic evaluation</h3>
@@ -256,7 +256,7 @@
   </section>
 
   <section class="prose" id="self-play" aria-labelledby="self-play-title">
-    <h2 id="self-play-title">Learning from self-play.</h2>
+    <h2 id="self-play-title">Learning from self-play</h2>
     <p>Alpha-beta search could be improved further, for example with transposition tables, but by this point it was already fast, and I was most curious about search guided by deep learning.</p>
 
     <h3>Why not learn from people</h3>
@@ -334,7 +334,7 @@
   </section>
 
   <section class="prose" id="alpha-beta-zero" aria-labelledby="abz-title">
-    <h2 id="abz-title">Alpha-Beta-Zero.</h2>
+    <h2 id="abz-title">Alpha-Beta-Zero</h2>
     <p>At this point I had two very different algorithms, and on simple hardware both had their limits. Alpha-beta search depends on an inaccurate evaluation and cannot look very far. MCTS goes much deeper and is not limited by human knowledge, but it is only as good as the network that guides it. Even AlphaGo, trained on thousands of CPUs and GPUs, made obvious and fatal mistakes in its fourth game against Lee Sedol, because in games with trees this large even big networks do not always generalize. On a laptop the problem gets much worse. The good news is that most weaknesses apply to only one of the two methods.</p>
     <div class="compare-wrap">
       <table class="compare">
@@ -373,7 +373,7 @@
   </section>
 
   <section class="prose" id="now" aria-labelledby="now-title">
-    <h2 id="now-title">What I would do now.</h2>
+    <h2 id="now-title">What I would do now</h2>
     <p>I started this project when I was just getting into AI, and today I would do a few things differently.</p>
     <p><strong>Use alpha-beta to start the training.</strong> The alpha-beta search could teach the network before self-play takes over, much as AlphaGo first learned from human games, which trades some independence for faster training.</p>
     <p><strong>Try a vision transformer.</strong> Vision transformers now often beat CNNs at recognizing patterns, and they suit Xiangqi because they see the whole board at once.</p>
@@ -384,7 +384,7 @@
   </section>
 
   <section class="prose sources" aria-labelledby="sources-title">
-    <h2 id="sources-title">Paper and sources.</h2>
+    <h2 id="sources-title">Paper and sources</h2>
     <p>The most recent write-up of this project is my <i>Besondere Lernleistung</i> in computer science for the Abitur, which builds on my Jugend forscht paper: Simon Ma, <a href="alphabing-paper.pdf">“Das Meistern von chinesischem Schach mit einer Kombination aus Alpha-Beta-Suche und Reinforcement Learning”</a>, Schillerschule Hannover, April 2026 (PDF, 26 pages, in German). Selected sources from it:</p>
     <ol class="refs">
       <li>D. Silver et al., “Mastering chess and shogi by self-play with a general reinforcement learning algorithm,” arXiv:1712.01815, 2017.</li>

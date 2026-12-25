@@ -1,7 +1,7 @@
 /* Project pages (pendulum/): a reading column with wider figures. Loaded after css/style.css and built only
    from its tokens. The figure panels stay dark in both themes, like the animation panels on the home page. */
 
-.article { --col: 680px; --wide: 1040px; padding: 0 var(--gutter); }
+.article { --col: 680px; --wide: 900px; padding: 0 var(--gutter); }
 .article > *, .article-foot__inner { max-width: var(--col); margin-left: auto; margin-right: auto; }
 .article > .fig--wide { max-width: var(--wide); }
 

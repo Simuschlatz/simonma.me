@@ -4,7 +4,7 @@
 
 .project main.article { padding: clamp(96px, 14vh, 132px) var(--gutter) 0; }
 .article > * { max-width: 42rem; margin-left: auto; margin-right: auto; }
-.article > .demo, .article > .fig--wide { max-width: 64rem; }
+.article > .demo, .article > .fig--wide { max-width: 56rem; }
 .article > .article__hero { max-width: 46rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -219,7 +219,7 @@ li .math { margin: 0.6em 0; text-align: left; }
 /* ---------- Footer ---------- */
 .project .footer { padding: 0 var(--gutter); margin-top: clamp(64px, 10vh, 112px); }
 .project-footer .footer__inner {
-  max-width: 64rem; margin: 0 auto; padding: 36px 0 28px; gap: 20px;
+  max-width: 56rem; margin: 0 auto; padding: 36px 0 28px; gap: 20px;
   background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
