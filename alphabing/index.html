@@ -64,9 +64,9 @@
 <main class="container article">
 
   <header class="article__head">
-    <p class="card__meta">2022 to 2023 · Open source · About a 14-minute read</p>
+    <p class="card__meta">2022 to 2023 · Open source · About a 15-minute read</p>
     <h1 class="article__title">AlphaBing: a self-taught Xiangqi engine</h1>
-    <p class="article__lede">I started AlphaBing at fourteen because I wanted my own AlphaZero for Chinese chess. It became a Xiangqi engine in Python that combines a classical alpha-beta search with a neural network that learns only from games against itself, and it trains on a laptop. This page follows my most recent write-up of the project, which you can read in full below.</p>
+    <p class="article__lede">AlphaBing is a Xiangqi engine in Python that combines a classical alpha-beta search with a neural network that learns only from games against itself, and it trains on a laptop. I built it because I wanted my own AlphaZero for Chinese chess. This page follows my most recent write-up of the project, which you can read in full below.</p>
     <div class="actions">
       <a class="btn btn--primary" href="alphabing-paper.pdf">Read the paper (PDF, German)</a>
       <a class="btn btn--ghost" href="https://github.com/Simuschlatz/AlphaBing">Code on GitHub</a>
@@ -79,6 +79,12 @@
       <img src="../assets/img/alphabing-gameplay.gif" alt="Screen recording of the AlphaBing app: a game of Xiangqi against the AI" width="600" height="414">
     </picture>
   </figure>
+
+  <section class="prose preface" id="preface" aria-labelledby="preface-title">
+    <h2 id="preface-title">Preface.</h2>
+    <p>I was fourteen when I started AlphaBing, and I was endlessly fascinated by the beauty of seeing intelligence emerge from code I had written myself. I loved playing against it and watching how each design choice played out on the board. What started as a passion project turned into my first small research project, and it opened my eyes to how much is possible in AI research.</p>
+    <p>When I reread the paper and the code recently, I have to admit that my fourteen-year-old self’s ideas impressed me a little. The two parts I would recommend reading are <a href="#move-generation">the move generator</a>, where precomputed move maps and attack data make the legality check both fast and exact, and <a href="#laptop">making it fit a laptop</a>, where showing every position from the side of the player to move shrank the network and mirroring the board doubled the data, so that it could learn on my own computer. I find the solutions there particularly elegant, and both are marked below. That being said, it has been quite a while, and there are things I would do differently today, so I added <a href="#now">a section on those</a> at the end.</p>
+  </section>
 
   <nav class="contents" aria-label="On this page">
     <a href="#why">Why Xiangqi</a>
@@ -122,7 +128,7 @@
     <p class="math"><i>H<sub>t</sub></i> = <i>H</i><sub><i>t</i>−1</sub> ⊕ <i>Z</i><span class="ss"><sup><i>f</i></sup><sub><i>t</i>−1</sub></span> ⊕ <i>Z</i><span class="ss"><sup><i>f</i></sup><sub><i>t</i></sub></span> ⊕ <i>Z</i><span class="ss"><sup><i>c</i></sup><sub><i>t</i>−1</sub></span></p>
     <p>The moving piece <i>f</i> is taken out at its old point and put back at its new one, and a captured piece <i>c</i> is taken out. I called it Lazy Zobrist, or LaZo. I came up with it on my own and only found out later that this incremental update was already known. It gives exactly the same key, and in my measurements it needed less than a tenth of the XOR operations per move. The board below updates its key this way after every move.</p>
 
-    <h3>Move generation in two steps</h3>
+    <h3 id="move-generation">Move generation in two steps <span class="pick">Recommended</span></h3>
     <p>The move generator first encodes how each piece moves without asking whether a move is legal, and then filters out the illegal moves.</p>
     <p>Since the board is a flat list, a single offset leads from one point to another: +1 is a step to the right, −9 a step up and −8 a step up and to the right. From these I computed the horse’s jumps, which also need a Manhattan distance of exactly three, because on a flat list the move from point 9 to point 16 has a valid offset but wraps round to the other edge of the board. Chariots and cannons get a hash table for every point from each direction to the points along it, so generation can stop as soon as a piece blocks the way. The elephant’s points follow no simple pattern, so I found them with a depth-first search, and the general’s come from a matrix of offsets for the palace.</p>
     <p>The second step is where most of the work went. My first idea was to play each move, generate every reply and reject the move if a reply captures the general. That is slow, and also wrong, since the reply might be illegal itself and a blocked horse would go unnoticed. So I designed an algorithm that first spots possible threats, then generates attack data, and uses it together with the blocks to filter out illegal moves, which takes care of pins and checks. The cannon caused the strangest cases, which only showed up when the program did something I did not expect, and they showed me how much more complex the game is than I had first thought.</p>
@@ -317,7 +323,7 @@
       <figcaption>The loss over 15 training epochs with more than 800 training examples. Figure 13 of the paper.</figcaption>
     </figure>
 
-    <h3>Making it fit a laptop</h3>
+    <h3 id="laptop">Making it fit a laptop <span class="pick">Recommended</span></h3>
     <p>Once self-play worked, generating training data on my laptop, an M1 Pro with eight cores, stayed slow even after many improvements, and I had no better hardware. So I changed what the network sees. The board and the moves are always shown from the perspective of the player to move, so moves that are the same after flipping the board, such as from point 0 to 9 for one player and from 89 to 80 for the other, share one label. That makes the network’s output smaller and removes the input plane that says whose turn it is, and since the training data is standardised, the network learns faster and picks up more general patterns. The original algorithms do not do this.</p>
     <p>I also mirrored every position along the board’s vertical axis, which doubles the training data without lowering its quality and helps against overfitting.</p>
     <p>After the first write-up, I parallelised self-play with multiprocessing, which added about five samples per second. I also changed the search into what I call Conservative MCTS (CMCTS). After a move, it keeps the branch of that move with its whole subtree instead of building a new tree from scratch, so the next search can save simulations or look at more positions with the same number. That added about one more sample per second.</p>
