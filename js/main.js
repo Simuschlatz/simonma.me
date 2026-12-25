@@ -380,26 +380,51 @@
 
   // The fixed menu gets a soft backdrop once the page has scrolled, and marks the section being read:
   // the last one whose top has passed 40% of the window, or the contact section at the very bottom.
+  // Everything that follows the scroll runs once per frame, in one go: first what reads the layout, then what
+  // changes the page, so the browser never has to lay it out twice in a frame.
+  const perFrame = [];
+  let scrollQueued = false;
+  window.addEventListener("scroll", () => {
+    if (scrollQueued) return;
+    scrollQueued = true;
+    requestAnimationFrame(() => { scrollQueued = false; perFrame.forEach((f) => f()); });
+  }, { passive: true });
+
   const header = document.querySelector(".site-header");
   const links = [...header.querySelectorAll(".nav a")];
   const sections = links.map((a) => document.querySelector(a.hash));
+  let scrolled = null, current = null; // what the menu shows now; it is changed only when that changes
   function follow() {
-    header.classList.toggle("is-scrolled", window.scrollY > 24);
     const atEnd = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
     const line = 0.4 * window.innerHeight;
     const now = atEnd ? links.length - 1 : sections.reduce((found, s, i) => (s.getBoundingClientRect().top <= line ? i : found), -1);
+    if (scrolled !== window.scrollY > 24) header.classList.toggle("is-scrolled", (scrolled = window.scrollY > 24));
+    if (current === now) return;
+    current = now;
     links.forEach((a, i) => { if (i === now) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
   }
-  window.addEventListener("scroll", follow, { passive: true });
+  perFrame.push(follow);
+
+  // Back to the top. #top is the hero, which is sticky, so while it is pinned the browser finds it already in
+  // view and the link would not scroll at all; it scrolls to the very top instead (smoothly, from the CSS).
+  document.querySelectorAll('a[href="#top"]').forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0 });
+  }));
   window.addEventListener("resize", follow);
   window.addEventListener("load", follow);
   follow();
 
-  // --p runs from 0 on landing to 1 a window's height further down; the scroll cue fades with it.
+  // --p runs from 0 on landing to 1 a window's height further down; the scroll cue fades with it. It is set on the
+  // hero, the only part that uses it, since a change on <html> would restyle the whole page.
   if (!reduceMotion) {
-    let queued = false;
-    const track = () => { queued = false; document.documentElement.style.setProperty("--p", Math.min(1, window.scrollY / window.innerHeight).toFixed(3)); };
-    window.addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(track); } }, { passive: true });
+    const heroEl = document.querySelector(".hero");
+    let p = "";
+    const track = () => {
+      const next = Math.min(1, window.scrollY / window.innerHeight).toFixed(3);
+      if (next !== p) heroEl.style.setProperty("--p", (p = next));
+    };
+    perFrame.push(track);
     track();
 
     // The hero recedes while the Projects card rises over it: it is sticky (a script that held it in place lagged
@@ -411,7 +436,7 @@
     const heroInner = document.querySelector(".hero__inner"), hero = heroInner.parentNode;
     const docTop = (el) => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
     root.classList.add("pin-hero");
-    let heroFrom = 0, heroSpan = 1, heroQueued = false;
+    let heroFrom = 0, heroSpan = 1;
     const measure = () => {
       const vh = window.innerHeight, first = main.querySelector(".section");
       const land = parseFloat(getComputedStyle(root).scrollPaddingTop) + parseFloat(getComputedStyle(first).scrollMarginTop);
@@ -420,16 +445,19 @@
       hero.style.top = `${Math.min(0, vh - hero.offsetHeight)}px`;
       heroSpan = Math.max(1, top - land - heroFrom); // scroll it takes Projects to rise to where a menu link lands it
     };
+    let gone = false;
     const recedeHero = () => {
-      heroQueued = false;
       const t = Math.max(0, Math.min(1, (window.scrollY - heroFrom) / heroSpan)), e = t * t * (3 - 2 * t);
+      // Once the hero text has gone, nothing sharp is left behind the cards, and the 3D blurs the tree itself, so
+      // the cards can drop their own blur (css/style.css, .hero-gone).
+      if (gone !== e > 0.98) root.classList.toggle("hero-gone", (gone = e > 0.98));
       if (e < 0.001) { if (heroInner.style.transform) heroInner.style.transform = heroInner.style.opacity = heroInner.style.pointerEvents = ""; return; }
       heroInner.style.transform = `scale(${(1 - 0.06 * e).toFixed(4)})`;
       heroInner.style.opacity = (1 - e).toFixed(3);
       heroInner.style.pointerEvents = e > 0.98 ? "none" : ""; // gone: let clicks through to the vessels
     };
     const relayout = () => { measure(); recedeHero(); };
-    window.addEventListener("scroll", () => { if (!heroQueued) { heroQueued = true; requestAnimationFrame(recedeHero); } }, { passive: true });
+    perFrame.push(recedeHero);
     window.addEventListener("resize", relayout);
     window.addEventListener("load", relayout);
     new ResizeObserver(relayout).observe(hero);

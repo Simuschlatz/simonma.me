@@ -296,11 +296,15 @@ function start() {
   const pickByVolume = () => { let x = rnd() * volSum, i = 0; while (x > vol[i] && i < vol.length - 1) x -= vol[i++]; return i; };
   const idOf = new Map(branches.map((b, i) => [b, i]));
   const kidOdds = branches.map((b) => { const w = b.kids.map((k) => k.r0 ** 3), s = w.reduce((a, c) => a + c, 0); return w.map((x) => x / s); });
-  const blood = [];
-  const newCell = (b, s) => ({
-    b, s, k: 0, rho: Math.sqrt(rnd()) * 0.9, phi: rnd() * Math.PI * 2, roll: rnd() * 6.3,
-    q0: new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3)), size: CELL * (0.9 + 0.2 * rnd()),
-  });
+  const blood = [], tilt = new THREE.Euler();
+  // A cell that reaches a branch end starts again at the root in the same object, so the flow makes no garbage
+  // to collect (collections show as small stutters).
+  const seat = (c, b, s) => {
+    c.b = b; c.s = s; c.k = 0; c.rho = Math.sqrt(rnd()) * 0.9; c.phi = rnd() * Math.PI * 2; c.roll = rnd() * 6.3;
+    c.q0.setFromEuler(tilt.set(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3)); c.size = CELL * (0.9 + 0.2 * rnd());
+    return c;
+  };
+  const newCell = (b, s) => seat({ q0: new THREE.Quaternion() }, b, s);
   for (let i = 0; i < COUNT; i++) { const b = pickByVolume(); blood.push(newCell(b, rnd() * branches[b].len)); }
 
   /* ---------- Depth of field, as through a microscope ---------- */
@@ -309,7 +313,14 @@ function start() {
   // pixels, and blurred parts lose nothing by it), then one full-resolution pass blends the two per pixel.
   const target = new THREE.WebGLRenderTarget(1, 1, { samples: phone ? 0 : 2, depthTexture: new THREE.DepthTexture(1, 1) });
   const half = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
-  const TAPS = phone ? 12 : 24;
+  // Below the landing page the whole tree is out of focus behind the cards, as if the microscope had moved on to
+  // the slides above it (\`haze\`, 0 to 1 while the Projects card rises). Fully hazy, the scene is drawn at half
+  // size without the depth of field into \`low\`; a Gaussian blur, split into a horizontal and a vertical pass
+  // at quarter size (\`fogA\`, \`fogB\`), softens it about as much as the cards' frosted glass did, and the cards
+  // then need no CSS blur of their own (which the browser redid over the whole window every frame).
+  const low = new THREE.WebGLRenderTarget(1, 1);
+  const fogA = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false }), fogB = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const TAPS = phone ? 10 : 16;
   const DOF = `
       uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel; uniform float uMax; uniform float uFocus; uniform float uBand; uniform float uRange;
       uniform vec2 uSee; uniform float uSeeR; uniform float uSeeOn;
@@ -321,7 +332,12 @@ function start() {
         vec2 d = (uv - uSee) / uTexel;
         return uMax * smoothstep(0.0, 1.0, (abs(z - uFocus) - uBand) / uRange) * (1.0 - uSeeOn * exp(-dot(d, d) / (uSeeR * uSeeR)));
       }`;
-  const dofUniforms = { tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, uTexel: { value: new THREE.Vector2() }, uMax: { value: 8 }, uFocus: { value: 3.2 }, uBand: { value: 0.1 }, uRange: { value: 0.6 }, uSee: { value: new THREE.Vector2(9, 9) }, uSeeR: { value: 160 }, uSeeOn: { value: 0 } };
+  const dofUniforms = { tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, uTexel: { value: new THREE.Vector2() }, uMax: { value: 8 }, uFocus: { value: 3.2 }, uBand: { value: 0.1 }, uRange: { value: 0.6 }, uSee: { value: new THREE.Vector2(9, 9) }, uSeeR: { value: 160 }, uSeeOn: { value: 0 }, uTopA: { value: 40 }, uTopB: { value: 140 } };
+  // The vessels fade out under the menu: transparent down to 40 px, fully there from 140 px (a CSS mask did this
+  // before, at the cost of an extra pass over the whole window every frame).
+  const TOP = `
+      uniform float uTopA; uniform float uTopB;
+      float topFade(vec2 uv) { return clamp(((1.0 - uv.y) / uTexel.y - uTopA) / (uTopB - uTopA), 0.0, 1.0); }`;
   const quadVertex = `varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
   const gather = new THREE.ShaderMaterial({
     uniforms: dofUniforms, vertexShader: quadVertex,
@@ -342,9 +358,9 @@ function start() {
     depthTest: false, depthWrite: false, blending: THREE.NoBlending,
   });
   const post = new THREE.ShaderMaterial({
-    uniforms: Object.assign({ tHalf: { value: half.texture }, uDim: { value: 1 } }, dofUniforms), vertexShader: quadVertex,
-    fragmentShader: DOF + `
-      uniform sampler2D tHalf; uniform float uDim;
+    uniforms: Object.assign({ tHalf: { value: half.texture }, tFog: { value: fogB.texture }, uHaze: { value: 0 }, uDim: { value: 1 } }, dofUniforms), vertexShader: quadVertex,
+    fragmentShader: DOF + TOP + `
+      uniform sampler2D tHalf; uniform sampler2D tFog; uniform float uHaze; uniform float uDim;
       void main() {
         float z = zAt(vUv), t = smoothstep(0.5, 2.0, blurAt(z, vUv));
         // A blurred vessel in front also spreads over sharp ones behind it: look for one within reach.
@@ -354,7 +370,29 @@ function start() {
           float zs = zAt(uv);
           if (zs < z - 0.02) t = max(t, smoothstep(r - 1.0, r + 1.0, blurAt(zs, uv)));
         }
-        gl_FragColor = mix(texture2D(tColor, vUv), texture2D(tHalf, vUv), t) * uDim;
+        vec4 col = mix(texture2D(tColor, vUv), texture2D(tHalf, vUv), t);
+        gl_FragColor = mix(col, texture2D(tFog, vUv), uHaze) * uDim * topFade(vUv);
+      }`,
+    depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+  });
+  const copy = new THREE.ShaderMaterial({
+    uniforms: Object.assign({ tFog: { value: fogB.texture } }, dofUniforms), vertexShader: quadVertex,
+    fragmentShader: `uniform sampler2D tFog; uniform vec2 uTexel; varying vec2 vUv;` + TOP + `
+      void main() { gl_FragColor = texture2D(tFog, vUv) * topFade(vUv); }`,
+    depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+  });
+  // One direction of a Gaussian blur, written at quarter size: sampling the half-size source between its pixels
+  // averages four of them at once.
+  const blur = new THREE.ShaderMaterial({
+    uniforms: { tSrc: { value: null }, uStep: { value: new THREE.Vector2() }, uSigma: { value: 3 } }, vertexShader: quadVertex,
+    fragmentShader: `uniform sampler2D tSrc; uniform vec2 uStep; uniform float uSigma; varying vec2 vUv;
+      void main() {
+        vec4 acc = vec4(0.0); float sum = 0.0;
+        for (int i = -8; i <= 8; i++) {
+          float w = exp(-float(i * i) / (2.0 * uSigma * uSigma));
+          acc += texture2D(tSrc, vUv + uStep * float(i)) * w; sum += w;
+        }
+        gl_FragColor = acc / sum;
       }`,
     depthTest: false, depthWrite: false, blending: THREE.NoBlending,
   });
@@ -398,6 +436,12 @@ function start() {
     const bw = Math.round(w * px), bh = Math.round(h * px);
     target.setSize(bw, bh);
     half.setSize(Math.ceil(bw / 2), Math.ceil(bh / 2));
+    low.setSize(Math.ceil(bw / 2), Math.ceil(bh / 2));
+    fogA.setSize(Math.ceil(bw / 4), Math.ceil(bh / 4));
+    fogB.setSize(Math.ceil(bw / 4), Math.ceil(bh / 4));
+    blur.uniforms.uSigma.value = Math.min(3.2, (10 * px) / 4); // 10 CSS px, like the frosted glass, in quarter-size pixels
+    post.uniforms.uTopA.value = 40 * px;
+    post.uniforms.uTopB.value = 140 * px;
     post.uniforms.uTexel.value.set(1 / bw, 1 / bh);
     post.uniforms.uSeeR.value = 160 * px;
     post.uniforms.uMax.value = (phone ? 4 : 6) * px;
@@ -502,29 +546,41 @@ function start() {
 
   /* ---------- Launch and loop ---------- */
 
-  // Is the window covered from top to bottom by the section cards, so that no gap shows the vessels sharp?
+  // The cards' places on the page are measured only when something changes size, so each frame needs nothing
+  // but the scroll position (reading the layout while scrolling can make the browser lay the page out twice).
   const CARDS = "main .section, .footer__inner";
-  let covered = false, skip = 0;
+  let haze = 0, spans = [], pageH = 1;
   const cardEls = [...document.querySelectorAll(CARDS)];
-  function cover() {
-    const vh = window.innerHeight;
-    covered = cardEls.some((el) => { const r = el.getBoundingClientRect(); return r.top <= 0 && r.bottom >= vh; });
+  function measure() {
+    const y = window.scrollY;
+    spans = cardEls.map((el) => { const r = el.getBoundingClientRect(); return [r.top + y, r.bottom + y]; });
+    pageH = document.documentElement.scrollHeight;
   }
-  window.addEventListener("scroll", cover, { passive: true });
-  window.addEventListener("resize", cover);
-  cover();
+  // How far the tree has gone out of focus: none on the landing page, fully once the Projects card has risen to
+  // near the top of the window.
+  function hazeNow() {
+    const vh = window.innerHeight, top = spans.length ? spans[0][0] - window.scrollY : vh;
+    const f = Math.max(0, Math.min(1, (vh - top) / Math.max(1, vh - 80)));
+    haze = f * f * (3 - 2 * f);
+  }
+  measure();
+  window.addEventListener("resize", measure);
+  window.addEventListener("load", measure);
+  const sizes = new ResizeObserver(measure);
+  [document.body, hero, ...cardEls].forEach((el) => sizes.observe(el));
   let visible = true, last = 0, hurry = false, clock = window.scrollY > 80 ? 3 : 0; // already scrolled: skip the launch
   window.addEventListener("scroll", () => { if (clock < 3 && window.scrollY > 40) hurry = true; }, { passive: true });
   const ease = (f) => 1 - Math.pow(1 - Math.max(0, Math.min(1, f)), 3);
   // Scrolling moves through the tree: over the length of the page it sinks until the crown's top reaches the
   // top of the window, and turns about 40° around its trunk. Both are real 3D movements, so near branches
   // slide past far ones. The value follows the scroll through a short lag, like a camera on a dolly.
-  const pageAt = () => Math.max(0, Math.min(1, window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)));
+  const pageAt = () => Math.max(0, Math.min(1, window.scrollY / Math.max(1, pageH - window.innerHeight)));
   let travel = pageAt();
   const turn = { x: 0, y: 0 }; // the turn from the launch, the cursor and the scroll; a drag adds to it
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), qt = new THREE.Quaternion(), at = V3(), radial = V3(), axis = V3(), scale = V3();
   const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const SPEED = 3;
+  for (const b of branches) b.flow = SPEED * Math.pow(b.rad[0], 0.8); // mean speed in each vessel, worked out once
   const FOCUS = 3.2, focus = { z: FOCUS, v: 0, target: FOCUS, on: 0, see: 0 }, mv = new THREE.Matrix4(), lens = 1 / Math.tan((35 * Math.PI) / 360);
   const ZONE = 12; // px: the autofocus zone around the cursor, like a camera's
   // Where to focus for a cursor at (x, y): the depth of the vessels right around it, averaged over a small
@@ -571,14 +627,17 @@ function start() {
     return w > 0 ? FOCUS + (wz / w - FOCUS) * focus.on : FOCUS;
   }
 
+  let due = 0; // when the next frame is due, in ms
   function frame(now) {
     if (stopped) return;
     requestAnimationFrame(frame);
-    if (!visible || document.hidden) { last = 0; return; }
-    // While a card fills the whole window the tree is seen only through its frosted glass, so every other
-    // frame (about 30 a second) is enough there.
-    if (covered && (skip = (skip + 1) % 2) !== 0) return;
-    const dt = last ? Math.min(covered ? 0.1 : 0.05, (now - last) / 1000) : 0.016;
+    if (!visible || document.hidden) { last = 0; due = 0; return; }
+    // At most 60 frames a second, by the clock, so 120 Hz screens do not draw twice as often.
+    const gap = 1000 / 60;
+    if (now < due - 1) return;
+    due = now - due > gap ? now + gap : due + gap;
+    hazeNow();
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
     last = now;
     clock += dt * (hurry ? 4 : 1);
     beatClock += dt;
@@ -627,7 +686,8 @@ function start() {
     // Focus: rack to the vessels around the cursor; with no cursor it drifts back to the middle of the tree.
     // A critically damped spring moves the focus, so it eases in and out like a lens motor and never snaps.
     place.updateMatrixWorld(); // place moves with the scroll, spin with the cursor
-    if (pointer) focus.target = focusAt(pointer.x, pointer.y, grown); else { focus.target = FOCUS; focus.on = 0; }
+    // In the haze below the landing page there is nothing to focus on, so the search is skipped.
+    if (pointer && haze < 0.5) focus.target = focusAt(pointer.x, pointer.y, grown); else { focus.target = FOCUS; focus.on = 0; }
     focus.see += (focus.on - focus.see) * (1 - Math.exp(-dt / 0.25));
     if (drag.id === null) setGrip(pointer && focus.on > 0.5 ? "grab" : ""); // the cursor offers a grip on a vessel
     const w0 = 10;
@@ -640,11 +700,11 @@ function start() {
       const c = blood[i];
       let b = branches[c.b];
       const r = b.rad[0], surge = 0.45 + 1.15 * heartAt(beatClock, b.dist + c.s);
-      const v = SPEED * Math.pow(r, 0.8) * (1 - 0.85 * c.rho * c.rho) * surge;
+      const v = b.flow * (1 - 0.85 * c.rho * c.rho) * surge;
       c.s += v * dt;
-      c.roll += Math.min(5, (SPEED * Math.pow(r, 0.8) * 1.7 * c.rho) / r) * surge * dt;
+      c.roll += Math.min(5, (b.flow * 1.7 * c.rho) / r) * surge * dt;
       if (c.s >= b.len) {
-        if (b.leaf) Object.assign(c, newCell(0, 0));
+        if (b.leaf) seat(c, 0, 0);
         else {
           let x = rnd(), j = 0;
           const odds = kidOdds[c.b];
@@ -670,13 +730,30 @@ function start() {
     }
     cells.instanceMatrix.needsUpdate = true;
 
-    renderer.setRenderTarget(target);
-    renderer.clear();
-    renderer.render(scene, camera);
-    quad.material = gather;
-    renderer.setRenderTarget(half);
-    renderer.render(postScene, postCamera);
-    quad.material = post;
+    const pass = (material, out) => { quad.material = material; renderer.setRenderTarget(out); renderer.render(postScene, postCamera); };
+    const fog = (src) => {
+      blur.uniforms.tSrc.value = src.texture;
+      blur.uniforms.uStep.value.set(1 / fogA.width, 0);
+      pass(blur, fogA);
+      blur.uniforms.tSrc.value = fogA.texture;
+      blur.uniforms.uStep.value.set(0, 1 / fogB.height);
+      pass(blur, fogB);
+    };
+    if (haze > 0.999) { // fully out of focus: a small sharp image, blurred
+      renderer.setRenderTarget(low);
+      renderer.clear();
+      renderer.render(scene, camera);
+      fog(low);
+      quad.material = copy;
+    } else { // the landing page: depth of field, fading into the haze as the Projects card rises
+      renderer.setRenderTarget(target);
+      renderer.clear();
+      renderer.render(scene, camera);
+      pass(gather, half);
+      if (haze > 0.001) fog(half);
+      post.uniforms.uHaze.value = haze;
+      quad.material = post;
+    }
     renderer.setRenderTarget(null);
     renderer.render(postScene, postCamera);
 

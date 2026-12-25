@@ -129,7 +129,7 @@ img { max-width: 100%; display: block; }
 /* The vessels are the background of the whole page: fixed to the window, behind the section cards. */
 .hero__canvas { position: fixed; inset: 0 auto auto 0; width: 100%; height: 100vh; height: 100lvh; display: block; }
 /* The 3D hero (js/hero3d.js) fades in over the 2D canvases, which stay empty unless the 3D fails. */
-.hero__3d { opacity: 0; transition: opacity 0.6s ease; -webkit-mask-image: linear-gradient(transparent 40px, #000 140px); mask-image: linear-gradient(transparent 40px, #000 140px); } /* keeps the menu clear */
+.hero__3d { opacity: 0; transition: opacity 0.6s ease; } /* it fades out under the menu in its own last pass, which costs less than a CSS mask */
 .has-3d .hero__3d { opacity: 1; }
 .has-3d .hero__canvas:not(.hero__3d) { display: none; } /* all 2D layers, the cursor's glow layer included */
 /* The text tilts in as the tree spins into view. */
@@ -266,10 +266,14 @@ main, .footer { position: relative; z-index: 1; }
 .section, .footer__inner {
   margin-bottom: clamp(20px, 5vh, 56px); padding: clamp(28px, 4vw, 56px) var(--card-pad);
   background: color-mix(in srgb, var(--bg) 42%, transparent); border: 1px solid var(--line); border-radius: clamp(20px, 2.4vw, 32px);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); /* lightly frosted: the vessels show through */
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); /* lightly frosted: the vessels show through (the browser redoes it every frame, so keep it a single filter) */
   box-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.5);
   scroll-margin-top: 12px; /* a menu link lands on the card, just below the menu */
 }
+/* Below the landing page the 3D draws the tree out of focus itself (js/hero3d.js, haze), so once the hero text has
+   gone the cards drop their own blur, which the browser would otherwise redo over the whole window every frame.
+   While the text is still there, the Projects card keeps it, so the text does not show through it sharp. */
+.has-3d.hero-gone :is(.section, .footer__inner) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .section__title {
   margin: 0 0 36px; font-family: var(--font-display); font-weight: 500;
   font-size: clamp(32px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.02em;
@@ -392,10 +396,21 @@ main, .footer { position: relative; z-index: 1; }
 
 /* ---------- Cursor (js/cursor.js) ---------- */
 /* Mouse and trackpad only; the script adds .has-cursor once the pointer first moves. */
-html.has-cursor, html.has-cursor * { cursor: none !important; }
+/* The dot is the system cursor itself (assets/img/cursor-*.png, drawn from the SVGs beside them), so it sits exactly
+   at the pointer and never lags, however busy the page is; only the ring is drawn by the page. image-set gives
+   sharp dots on Retina screens; browsers that cannot read it keep the plain 1x line before it. */
+html.has-cursor, html.has-cursor * {
+  cursor: url("../assets/img/cursor-dark.png") 4 4, auto !important;
+  cursor: -webkit-image-set(url("../assets/img/cursor-dark.png") 1x, url("../assets/img/cursor-dark@2x.png") 2x, url("../assets/img/cursor-dark@3x.png") 3x) 4 4, auto !important;
+  cursor: image-set(url("../assets/img/cursor-dark.png") 1x, url("../assets/img/cursor-dark@2x.png") 2x, url("../assets/img/cursor-dark@3x.png") 3x) 4 4, auto !important;
+}
+html.has-cursor[data-theme="light"], html.has-cursor[data-theme="light"] * {
+  cursor: url("../assets/img/cursor-light.png") 4 4, auto !important;
+  cursor: -webkit-image-set(url("../assets/img/cursor-light.png") 1x, url("../assets/img/cursor-light@2x.png") 2x, url("../assets/img/cursor-light@3x.png") 3x) 4 4, auto !important;
+  cursor: image-set(url("../assets/img/cursor-light.png") 1x, url("../assets/img/cursor-light@2x.png") 2x, url("../assets/img/cursor-light@3x.png") 3x) 4 4, auto !important;
+}
 .cursor { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
 .cursor.is-on { opacity: 1; }
-.cursor-dot { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1.5px var(--cursor-edge); }
 .cursor-ring { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
 .cursor-ring__shape, .cursor-ring__ripple { position: absolute; inset: 0; border-radius: 50%; }
 .cursor-ring__shape {

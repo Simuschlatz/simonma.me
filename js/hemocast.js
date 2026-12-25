@@ -89,7 +89,7 @@
 
   /* ---------- Layout ---------- */
 
-  let W = 0, H = 0, px = 1, base = 0, row = null, nodes = [], light = null;
+  let W = 0, H = 0, px = 1, base = 0, row = null, nodes = [], light = null, box = null; // box: where grains are, [x, y, w, h]
   const glass = document.createElement("canvas"); // the grains are added up here, then laid over the scene
 
   function layout() {
@@ -103,6 +103,8 @@
     const y0 = row.top + fh / 2 + 24 * px, y1 = row.bottom - fh / 2 - 24 * px;
     glass.width = W; glass.height = H;
     light = glass.getContext("2d").createImageData(W, H);
+    new Uint32Array(light.data.buffer).fill(0xff000000);
+    box = null;
     // Outer layers have their ports right under and above the frames.
     nodes = LAYERS.map((count, l) => Array.from({ length: count }, (_, n) => ({
       x: l % 3 ? mix(row.x(0), row.x(N - 1), n / (count - 1)) : row.x(Math.floor(n / PORTS)) + (((n % PORTS) + 0.5) / PORTS - 0.5) * 0.92 * fw,
@@ -233,10 +235,12 @@
   }
 
   // Add up all grains in flight. Each one is spread over 2 x 2 pixels, so slow motion stays smooth.
-  // Returns how busy every node is.
+  // Returns how busy every node is. Only the rectangle the grains cover (box) is cleared, sent to the
+  // glass canvas and laid over the scene, so a frame costs about what the grains cover, not the whole card.
   function flow(t) {
-    const busy = LAYERS.map((n) => new Float32Array(n)), out = light.data;
-    new Uint32Array(out.buffer).fill(0xff000000);
+    const busy = LAYERS.map((n) => new Float32Array(n)), out = light.data, words = new Uint32Array(out.buffer);
+    if (box) for (let y = box[1]; y < box[1] + box[3]; y++) words.fill(0xff000000, y * W + box[0], y * W + box[0] + box[2]);
+    let left = W, top = H, right = -1, bottom = -1;
     const fw = 0.8 * row.h, gain = 150 * Math.max(1, px * 0.9);
     for (const g of grains) {
       const age = t - g.start;
@@ -261,13 +265,18 @@
       const v = gain * glow * (0.15 + 0.85 * mix(g.dark, g.light, Math.min(1, age / TRIP)));
       const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
       if (x0 < 0 || y0 < 0 || x0 >= W - 2 || y0 >= H - 2) continue;
+      if (x0 < left) left = x0;
+      if (x0 > right) right = x0;
+      if (y0 < top) top = y0;
+      if (y0 > bottom) bottom = y0;
       const red = v * (1 - 0.6 * cool), green = v * (1 - 0.15 * cool);
       for (let k = 0; k < 4; k++) {
         const w = (k & 1 ? fx : 1 - fx) * (k & 2 ? fy : 1 - fy), o = 4 * ((y0 + (k >> 1)) * W + x0 + (k & 1));
         out[o] += red * w; out[o + 1] += green * w; out[o + 2] += v * w;
       }
     }
-    glass.getContext("2d").putImageData(light, 0, 0);
+    box = right < 0 ? null : [left, top, right - left + 2, bottom - top + 2];
+    if (box) glass.getContext("2d").putImageData(light, 0, 0, ...box);
     return busy;
   }
 
@@ -285,9 +294,9 @@
       ctx.stroke();
     });
     const busy = t > T.flow[0] && t < T.join[0] ? flow(t) : null;
-    if (busy) {
+    if (busy && box) {
       ctx.globalCompositeOperation = "lighter";
-      ctx.drawImage(glass, 0, 0);
+      ctx.drawImage(glass, ...box, ...box);
       ctx.globalCompositeOperation = "source-over";
     }
     const r = 1.7;
