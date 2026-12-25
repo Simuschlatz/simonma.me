@@ -319,13 +319,19 @@ main + .footer .footer__inner { border-top: 0; border-top-left-radius: 0; border
 .is-live .frames { display: none; }
 .is-live .frames__canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* Pendulum card: live pendulum on the left, its random numbers on the right (js/pendulum.js). */
+/* Pendulum card: the chaos map on the left, the pendulum picked on it on the right (js/pendulum.js, js/chaos-map.js).
+   Without JavaScript or with reduced motion a still of the map shows instead. */
 .lab { background: var(--panel); padding: 14px 16px 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .lab__half { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
 .lab canvas { flex: 1; width: 100%; min-height: 0; display: block; }
 .lab__text { margin: 0; display: flex; flex-direction: column; font-family: var(--font-mono); font-size: 11px; line-height: 1.45; color: var(--panel-muted); white-space: nowrap; }
 .lab__hint { color: var(--panel-text); }
 .lab__text .is-fail { color: var(--panel-accent); }
+.chaos .chaos__still { grid-column: 1 / -1; grid-row: 1 / -1; width: auto; height: 100%; min-height: 0; aspect-ratio: 1; margin: auto; object-fit: contain; image-rendering: pixelated; }
+.chaos.is-live .chaos__still, .chaos:not(.is-live) .lab__half { display: none; }
+.chaos .key { display: inline-block; width: 12px; height: 2px; margin-right: 5px; vertical-align: middle; border-radius: 1px; }
+.chaos .key--accent { background: var(--panel-accent); }
+.chaos .key--forecast { background: var(--panel-forecast); }
 @media (max-width: 350px) {
   .lab { padding-inline: 10px; gap: 8px; }
   .lab__text { letter-spacing: -0.04em; }
@@ -395,7 +401,7 @@ main + .footer .footer__inner { border-top: 0; border-top-left-radius: 0; border
   .card__media--cover { position: relative; background: #565756; }
   .card__media--cover img { position: absolute; left: 50%; top: 50%; width: 172%; max-width: none; height: auto; transform: translate(-50%, -53%); clip-path: inset(6% 0 3%); }
   .is-live .frames__canvas { height: auto; aspect-ratio: 5 / 4; margin: auto 0; }
-  .lab { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .lab { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
   .pastime + .card__body { justify-content: center; }
 }
 
