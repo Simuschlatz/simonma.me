@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07080C">
+  <script>
+    // Theme before the first paint, as on the home page (js/theme.js switches it).
+    (function () {
+      var root = document.documentElement, light = matchMedia("(prefers-color-scheme: light)");
+      window.siteTheme = function () {
+        var saved = null;
+        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        var theme = saved === "light" || saved === "dark" ? saved : light.matches ? "light" : "dark";
+        root.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = theme === "light" ? "#F6F4F0" : "#07080C";
+      };
+      window.siteTheme();
+      light.addEventListener("change", window.siteTheme);
+    })();
+  </script>
+  <title>AlphaBing: a self-taught Xiangqi engine | Simon Ma</title>
+  <meta name="description" content="How I built AlphaBing, a Xiangqi engine in Python that combines alpha-beta search with a network that learns from self-play, and trains on a laptop.">
+  <meta property="og:title" content="AlphaBing: a self-taught Xiangqi engine">
+  <meta property="og:description" content="A Xiangqi engine in Python that combines alpha-beta search with a network that learns from self-play.">
+  <meta property="og:url" content="https://simonma.me/alphabing/">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://simonma.me/alphabing/">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@500&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/alphabing.css">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@500&display=swap">
+    <style>.demo, [data-theme-toggle] { display: none; }</style>
+  </noscript>
+  <script src="../js/xiangqi.js" defer></script>
+  <script src="../js/alphabing.js" defer></script>
+  <script src="../js/cursor.js" defer></script>
+  <script src="../js/theme.js" defer></script>
+</head>
+<body class="project">
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="../" aria-label="Simon Ma, home page">
+      <svg class="brand__piece" viewBox="0 0 28 28" width="28" height="28" fill="currentColor" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M13.0 19.4Q13.0 19.3 13.0 19.1Q12.5 18.0 12.3 17.4Q12.0 16.8 11.8 16.6Q11.7 16.3 11.6 16.2Q11.5 16.2 11.4 16.2Q11.2 16.2 10.9 16.3Q10.6 16.5 10.6 16.7Q10.6 16.8 10.7 17.0Q11.0 17.5 11.2 18.3Q11.5 19.0 11.7 19.6Q11.9 20.0 12.2 20.0Q12.4 20.0 12.7 19.8Q13.0 19.7 13.0 19.4ZM9.0 16.1Q8.7 16.1 8.6 16.5Q8.2 17.3 7.8 18.2Q7.4 19.1 6.9 19.8Q6.8 20.0 6.8 20.1Q6.8 20.3 7.0 20.5Q7.1 20.6 7.3 20.7Q7.5 20.8 7.6 20.8Q7.8 20.8 8.0 20.5Q8.5 19.7 8.9 18.8Q9.3 18.0 9.6 17.4Q9.8 16.8 9.8 16.6Q9.8 16.4 9.6 16.2Q9.4 16.1 9.2 16.1ZM16.0 18.7Q16.0 18.5 15.7 18.1Q15.4 17.6 15.1 17.1Q14.7 16.5 14.4 16.1Q14.2 15.9 14.0 15.9Q13.8 15.9 13.5 16.0Q13.3 16.2 13.3 16.4Q13.3 16.5 13.3 16.6Q13.4 16.7 13.4 16.7Q13.7 17.2 14.1 17.8Q14.5 18.4 14.7 19.0Q14.9 19.3 15.1 19.3Q15.4 19.3 15.7 19.2Q16.0 19.0 16.0 18.7ZM18.8 18.1Q18.8 18.0 18.6 17.8Q18.4 17.5 18.1 17.1Q17.9 16.7 17.6 16.4Q17.3 16.0 17.1 15.7Q16.8 15.5 16.7 15.5Q16.5 15.5 16.2 15.7Q16.0 15.9 16.0 16.1Q16.0 16.2 16.1 16.4Q16.4 16.8 16.8 17.4Q17.3 17.9 17.5 18.4Q17.6 18.6 17.7 18.7Q17.8 18.8 18.0 18.8Q18.0 18.8 18.2 18.7Q18.4 18.6 18.6 18.4Q18.8 18.3 18.8 18.1ZM13.9 12.7L13.9 14.2L10.8 14.4L10.8 12.9ZM13.9 10.3L13.9 11.7L10.8 11.9L10.8 10.6ZM13.9 8.0L13.9 9.3L10.8 9.5L10.8 8.2ZM18.7 20.1L18.7 20.1Q18.1 19.9 17.7 19.7Q17.2 19.5 16.7 19.3Q16.3 19.2 16.2 19.2Q15.9 19.2 15.9 19.4Q15.9 19.6 16.2 19.9Q16.6 20.3 17.1 20.6Q17.6 21.0 18.1 21.2Q18.6 21.5 18.8 21.5Q19.2 21.5 19.5 21.2Q19.8 21.0 20.0 20.7Q20.1 20.4 20.2 20.1Q20.6 19.1 20.8 17.9Q21.0 16.8 21.1 15.1Q21.1 15.0 21.2 14.9Q21.2 14.8 21.2 14.6Q21.2 14.4 21.0 14.2Q20.7 13.9 20.3 13.9L20.2 13.9L15.2 14.2L15.2 12.7L18.4 12.4Q18.5 12.4 18.5 12.4Q19.0 12.3 19.0 12.1Q19.0 11.9 18.8 11.7Q18.6 11.5 18.4 11.4Q18.2 11.3 18.0 11.3Q17.9 11.3 17.7 11.3Q17.4 11.5 17.0 11.5L15.2 11.6L15.2 10.3L18.3 10.0Q18.6 10.0 18.8 9.9Q18.9 9.8 18.9 9.6Q18.9 9.4 18.7 9.2Q18.5 9.1 18.3 9.0Q18.0 8.9 17.9 8.9Q17.8 8.9 17.7 8.9Q17.5 8.9 17.3 9.0Q17.1 9.0 16.9 9.0L15.2 9.2L15.2 7.9L19.0 7.7Q19.2 7.7 19.4 7.6Q19.6 7.5 19.6 7.3Q19.6 7.1 19.4 6.9Q19.1 6.7 18.9 6.6Q18.6 6.5 18.5 6.5Q18.4 6.5 18.4 6.5Q18.3 6.5 18.2 6.5Q18.0 6.6 17.9 6.6Q17.7 6.7 17.5 6.7L10.8 7.1Q10.3 6.9 10.0 6.8Q9.8 6.7 9.6 6.7Q9.3 6.7 9.3 6.9Q9.3 7.1 9.4 7.2Q9.5 7.6 9.5 8.1L9.4 14.0Q9.4 14.3 9.4 14.6Q9.4 14.9 9.3 15.2Q9.3 15.3 9.3 15.4Q9.3 15.7 9.5 15.8Q9.8 16.0 10.0 16.0Q10.2 16.1 10.3 16.1Q10.8 16.1 10.8 15.6L10.8 15.5L19.8 15.1Q19.7 16.6 19.5 17.8Q19.2 18.9 18.7 20.0Q18.7 20.1 18.7 20.1Z"/></svg>
+      <span class="brand__name">Simon Ma</span>
+    </a>
+    <nav class="nav" aria-label="Site">
+      <a href="../#work">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><svg class="theme-toggle__sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg><svg class="theme-toggle__moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.6 12.3A7 7 0 0 1 7.7 3.4a7 7 0 1 0 8.9 8.9Z"/></svg></button>
+  </div>
+</header>
+
+<main class="container article">
+
+  <header class="article__head">
+    <p class="card__meta">2022 to 2023 · Open source · About a 14-minute read</p>
+    <h1 class="article__title">AlphaBing: a self-taught Xiangqi engine</h1>
+    <p class="article__lede">I started AlphaBing at fourteen because I wanted my own AlphaZero for Chinese chess. It became a Xiangqi engine in Python that combines a classical alpha-beta search with a neural network that learns only from games against itself, and it trains on a laptop. This page follows my most recent write-up of the project, which you can read in full below.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="alphabing-paper.pdf">Read the paper (PDF, German)</a>
+      <a class="btn btn--ghost" href="https://github.com/Simuschlatz/AlphaBing">Code on GitHub</a>
+    </div>
+  </header>
+
+  <figure class="article__hero">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="../assets/img/alphabing-still.webp">
+      <img src="../assets/img/alphabing-gameplay.gif" alt="Screen recording of the AlphaBing app: a game of Xiangqi against the AI" width="600" height="414">
+    </picture>
+  </figure>
+
+  <nav class="contents" aria-label="On this page">
+    <a href="#why">Why Xiangqi</a>
+    <a href="#engine">A fast digital twin</a>
+    <a href="#search">Searching</a>
+    <a href="#self-play">Learning from self-play</a>
+    <a href="#alpha-beta-zero">Alpha-Beta-Zero</a>
+    <a href="#now">What I would do now</a>
+  </nav>
+
+  <section class="prose" id="why" aria-labelledby="why-title">
+    <h2 id="why-title">Why Xiangqi.</h2>
+    <p>Most strong chess engines, Stockfish among them, combine very fast search with an evaluation function that experts have tuned by hand for decades. In 2017, DeepMind’s AlphaZero replaced that evaluation with a network that taught itself chess, shogi and Go by playing against itself, and it beat the strongest program in each game. Its code was never released, though, and it was trained on more than 5,000 TPUs, which no ordinary player has.</p>
+    <p>Xiangqi, Chinese chess, has several hundred million players, but it is hardly played in the West and far less researched than chess. Xiangqi programs as strong as Stockfish exist, and they are just as closed as AlphaZero. I noticed myself how quickly the fun fades when there is nobody good to play against, and I think a program is the way to bring a game, and with it a culture, to the most people.</p>
+    <p>So I wanted to build a training partner that anyone can run and change, which meant cutting the hardware AlphaZero needs down to a laptop. I also wanted to combine AlphaZero’s ideas with Stockfish’s classical search, so that the strengths of one method make up for the weaknesses of the other.</p>
+
+    <h3>The game</h3>
+    <figure class="fig fig--side">
+      <img src="../assets/img/alphabing/gui.webp" alt="The Xiangqi starting position in the AlphaBing app: black pieces at the top, red at the bottom, with the river across the middle" width="585" height="646" loading="lazy">
+      <figcaption>The starting position in the AlphaBing app. Figure 1 of the paper.</figcaption>
+    </figure>
+    <p>Xiangqi has been played all over China since the ninth century. It looks like chess at first, but the pieces stand on the 90 intersections of a 9 × 10 grid, a river splits the board in two, and each general lives in a palace of nine points marked with diagonals. Four pieces matter most for what follows.</p>
+    <ul class="rules">
+      <li><strong>The general</strong> moves one point sideways, forwards or backwards and never leaves the palace. The two generals may never face each other on an open file.</li>
+      <li><strong>The cannon</strong> moves like a chariot, the rook of Xiangqi, but to capture it has to jump over exactly one piece, its screen.</li>
+      <li><strong>The elephant</strong> moves exactly two points diagonally and never crosses the river. It is blocked if the point in between is taken.</li>
+      <li><strong>The horse</strong> moves like a knight, first one point straight and then one diagonally, and it is blocked if the first point is taken.</li>
+    </ul>
+  </section>
+
+  <section class="prose" id="engine" aria-labelledby="engine-title">
+    <h2 id="engine-title">A fast digital twin.</h2>
+    <p>Before an AI can play, it needs a world to play in. The first part of the project was writing that world as fast as I could, because a search asks it for moves millions of times before it decides on one. When I started, there was no good Xiangqi implementation in Python, so I wrote my own.</p>
+
+    <h3>One board, five views</h3>
+    <p>Each piece is a tuple of colour and type, which in Python turned out faster than packing it into a 5-bit number. The board is kept in several forms at once, since each answers a different question quickly. A flat list of 90 points says what stands on a point, and a piece list for every type and colour says where all the horses are. Bitboards, binary maps of one piece type, are fast in low-level languages but not in Python, so in AlphaBing they became the input of the neural network. Positions load from FEN, a standard text format, and every position also gets a Zobrist key.</p>
+
+    <h3>Zobrist hashing and LaZo</h3>
+    <p>The search keeps data about positions it has already seen in a hash table, so every position needs a short fingerprint. Zobrist hashing gives each combination of colour, piece and point a random 64-bit number, which I stored in a three-dimensional NumPy array, and combines the numbers of all pieces on the board with XOR, plus one number for the side to move. With 2<sup>64</sup> possible keys, two positions almost never share one.</p>
+    <p>I noticed that this rebuilds the key from every piece after each move, although a move changes at most two pieces, the one that moves and the one it captures. Since XOR undoes itself, (<i>A</i> ⊕ <i>B</i>) ⊕ <i>B</i> = <i>A</i>, a piece can be taken out of the key without starting over. That gave me an update that touches only what changed:</p>
+    <p class="math"><i>H<sub>t</sub></i> = <i>H</i><sub><i>t</i>−1</sub> ⊕ <i>Z</i><span class="ss"><sup><i>f</i></sup><sub><i>t</i>−1</sub></span> ⊕ <i>Z</i><span class="ss"><sup><i>f</i></sup><sub><i>t</i></sub></span> ⊕ <i>Z</i><span class="ss"><sup><i>c</i></sup><sub><i>t</i>−1</sub></span></p>
+    <p>The moving piece <i>f</i> is taken out at its old point and put back at its new one, and a captured piece <i>c</i> is taken out. I called it Lazy Zobrist, or LaZo. I came up with it on my own and only found out later that this incremental update was already known. It gives exactly the same key, and in my measurements it needed less than a tenth of the XOR operations per move. The board below updates its key this way after every move.</p>
+
+    <h3>Move generation in two steps</h3>
+    <p>The move generator first encodes how each piece moves without asking whether a move is legal, and then filters out the illegal moves.</p>
+    <p>Since the board is a flat list, a single offset leads from one point to another: +1 is a step to the right, −9 a step up and −8 a step up and to the right. From these I computed the horse’s jumps, which also need a Manhattan distance of exactly three, because on a flat list the move from point 9 to point 16 has a valid offset but wraps round to the other edge of the board. Chariots and cannons get a hash table for every point from each direction to the points along it, so generation can stop as soon as a piece blocks the way. The elephant’s points follow no simple pattern, so I found them with a depth-first search, and the general’s come from a matrix of offsets for the palace.</p>
+    <p>The second step is where most of the work went. My first idea was to play each move, generate every reply and reject the move if a reply captures the general. That is slow, and also wrong, since the reply might be illegal itself and a blocked horse would go unnoticed. So I designed an algorithm that first spots possible threats, then generates attack data, and uses it together with the blocks to filter out illegal moves, which takes care of pins and checks. The cannon caused the strangest cases, which only showed up when the program did something I did not expect, and they showed me how much more complex the game is than I had first thought.</p>
+  </section>
+
+  <figure class="fig fig--wide">
+    <img src="../assets/img/alphabing/movegen.webp" alt="Three copies of one position: the board alone, every move the piece patterns allow drawn as orange arrows, and the fewer legal moves left after the filter drawn as blue arrows" width="1462" height="534" loading="lazy">
+    <figcaption>A position, the moves the piece patterns allow before the filter (captures in dark red) and the legal moves after it. Figure 4 of the paper.</figcaption>
+  </figure>
+
+  <div class="demo demo--board" id="board" aria-label="Interactive Xiangqi board">
+    <div class="demo__stage">
+      <svg class="xq" viewBox="0 0 380 420" role="group" aria-label="Xiangqi board. Select a piece of the side to move to see its moves, then select a target to play it."></svg>
+    </div>
+    <div class="demo__side">
+      <p class="demo__title">Try the move generator</p>
+      <div class="chips demo__chips" role="group" aria-label="Position">
+        <button class="chip" type="button" data-fen="start" aria-pressed="true">Start</button>
+        <button class="chip" type="button" data-fen="screen" aria-pressed="false">One screen</button>
+        <button class="chip" type="button" data-fen="screens" aria-pressed="false">Two screens</button>
+        <button class="chip" type="button" data-fen="enemy" aria-pressed="false">Enemy screen</button>
+      </div>
+      <p class="demo__note" data-board="note">Select a red piece to see its moves, then select a blue point to play one. Both sides are yours.</p>
+      <ul class="demo__legend">
+        <li><i class="key key--legal"></i>legal</li>
+        <li><i class="key key--illegal"></i>the pattern allows it, but it leaves the own general attacked</li>
+      </ul>
+      <dl class="demo__readout">
+        <div><dt>To move</dt><dd data-board="turn"></dd></div>
+        <div><dt>Selected</dt><dd data-board="sel">nothing</dd></div>
+        <div><dt>Zobrist key</dt><dd data-board="key"></dd></div>
+        <div><dt>Last update</dt><dd data-board="xor"></dd></div>
+      </dl>
+      <div class="demo__buttons">
+        <button class="chip" type="button" data-board="undo" disabled>Undo</button>
+      </div>
+    </div>
+    <p class="demo__fine">The three cannon positions come from Figure 5 of the paper. To keep it short, this board checks legality by trying each move and looking for attacks on the general, which would be too slow inside a search but finds the same moves.</p>
+  </div>
+
+  <section class="prose" aria-labelledby="perft-title">
+    <h3 id="perft-title">Counting the tree</h3>
+    <p>To test the generator, I counted every position up to five moves deep from several positions, a test called perft, and compared the counts with established Xiangqi move generators. They matched, which shows that the rules and all their edge cases are complete. The same test measures speed, and the generator went through ten versions before I was happy with it. The fastest reaches up to 1,080,000 leaves of the search tree per second on my laptop.</p>
+  </section>
+
+  <div class="demo demo--perft" id="perft">
+    <div class="demo__half">
+      <p class="demo__title">Perft from the starting position</p>
+      <table class="perft">
+        <thead><tr><th scope="col">Depth</th><th scope="col"><span class="sr-only">Size</span></th><th scope="col">Counted here</th><th scope="col">Reference</th></tr></thead>
+        <tbody>
+          <tr data-depth="1"><td>1</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>44</td></tr>
+          <tr data-depth="2"><td>2</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>1,920</td></tr>
+          <tr data-depth="3"><td>3</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>79,666</td></tr>
+          <tr data-depth="4"><td>4</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>3,290,240</td></tr>
+          <tr data-depth="5"><td>5</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>133,312,995</td></tr>
+        </tbody>
+      </table>
+      <div class="demo__buttons">
+        <button class="chip" type="button" data-perft="run">Count to depth 4</button>
+        <button class="chip" type="button" data-perft="run5">Count depth 5 too</button>
+      </div>
+      <p class="demo__fine" data-perft="status">The bars grow on a log scale, since each level is about 40 times larger than the one before. Depth 5 can take half a minute, because it means 133 million positions.</p>
+    </div>
+    <div class="demo__half">
+      <p class="demo__title">Ten versions of AlphaBing’s generator</p>
+      <div class="chart" data-chart="versions"></div>
+      <p class="demo__fine">Time for perft to depth 4, in seconds, read off Figure 12 of the paper. Hover or tap a point.</p>
+    </div>
+  </div>
+
+  <section class="prose" id="search" aria-labelledby="search-title">
+    <h2 id="search-title">Searching.</h2>
+    <p>Searching means trying different moves, judging them and choosing the best. It helps to picture the game as a tree, with positions as nodes and moves as branches. Ideally you would explore the whole tree, but Xiangqi’s has about 10<sup>150</sup> nodes, so the value of a position has to be estimated.</p>
+
+    <h3>A heuristic evaluation</h3>
+    <p>My heuristic evaluation gives each piece a fixed value and judges a position by the material on the board.</p>
+    <table class="values">
+      <caption class="sr-only">Material values</caption>
+      <thead><tr><th scope="col">Piece</th><th scope="col">Soldier</th><th scope="col">Advisor</th><th scope="col">Elephant</th><th scope="col">Horse</th><th scope="col">Cannon</th><th scope="col">Chariot</th></tr></thead>
+      <tbody><tr><th scope="row">Value</th><td>1</td><td>2</td><td>2</td><td>4</td><td>4.5</td><td>9</td></tr></tbody>
+    </table>
+    <p>Piece-square tables then refine these values point by point, because a piece is worth more on some points than on others. A chariot in front of the enemy palace is stronger than one in a corner. The tables make the evaluation more robust, but it still looks only at where the pieces stand and not at the structure of the board, which can make it badly wrong.</p>
+    <figure class="fig">
+      <img src="../assets/img/alphabing/pst.webp" alt="Three heat maps over the 9 by 10 board for the soldier, chariot and horse, darker where the piece is worth more. The soldier gains value once it crosses the river, the horse is strongest a few rows into enemy territory" width="1084" height="411" loading="lazy">
+      <figcaption>Piece-square tables for the soldier, chariot and horse (Bauer, Turm, Pferd), darker where a piece is worth more. Values from xqwlight. Figure 6 of the paper.</figcaption>
+    </figure>
+
+    <h3>Quiescence search</h3>
+    <p>Say a piece X stands on a strong point but can be taken on the next move. The evaluation sees the strong point and misses the threat, which is called the horizon problem. So I added a quiescence search, which plays a position on until no captures are left and only evaluates quiet positions. It does not help with a second kind of case, where X stands on a strong point but is hemmed in and can hardly move, so in many positions the evaluation stays inaccurate.</p>
+
+    <h3>Minimax and alpha-beta pruning</h3>
+    <p>Minimax looks a fixed number of moves ahead and assumes that both sides always play their best move. One player maximises the evaluation and the other minimises it, so the values of the leaves are passed up the tree, each node taking the highest or the lowest value of its children. It is simple, and it is the conceptual basis even of Stockfish, but it is brute force. My first version needed more than 35 seconds to look four moves ahead, because its time grows as <i>O</i>(<i>b<sup>d</sup></i>) with the branching factor <i>b</i> and the depth <i>d</i>.</p>
+    <p>Alpha-beta pruning keeps two bounds at every node. α is the best value the player to move can already reach, and β the worst the opponent will allow. Once α ≥ β, the remaining branches of the node can be cut, because a player who plays well will never let the game get there. At best this brings the cost down to Ω(<i>b</i><sup><i>d</i>/2</sup>).</p>
+    <p>How close the search gets to that bound depends on the order of the moves, since good moves found early lead to more cuts. So I sort the moves at every node by a priority computed from the value of the moving piece <i>f</i> and of a captured piece <i>c</i>:</p>
+    <p class="math"><i>v</i>(<i>a</i>) = <i>c<sub>a</sub></i> × <i>m</i> − <i>f<sub>a</sub></i></p>
+    <p>The weight <i>m</i> sets how much the captured piece counts. Most branches were cut when <i>m</i> is at least the highest piece value divided by the lowest, so that even taking a weak piece with a strong one comes before every quiet move, since captures are the moves most likely to win material.</p>
+  </section>
+
+  <div class="demo demo--tree" id="tree">
+    <div class="demo__top">
+      <p class="demo__title">Three searches over the same tree</p>
+      <div class="chips demo__chips" role="group" aria-label="Search">
+        <button class="chip" type="button" data-mode="minimax" aria-pressed="true">Minimax</button>
+        <button class="chip" type="button" data-mode="ab" aria-pressed="false">Alpha-beta</button>
+        <button class="chip" type="button" data-mode="sorted" aria-pressed="false">Alpha-beta, sorted</button>
+        <button class="chip" type="button" data-tree="new">New tree</button>
+      </div>
+    </div>
+    <svg class="tree" viewBox="0 0 810 262" role="img" aria-label="A game tree three moves wide and four moves deep, searched step by step. Evaluated leaves light up, cut branches fade."></svg>
+    <div class="demo__bottom">
+      <p class="tree__count" data-tree="count" aria-live="polite"></p>
+      <p class="demo__fine">White nodes maximise, dark ones minimise, and each leaf shows its evaluation as a bar. The sorted search orders the moves by a cheap guess first, as the move ordering does with captures.</p>
+    </div>
+    <div class="demo__paper">
+      <p class="demo__title">In the paper: positions evaluated at depth 4, from 105 searches each</p>
+      <div class="hbars" data-chart="searches"></div>
+      <p class="demo__fine">Values read off Figure 8 of the paper. <i>m</i> is the weight of the captured piece in the move ordering.</p>
+    </div>
+  </div>
+
+  <section class="prose" aria-labelledby="cores-title">
+    <h3 id="cores-title">Using all eight cores</h3>
+    <p>Finally, I split the search across processes with Python’s multiprocessing module. The root position is broken up into its moves, each move gets its own alpha-beta search in a separate process, and the results are collected in a shared <code>multiprocessing.Manager().dict()</code> and compared at the end. That spreads the work over every core. On my eight-core laptop, a search five moves deep, whose full tree from the starting position has about 133 million leaves, finishes in under eight seconds.</p>
+  </section>
+
+  <section class="prose" id="self-play" aria-labelledby="self-play-title">
+    <h2 id="self-play-title">Learning from self-play.</h2>
+    <p>Alpha-beta search could be improved further, for example with transposition tables, but by this point it was already fast, and I was most curious about search guided by deep learning.</p>
+
+    <h3>Why not learn from people</h3>
+    <p>My first idea was a network that imitates what alpha-beta search returns at a given depth, so it could replace the static evaluation and let the real search go deeper. I built a system in which the alpha-beta agent plays itself and records every position, but the data still carried the errors of the heuristic evaluation.</p>
+    <p>Next I wanted to train on professional games with supervised learning, as AlphaGo did in its first step, but I could not find such databases. Those who could ran into the limits of that data. Langer trained networks on 70,000 professional games and found that they overfit, partly because 20% of the players had produced 80% of the games. DeepShuai added temporal-difference learning against a commercial engine, which I did not have, and still predicted only 19.28% of moves correctly. Too little and too uniform data is the main problem, and a network that learns from humans can at best imitate them.</p>
+
+    <h3>Learning from scratch</h3>
+    <p>That points towards generating more varied data, ideally without being held back by human skill at all. AlphaGo Zero and AlphaZero learned several board games from scratch with one general reinforcement learning algorithm, only by playing against themselves. That removes the need for expert knowledge and hand-tuning, which was exactly what I was looking for, so my task was to make it work on normal hardware.</p>
+
+    <h3>The network</h3>
+    <p>Based on AlphaZero, I designed a deep convolutional residual network in TensorFlow and Keras which, as a person does, takes the structure of the board into account. It had to be as small as possible and as large as necessary. It takes a position <i>s</i> and returns two things:</p>
+    <p class="math">(<b>p</b>, <i>v</i>) = <i>f<sub>θ</sub></i>(<i>s</i>)</p>
+    <p>The value <i>v</i> between −1 and 1 estimates the outcome of the game, from a loss to a win, and <b>p</b> is a probability distribution over all moves that says how good each one looks. For its labels, I extended the move generator to produce an action space, a vector of every possible move. A convolutional layer turns the board into features, a tower of seven residual blocks works on them, where AlphaGo Zero’s largest network had 40, and a policy head and a value head produce <b>p</b> and <i>v</i>. A residual block changes its input instead of producing a new output from scratch, which avoids vanishing gradients and makes deeper networks trainable.</p>
+  </section>
+
+  <figure class="fig fig--wide">
+    <img src="../assets/img/alphabing/resnet.webp" alt="Diagram of the network: the board enters a convolutional layer, passes through residual blocks drawn as stacked orange layers with skip connections, and splits into a policy head that outputs move probabilities and a value head that outputs one number" width="1308" height="614" loading="lazy">
+    <figcaption>The residual network, drawn with four residual blocks instead of seven to save space. The policy head is at the top right, the value head below it. Figure 9 of the paper.</figcaption>
+  </figure>
+
+  <section class="prose" aria-labelledby="mcts-title">
+    <h3 id="mcts-title">Neural Monte Carlo tree search</h3>
+    <p>The network alone can already play, but only about as well as a person who picks a move by intuition without thinking further. A neural Monte Carlo tree search (nMCTS) adds the thinking, and it also produces the data to train the network. Every branch of its tree stores four numbers: the prior <i>P</i>(<i>s</i>, <i>a</i>) from the network’s policy, the total value <i>W</i>(<i>s</i>, <i>a</i>), the mean value <i>Q</i>(<i>s</i>, <i>a</i>) = <i>W</i> / <i>N</i> and the visit count <i>N</i>(<i>s</i>, <i>a</i>). Each simulation then runs through four steps.</p>
+    <ol>
+      <li><strong>Selection.</strong> From the root down, it picks at every node the branch that maximises <i>Q</i>(<i>s</i>, <i>a</i>) + <i>U</i>(<i>s</i>, <i>a</i>), where the exploration term <i>U</i> favours moves that look promising but have rarely been tried:
+        <span class="math"><i>U</i>(<i>s</i>, <i>a</i>) = <i>c</i><sub>puct</sub> · <i>P</i>(<i>s</i>, <i>a</i>) · √(Σ<sub><i>b</i></sub> <i>N</i>(<i>s</i>, <i>b</i>)) / (1 + <i>N</i>(<i>s</i>, <i>a</i>))</span>
+        I set <i>c</i><sub>puct</sub> to 1.5.</li>
+      <li><strong>Expansion.</strong> At a leaf, it adds the legal moves and labels them with the network’s probabilities <b>p</b>.</li>
+      <li><strong>Evaluation.</strong> It takes the network’s value <i>v</i> as the chance that the chosen move wins.</li>
+      <li><strong>Backup.</strong> It adds <i>v</i> to <i>W</i> along the path and updates <i>Q</i> = <i>W</i> / <i>N</i> for every branch it passed.</li>
+    </ol>
+    <p>After a fixed number of simulations, the visit counts give a new distribution over the moves:</p>
+    <p class="math"><i>π</i>(<i>a</i> | <i>s</i>) = <i>N</i>(<i>s</i>, <i>a</i>)<sup>1/<i>τ</i></sup> / Σ<sub><i>b</i></sub> <i>N</i>(<i>s</i>, <i>b</i>)<sup>1/<i>τ</i></sup></p>
+    <p>The temperature <i>τ</i> sets how much the choice of move explores. As <i>τ</i> goes to 0, <i>π</i> puts everything on the most visited move, and a high <i>τ</i> spreads it more evenly. Because the network narrows the tree, the search can go much deeper than alpha-beta. To me this is close to how people decide. Alpha-beta plays out every move, while we use our intuition and our understanding of the game to pick the few moves worth thinking about, and that is what nMCTS does.</p>
+  </section>
+
+  <div class="demo demo--mcts" id="mcts">
+    <div class="demo__top">
+      <p class="demo__title">Six moves, one search</p>
+      <div class="demo__buttons">
+        <button class="chip" type="button" data-mcts="one">1 simulation</button>
+        <button class="chip" type="button" data-mcts="many">Run 200</button>
+        <button class="chip" type="button" data-mcts="reset">Reset</button>
+      </div>
+    </div>
+    <div class="mcts" role="table" aria-label="Search statistics per move">
+      <div class="mcts__row mcts__head" role="row"><span role="columnheader">Move</span><span role="columnheader">Prior <i>P</i></span><span role="columnheader">Visits <i>N</i></span><span role="columnheader">Mean <i>Q</i></span><span role="columnheader"><i>π</i></span></div>
+    </div>
+    <div class="demo__bottom">
+      <label class="slider"><span>Temperature <i>τ</i> = <output data-mcts="tau">1.0</output></span><input type="range" min="0.1" max="2" step="0.1" value="1" data-mcts="tau-in"></label>
+      <p class="tree__count" data-mcts="count" aria-live="polite"></p>
+    </div>
+    <p class="demo__fine">Toy numbers, not AlphaBing’s network: each move has a hidden true value, and every evaluation returns it with some noise. The network’s favourite, move a, is weaker than it looks, so the visits soon move to the better moves it rated lower.</p>
+  </div>
+
+  <section class="prose" aria-labelledby="training-title">
+    <h3 id="training-title">Self-play and training</h3>
+    <p>The training data comes from games the network plays against itself with this search. At every move, the search turns the current network’s <b>p</b> into a sharper <i>π</i>, and at the end of the game the result <i>z</i> is added, so every example has the form (<i>s</i>, <i>π</i>, <i>z</i>). The network then learns to move its <b>p</b> closer to <i>π</i> and its <i>v</i> closer to <i>z</i>. Since the search result is always one step ahead of the raw network, the network keeps getting better at spotting good moves and at judging who is winning.</p>
+    <p>Early in each game <i>τ</i> stays above 0 so that the weak network explores more positions, and later it goes to 0 so that the play uses everything the network knows. I trained with stochastic gradient descent on a loss that adds the squared error of the value and the cross-entropy of the policy, plus L2 regularisation with weight <i>c</i> against overfitting:</p>
+    <p class="math"><i>l</i> = (<i>z</i> − <i>v</i>)<sup>2</sup> − <i>π</i><sup>T</sup> log <b>p</b> + <i>c</i>‖<i>θ</i>‖<sup>2</sup></p>
+    <p>Both terms count the same, since <i>v</i> and <i>z</i>, like <b>p</b> and <i>π</i>, have the same units.</p>
+    <figure class="fig fig--small">
+      <img src="../assets/img/alphabing/loss.webp" alt="Line chart of the overall loss over 15 training epochs, falling steeply from about 6.8 to 2 in the first five epochs and then slowly to about 1.2" width="625" height="540" loading="lazy">
+      <figcaption>The loss over 15 training epochs with more than 800 training examples. Figure 13 of the paper.</figcaption>
+    </figure>
+
+    <h3>Making it fit a laptop</h3>
+    <p>Once self-play worked, generating training data on my laptop, an M1 Pro with eight cores, stayed slow even after many improvements, and I had no better hardware. So I changed what the network sees. The board and the moves are always shown from the perspective of the player to move, so moves that are the same after flipping the board, such as from point 0 to 9 for one player and from 89 to 80 for the other, share one label. That makes the network’s output smaller and removes the input plane that says whose turn it is, and since the training data is standardised, the network learns faster and picks up more general patterns. The original algorithms do not do this.</p>
+    <p>I also mirrored every position along the board’s vertical axis, which doubles the training data without lowering its quality and helps against overfitting.</p>
+    <p>After the first write-up, I parallelised self-play with multiprocessing, which added about five samples per second. I also changed the search into what I call Conservative MCTS (CMCTS). After a move, it keeps the branch of that move with its whole subtree instead of building a new tree from scratch, so the next search can save simulations or look at more positions with the same number. That added about one more sample per second.</p>
+    <figure class="fig">
+      <img src="../assets/img/alphabing/sampling.webp" alt="Histogram of self-play speed for three versions. The original pipeline clusters just above one per second, the parallel one around six, and the parallel one with Conservative MCTS around seven" width="1000" height="488" loading="lazy">
+      <figcaption>Speed of the original self-play pipeline, the parallel one (Multi) and the parallel one with CMCTS, as a histogram over many runs (Anzahl means count, pro Sekunde per second). Figure 15 of the paper.</figcaption>
+    </figure>
+  </section>
+
+  <section class="prose" id="alpha-beta-zero" aria-labelledby="abz-title">
+    <h2 id="abz-title">Alpha-Beta-Zero.</h2>
+    <p>At this point I had two very different algorithms, and on simple hardware both had their limits. Alpha-beta search depends on an inaccurate evaluation and cannot look very far. MCTS goes much deeper and is not limited by human knowledge, but it is only as good as the network that guides it. Even AlphaGo, trained on thousands of CPUs and GPUs, made obvious and fatal mistakes in its fourth game against Lee Sedol, because in games with trees this large even big networks do not always generalise. On a laptop the problem gets much worse. The good news is that most weaknesses apply to only one of the two methods.</p>
+    <div class="compare-wrap">
+      <table class="compare">
+        <caption class="sr-only">Strengths and weaknesses of alpha-beta search and AlphaZero</caption>
+        <thead><tr><th scope="col">Property</th><th scope="col">Alpha-beta</th><th scope="col">AlphaZero</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Strength limited by human knowledge</th><td class="is-bad">Yes</td><td class="is-good">No, it learns by self-play</td></tr>
+          <tr><th scope="row">Depth in the opening, where the tree branches most</th><td class="is-bad">5</td><td class="is-good">Much deeper, depending on the position<sup>1</sup></td></tr>
+          <tr><th scope="row">Blunders</th><td class="is-good">No, thanks to quiescence search and the evaluation</td><td class="is-bad">Yes, where the network does not generalise</td></tr>
+          <tr><th scope="row">Sees the structure of the board</th><td class="is-bad">Not in the evaluation, partly through quiescence search</td><td class="is-good">Yes, through the network</td></tr>
+        </tbody>
+      </table>
+      <p class="compare__note"><sup>1</sup> How much the tree narrows depends strongly on the network and on <i>τ</i>. Table 2 of the paper; the green cells are strengths, the red ones weaknesses.</p>
+    </div>
+    <p>Alpha-Beta-Zero is the part of AlphaBing that combines the two, so that the strengths of each make up for the weaknesses of the other. I had several ideas for doing this and in the end chose the simplest and most efficient one. Both searches run in parallel on the same position <i>s</i> and each picks a move. For these moves, I add up how the two searches rate them and play the move with the higher total:</p>
+    <p class="math"><i>V</i>(<i>s</i>, <i>a</i>) = <i>π<sub>s,a</sub></i> × <i>w</i> + <i>β<sub>s,a</sub></i></p>
+    <p>Here <i>π</i> is the rating from MCTS and <i>β</i> the one from alpha-beta search. The weight <i>w</i> sets how much the network is trusted, so it grows with the network’s autonomy. While the network is young, <i>w</i> is low and AlphaBing mostly follows alpha-beta. With a strong, well-trained network, <i>w</i> is high, and alpha-beta only changes the move when MCTS makes an obvious mistake, such as losing a lot of material or walking into mate.</p>
+  </section>
+
+  <div class="demo demo--abz" id="abz">
+    <div class="demo__top">
+      <p class="demo__title">Who gets to move</p>
+      <div class="chips demo__chips" role="group" aria-label="Position">
+        <button class="chip" type="button" data-abz="close" aria-pressed="true">A close call</button>
+        <button class="chip" type="button" data-abz="blunder" aria-pressed="false">MCTS blunders</button>
+      </div>
+    </div>
+    <div class="abz" data-abz="rows"></div>
+    <label class="slider"><span>Trust in the network <i>w</i> = <output data-abz="w">4.0</output></span><input type="range" min="0" max="30" step="0.5" value="4" data-abz="w-in"></label>
+    <p class="demo__fine" data-abz="note"></p>
+  </div>
+
+  <section class="prose" aria-labelledby="results-title">
+    <h3 id="results-title">Where it stands</h3>
+    <p>AlphaBing ended up as a Xiangqi engine in which a self-learning algorithm and classical alpha-beta search complement each other. On the learning side, the smaller network, the standardised inputs and the board’s symmetry brought the hardware down to a laptop, so generating two training examples takes no more than three seconds and training runs smoothly on a single GPU. Since the first write-up, I have also built a Bayes-Elo system that measures how the playing strength changes over the self-play iterations.</p>
+  </section>
+
+  <section class="prose" id="now" aria-labelledby="now-title">
+    <h2 id="now-title">What I would do now.</h2>
+    <p>I started this project when I was just getting into AI, and today I would do a few things differently.</p>
+    <p><strong>Use alpha-beta to start the training.</strong> The alpha-beta search could teach the network before self-play takes over, much as AlphaGo first learned from human games, which trades some independence for faster training.</p>
+    <p><strong>Try a vision transformer.</strong> Vision transformers now often beat CNNs at recognising patterns, and they suit Xiangqi because they see the whole board at once.</p>
+    <p><strong>Train in the cloud.</strong> Cloud training never fully worked, because its memory system needed changes to the code that I could not make at the time. Today I would run one long session and watch with the Elo system as a really strong player emerges.</p>
+    <p><strong>Replace the evaluation with NNUE.</strong> Modern versions of Stockfish evaluate positions with a very efficient network called NNUE, which is my first idea of replacing the heuristic evaluation with a network, done properly.</p>
+    <p>Chess has been called the Drosophila of AI since the 1960s, a simple test bed that teaches us about more complex systems. Alpha-Beta-Zero itself seems limited to zero-sum games, but a learned tree search checked by a classical algorithm could carry over to planning problems such as routing in logistics, where methods built on MCTS have already been applied to hard travelling-salesman problems.</p>
+    <p>AlphaBing is open source, so that others can play against it too.</p>
+  </section>
+
+  <section class="prose sources" aria-labelledby="sources-title">
+    <h2 id="sources-title">Paper and sources.</h2>
+    <p>The most recent write-up of this project is my <i>Besondere Lernleistung</i> in computer science for the Abitur, which builds on my Jugend forscht paper: Simon Ma, <a href="alphabing-paper.pdf">“Das Meistern von chinesischem Schach mit einer Kombination aus Alpha-Beta-Suche und Reinforcement Learning”</a>, Schillerschule Hannover, April 2026 (PDF, 26 pages, in German). Selected sources from it:</p>
+    <ol class="refs">
+      <li>D. Silver et al., “Mastering chess and shogi by self-play with a general reinforcement learning algorithm,” arXiv:1712.01815, 2017.</li>
+      <li>D. Silver et al., “Mastering the game of Go without human knowledge,” <i>Nature</i> 550, 354–359, 2017.</li>
+      <li>D. Silver et al., “Mastering the game of Go with deep neural networks and tree search,” <i>Nature</i> 529, 484–489, 2016.</li>
+      <li>A. L. Zobrist, “A new hashing method with application for game playing,” <i>ICGA Journal</i> 13(2), 69–73, 1990.</li>
+      <li>D. E. Knuth and R. W. Moore, “An analysis of alpha-beta pruning,” <i>Artificial Intelligence</i> 6(4), 293–326, 1975.</li>
+      <li>D. F. Beal, “A generalised quiescence search algorithm,” <i>Artificial Intelligence</i> 43(1), 85–98, 1990.</li>
+      <li>L. Kocsis and C. Szepesvári, “Bandit based Monte-Carlo planning,” <i>ECML</i>, 282–293, 2006.</li>
+      <li>M. Langer, “Evaluation of Monte-Carlo tree search for Xiangqi,” TU Darmstadt, 2021.</li>
+      <li>C. Li, K. Wang and Z. Liu, “DeepShuai: a deep RL agent for Chinese chess,” 2017.</li>
+      <li>W. He, W. Zhao and Y. Jiang, “Application of Q-learning and RBF network in Chinese chess game system,” <i>IOP Conf. Series: Materials Science and Engineering</i> 677, 2019.</li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="footer project-footer">
+  <div class="container footer__inner">
+    <div class="actions actions--wide">
+      <a class="btn btn--ghost" href="../#work">← All projects</a>
+      <a class="footer__link" href="mailto:simoma@student.ethz.ch">simoma@student.ethz.ch</a>
+      <a class="footer__link" href="https://github.com/Simuschlatz/AlphaBing">GitHub</a>
+      <button class="footer__link footer__theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><span class="when-dark">Light mode</span><span class="when-light">Dark mode</span></button>
+    </div>
+    <p class="footer__fine">© 2026 Simon Ma</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -27,11 +27,11 @@
   // What the pointer is over decides the ring's shape.
   function kind(el) {
     if (!el || !el.closest) return "";
-    if (el.closest("a, button")) return "link";
+    if (el.closest("a, button, .xq__hit")) return "link";
     if (el.classList.contains("lab__rod") && el.style.cursor) return el.style.cursor === "grabbing" ? "grabbing" : "grab";
     if (el.id === "strings") return "pick";
     if (root.dataset.vessel && !el.closest("main .section, .footer__inner")) return root.dataset.vessel; // over a 3D vessel, or turning the tree (js/hero3d.js)
-    if (el.closest(".card__media, .pastime")) return "panel"; // dark panels: a light ring in both themes
+    if (el.closest(".card__media, .pastime, .demo")) return "panel"; // dark panels: a light ring in both themes
     return "";
   }
   function look(el) {

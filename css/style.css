@@ -26,6 +26,10 @@
   --panel-line: #3A4256;
   --panel-accent: #FF6B3D;
   --panel-forecast: #4CC9F0;
+  --panel-piece: #E9E0CC;       /* Xiangqi pieces on the AlphaBing page's board */
+  --panel-piece-red: #B42318;
+  --panel-piece-black: #1D2027;
+  --paper: #FFFFFF;             /* behind figures taken from papers, which have white backgrounds */
 
   --font-display: "Space Grotesk", "Noto Sans SC", system-ui, sans-serif;
   --font-accent: "Cormorant Garamond", Georgia, serif;   /* italic highlights, via .accent */
@@ -305,6 +309,11 @@ main + .footer .footer__inner { border-top: 0; border-top-left-radius: 0; border
 .card__stack span { white-space: nowrap; }
 .card__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .card__link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; text-underline-offset: 4px; }
+.card__links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+/* A card with its own page (AlphaBing): the picture and the title lead there too. */
+a.card__media { display: block; }
+.card__title-link { color: inherit; text-decoration: none; }
+.card__title-link:hover { color: var(--text-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
 /* HemoCast card: measured frames above forecast frames, animated as a workflow by js/hemocast.js (.is-live).
    Without JavaScript the still frames stay. */
