@@ -1,0 +1,48 @@
+/* The HemoCast project page (hemocast/index.html), on top of css/style.css and css/project.css. The figure
+   panels stay dark in both themes and use only the --panel-* tokens. Measured is white, network A orange, network B blue. */
+
+.hc-teaser { margin: 18px 0 0; font-size: 16px; line-height: 1.6; color: var(--text); text-wrap: pretty; }
+
+/* ---------- Rights ---------- */
+.rights { margin-bottom: clamp(32px, 5vh, 48px); padding: 16px 20px 18px; border: 1px solid var(--accent); border-radius: var(--radius); font-size: 15px; line-height: 1.6; color: var(--muted); }
+.rights p { margin: 0; text-wrap: pretty; }
+.rights .rights__title { margin: 0 0 4px; font-family: var(--font-display); font-weight: 500; font-size: 17px; line-height: 1.4; color: var(--text); }
+.rights a { color: var(--text); text-underline-offset: 3px; }
+.rights--full { margin-top: clamp(40px, 6vh, 64px); margin-bottom: 0; padding: 22px 24px 24px; scroll-margin-top: 96px; }
+.rights--full .rights__title { font-size: 21px; margin-bottom: 8px; }
+.rights--full p + p { margin-top: 0.8em; }
+
+.prose [id] { scroll-margin-top: 96px; }
+.hc-paper { display: block; width: 100%; height: auto; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); }
+
+/* ---------- Panels ---------- */
+.fig__panel .chip { border-color: var(--panel-line); color: var(--panel-muted); }
+.fig__panel .chip:hover { color: var(--panel-text); }
+.fig__panel .chip[aria-pressed="true"], .fig__btn[aria-pressed="true"] { border-color: var(--panel-text); color: var(--panel-text); }
+.fig__panel :focus-visible { outline: 2px solid var(--panel-forecast); outline-offset: 3px; }
+.fig__panel input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: var(--panel-text); }
+.fig__panel .key { margin-right: 6px; }
+.fv__slider { display: block; }
+
+/* Figure 1: measured and both forecasts side by side at every width, the curves below */
+.fv__views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 20px); }
+.fv__view { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fv__view canvas { width: 100%; height: auto; aspect-ratio: 208 / 252; }
+.fig__panel .fv__plot { height: 200px; touch-action: pan-y; cursor: ew-resize; }
+@media (max-width: 599.98px) { .fv__view .fig__read { font-size: 11px; } .fig__panel .fv__plot { height: 180px; } }
+
+/* Figure 4: before and after, wiped by a range input laid over the picture */
+.pp__stage { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px 32px; align-items: center; }
+.pp__wipe { position: relative; height: clamp(300px, 42vw, 420px); display: grid; place-items: center; overflow: hidden; }
+.pp__wipe img { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.pp__wipe [data-pp="before"] { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
+.pp__wipe [data-pp="after"] { clip-path: inset(0 0 0 var(--cut)); }
+.pp__wipe::after { content: ""; position: absolute; inset: 0 auto 0 var(--cut); width: 1px; background: var(--panel-text); pointer-events: none; }
+.pp__wipe input[type="range"] { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.pp__wipe:focus-within:has(:focus-visible) { outline: 2px solid var(--panel-forecast); outline-offset: 3px; }
+.pp__tag { position: absolute; left: 8px; bottom: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--panel-muted); }
+.pp__tag--after { left: auto; right: 8px; }
+.pp__text p { margin: 0; font-size: 15.5px; line-height: 1.6; text-wrap: pretty; }
+.pp__text p + p { margin-top: 1em; }
+.pp__label { display: block; font-family: var(--font-mono); font-size: 12px; color: var(--panel-dim); }
+@media (max-width: 719.98px) { .pp__stage { grid-template-columns: minmax(0, 1fr); } .pp__wipe { height: 340px; } }

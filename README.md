@@ -6,6 +6,8 @@ A static site with no build step: `index.html`, `css/style.css`, `js/main.js`, `
 
 The double-pendulum project has its own page, `pendulum/index.html` (served at `/pendulum/`), styled by `css/project.css` and driven by `js/pendulum-page.js`, with the 5000 s simulation in `js/pendulum-worker.js`. The physics and statistics live in `js/pendulum-physics.js`. The chaos map in `js/chaos-map.js` is shared by the page and the pendulum card on the home page.
 
+HemoCast has its page at `hemocast/index.html` (`/hemocast/`), with `css/hemocast.css` on top of `css/project.css` and its figures in `js/hemocast-page.js`. Its text, figures, data and results (`hemocast/`, `assets/img/hemocast/`, `assets/img/hemocast-*` and the data in `js/hemocast-page.js`) are © Simon Ma, all rights reserved. No license is granted for them.
+
 ## Run locally
 
 ```sh
