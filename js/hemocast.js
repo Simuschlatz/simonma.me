@@ -359,18 +359,19 @@
     TEXT.push(...rgb("--panel-text"));
     MUTED.push(...rgb("--panel-muted"));
     root.classList.add("is-live");
+    const pace = window.Calm ? window.Calm(root.closest(".card")) : () => 1; // slows to a stop while another card is read (js/calm.js)
     let visible = true, clock = 0, last = 0;
     if ("IntersectionObserver" in window) {
       new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; }, { threshold: 0.3 }).observe(root);
     }
     const loop = (now) => {
       requestAnimationFrame(loop);
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0, rate = pace(dt);
       last = now;
       const resized = layout();
       if (reduceMotion) { if (resized) draw(STILL); return; }
-      if (!visible) return;
-      clock = (clock + dt) % LOOP;
+      if (!visible || (!rate && !resized)) return;
+      clock = (clock + dt * rate) % LOOP;
       draw(clock);
     };
     requestAnimationFrame(loop);

@@ -1,5 +1,5 @@
 // simonma.me
-// 1. Rotating greeting (EN, ZH, DE, FR).
+// 1. Greeting that rolls once through four languages (EN, ZH, DE, FR) and back to English.
 // 2. Hero background: a seeded, procedurally grown artery tree with pulsing
 //    blood-flow particles. Pure canvas 2D, no dependencies.
 
@@ -33,9 +33,12 @@
       node.lang = g.lang;
     };
 
-    setInterval(() => {
-      if (document.hidden) return;
+    // One round, then it rests on the English line, so nothing keeps moving beside the text. While it is out of
+    // sight it waits.
+    const turn = setInterval(() => {
+      if (document.hidden || document.documentElement.classList.contains("hero-gone")) return;
       i = (i + 1) % GREETINGS.length;
+      if (i === 0) clearInterval(turn);
       if (reduceMotion) { show(el, GREETINGS[i]); return; }
       // Two faces of a drum: the old greeting rolls down and away, the new one rolls in from above.
       title.querySelectorAll(".greeting.is-out").forEach((n) => n.remove());
@@ -48,7 +51,7 @@
       old.addEventListener("animationend", () => old.remove());
       title.appendChild(next);
       el = next;
-    }, reduceMotion ? 4000 : 2600);
+    }, reduceMotion ? 4000 : 2000);
   }
 
   /* ------------------------------------------------------------------ */
@@ -422,7 +425,9 @@
     let p = "";
     const track = () => {
       const next = Math.min(1, window.scrollY / window.innerHeight).toFixed(3);
-      if (next !== p) heroEl.style.setProperty("--p", (p = next));
+      if (next === p) return;
+      heroEl.style.setProperty("--p", (p = next));
+      heroEl.classList.toggle("is-left", p >= 0.2); // the cue has faded out, so its line can stop
     };
     perFrame.push(track);
     track();

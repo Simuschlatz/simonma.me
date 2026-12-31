@@ -41,7 +41,9 @@
     <style>.lab__half, .strings__hint, [data-theme-toggle] { display: none; }</style>
   </noscript>
   <script src="js/main.js" defer></script>
+  <script src="js/calm.js" defer></script>
   <script src="js/hemocast.js" defer></script>
+  <script src="js/alphabing-card.js" defer></script>
   <script src="js/chaos-map.js" defer></script>
   <script src="js/pendulum.js" defer></script>
   <script src="js/strings.js" defer></script>
@@ -159,11 +161,9 @@
       </article>
 
       <article class="card">
-        <a class="card__media card__media--cover" href="alphabing/" tabindex="-1">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset="assets/img/alphabing-still.webp">
-            <img src="assets/img/alphabing-gameplay.gif" alt="Screen recording of the AlphaBing app: a game of Xiangqi against the AI" loading="lazy" width="600" height="414">
-          </picture>
+        <a class="card__media card__media--turn" id="alphabing" href="alphabing/" tabindex="-1">
+          <picture><img src="assets/img/alphabing-still.webp" alt="The AlphaBing app: a game of Xiangqi against the AI" loading="lazy" width="600" height="414"></picture>
+          <canvas class="frames__canvas" role="img" aria-label="One turn of AlphaBing: the pieces fan out into their legal moves, alpha-beta search and a drawn Monte Carlo tree search each pick a move, their ratings are added up, and the better move is played"></canvas>
         </a>
         <div class="card__body">
           <p class="card__meta">2022 to 2023 · Open source</p>

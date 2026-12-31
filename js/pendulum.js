@@ -40,15 +40,18 @@
       onPick: (a) => { $("pick").textContent = `Start ${deg(a[0])}, ${deg(a[1])}`; },
     });
 
+    const pace = window.Calm ? window.Calm(root.closest(".card")) : () => 1; // slows to a stop while another card is read (js/calm.js)
     let visible = true, last = 0;
     if ("IntersectionObserver" in window) {
       new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; }).observe(root);
     }
     function loop(now) {
       requestAnimationFrame(loop);
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0, rate = pace(dt);
       last = now;
-      if (visible) map.frame(dt, fit);
+      if (!visible) return;
+      map.playing = rate > 0; // at rest it only redraws if its size changes
+      map.frame(dt * rate, fit);
     }
     requestAnimationFrame(loop);
   }

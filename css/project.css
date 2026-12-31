@@ -69,12 +69,15 @@
 .more > summary :is(h2, h3) { margin: 0; }
 .more__title { font-family: var(--font-display); font-weight: 500; font-size: 21px; line-height: 1.25; letter-spacing: -0.01em; } /* as an h3 */
 .more__hint { display: inline-flex; align-items: center; gap: 10px; flex: none; font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
-.more__hint::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 0.25s ease, margin 0.25s ease; }
-.more[open] > summary .more__hint::after { transform: rotate(-135deg); margin-top: 4px; }
+.more__hint::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.2s var(--ease-out); }
+.more[open] > summary .more__hint::after { transform: translateY(2px) rotate(-135deg); }
 @media (hover: hover) { .more > summary:hover .more__hint { color: var(--text); } }
 .more__open, .more[open] > summary .more__closed { display: none; }
 .more[open] > summary .more__open { display: inline; }
 .more__body { padding: 4px 0 8px; }
+/* The text fades in as the arrow turns. Its height does not slide: some toggles are several windows long. */
+.more[open] > .more__body { animation: more-in 0.2s var(--ease-out); }
+@keyframes more-in { from { opacity: 0; } }
 .more__body > :last-child { margin-bottom: 0.6em; }
 @media (prefers-reduced-motion: reduce) { .more__hint::after { transition: none; } }
 .fig__num { font-family: var(--font-mono); font-size: 13px; color: var(--text); margin-right: 4px; }

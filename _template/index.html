@@ -62,15 +62,6 @@
 <body>
 
 <header class="site-header">
-  <script>
-    // The menu eases in once the page has loaded, or after 2.5 s if something is slow.
-    (function (header) {
-      const show = () => header.classList.remove("is-waiting");
-      header.classList.add("is-waiting");
-      addEventListener("load", () => setTimeout(show, 400));
-      setTimeout(show, 2500);
-    })(document.currentScript.parentNode);
-  </script>
   <div class="container site-header__inner">
     <a class="brand" href="../" aria-label="Simon Ma, home page">
       <!-- The horse (馬, "ma") from Xiangqi -->

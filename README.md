@@ -2,7 +2,7 @@
 
 Personal site of Simon Ma: CS at ETH Zurich, deep learning for high-dimensional time-series forecasting.
 
-A static site with no build step. The home page is `index.html`, `css/style.css`, `js/main.js`, `js/hemocast.js`, `js/pendulum.js` and `js/chaos-map.js`. The hero's artery animation is plain canvas 2D.
+A static site with no build step. The home page is `index.html`, `css/style.css`, `js/main.js`, `js/hemocast.js`, `js/alphabing-card.js`, `js/calm.js`, `js/pendulum.js` and `js/chaos-map.js`. The hero's artery animation is plain canvas 2D.
 
 ## Project pages
 

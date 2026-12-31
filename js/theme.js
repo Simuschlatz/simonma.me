@@ -24,8 +24,18 @@
     window.siteTheme();
   }));
 
+  // Phones: with any touch listener on the page, iOS shows the pressed style (:active) of links and buttons.
+  document.addEventListener("touchstart", () => {}, { passive: true });
+
   // Another tab changed it, or the system did: the attribute changes, the labels follow.
   window.addEventListener("storage", (e) => { if (e.key === "theme") window.siteTheme(); });
-  new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  // Transitions are off for the moment of the change, so every color flips together with the background.
+  const flip = () => {
+    root.classList.add("is-switching");
+    void document.body.offsetHeight; // apply the new colors now, without transitions
+    root.classList.remove("is-switching");
+    label();
+  };
+  new MutationObserver(flip).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   label();
 })();

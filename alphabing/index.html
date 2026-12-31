@@ -50,15 +50,6 @@
 <body>
 
 <header class="site-header">
-  <script>
-    // The menu eases in once the page has loaded, or after 2.5 s if something is slow.
-    (function (header) {
-      const show = () => header.classList.remove("is-waiting");
-      header.classList.add("is-waiting");
-      addEventListener("load", () => setTimeout(show, 400));
-      setTimeout(show, 2500);
-    })(document.currentScript.parentNode);
-  </script>
   <div class="container site-header__inner">
     <a class="brand" href="../" aria-label="Simon Ma, home page">
       <!-- The horse (馬, "ma") from Xiangqi -->
@@ -379,6 +370,7 @@
     <p>Alpha-Beta-Zero is the part of AlphaBing that combines the two, so that the strengths of each make up for the weaknesses of the other. I had several ideas for doing this and in the end chose the simplest and most efficient one. Both searches run in parallel on the same position <i>s</i> and each picks a move. For these moves, I add up how the two searches rate them and play the move with the higher total:</p>
     <p class="math"><i>V</i>(<i>s</i>, <i>a</i>) = <i>π<sub>s,a</sub></i> × <i>w</i> + <i>β<sub>s,a</sub></i></p>
     <p>Here <i>π</i> is the rating from MCTS and <i>β</i> the one from alpha-beta search. The weight <i>w</i> sets how much the network is trusted, so it grows with the network’s autonomy. While the network is young, <i>w</i> is low and AlphaBing mostly follows alpha-beta. With a strong, well-trained network, <i>w</i> is high, and alpha-beta only changes the move when MCTS makes an obvious mistake, such as losing a lot of material or walking into mate.</p>
+    <p>The animation on the home page shows such a turn.</p>
   </section>
 
   <div class="fig fig--wide">
