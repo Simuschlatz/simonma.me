@@ -303,6 +303,12 @@ img { max-width: 100%; display: block; }
   margin: 0 0 36px; font-family: var(--font-display); font-weight: 500;
   font-size: clamp(32px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.02em;
 }
+/* A hint beside the heading, shown only where it is true: with a mouse, the cards side by side and moving (js/calm.js). */
+.section__hint { display: none; margin: 0 0 36px; font-size: 15px; color: var(--muted); }
+@media (hover: hover) and (min-width: 1080px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .section__head { display: flex; align-items: baseline; gap: 20px; }
+  .section__hint { display: block; }
+}
 
 /* ---------- Project cards ---------- */
 /* Three in a row or one per row, never two and a leftover. */
