@@ -36,10 +36,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/project.css">
+  <link rel="stylesheet" href="../css/pendulum.css">
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
     <style>[data-theme-toggle], .fig__panel { display: none; } .fig__noscript { display: block; }</style>
   </noscript>
+  <script src="../js/project.js" defer></script>
   <script src="../js/pendulum-physics.js" defer></script>
   <script src="../js/chaos-map.js" defer></script>
   <script src="../js/pendulum-page.js" defer></script>
@@ -87,7 +89,7 @@
     <figure class="fig fig--wide" id="map">
     <div class="fig__panel map">
       <div class="map__half">
-        <canvas class="map__grid" role="img" aria-label="A square map of double pendulums. Each pixel is one pendulum started at rest from the angles at that point and coloured by where its arms are. As time runs, the edges and corners turn into noise while the middle stays smooth." data-pick></canvas>
+        <canvas class="map__grid" role="img" aria-label="A square map of double pendulums. Each pixel is one pendulum started at rest from the angles at that point and colored by where its arms are. As time runs, the edges and corners turn into noise while the middle stays smooth." data-pick></canvas>
         <p class="fig__read"><span data-map="time">t = 0.0 s</span><span data-map="hover">Click a pixel to see its pendulum</span></p>
       </div>
       <div class="map__half">
@@ -100,7 +102,7 @@
       </div>
     </div>
     <p class="fig__noscript">The interactive figures on this page need JavaScript.</p>
-    <figcaption><span class="fig__num">Figure 1.</span> The phase-space map of initial conditions (θ₁, θ₂), recomputed in your browser after the one in the Drew’s Campfire video. Every pixel is a double pendulum started at rest from the angles at that point, θ₁ across and θ₂ up. Its colour shows where the arms point now: orange where the first arm hangs down, blue where the second does, white where both do and black where both point up. Each pixel is integrated with RK4 at h = 0.01 s, which is coarse but enough for a picture. Click a pixel to see its pendulum.</figcaption>
+    <figcaption><span class="fig__num">Figure 1.</span> The phase-space map of initial conditions (θ₁, θ₂), recomputed in your browser after the one in the Drew’s Campfire video. Every pixel is a double pendulum started at rest from the angles at that point, θ₁ across and θ₂ up. Its color shows where the arms point now: orange where the first arm hangs down, blue where the second does, white where both do and black where both point up. Each pixel is integrated with RK4 at h = 0.01 s, which is coarse but enough for a picture. Click a pixel to see its pendulum.</figcaption>
   </figure>
 
   <nav class="contents" aria-label="On this page">
@@ -115,9 +117,9 @@
   <div class="prose">
     <h2 id="introduction">Introduction</h2>
     <p>When you read the research question, you might think it is paradoxical to use a deterministic system like the double pendulum (DP) to generate random numbers. This thought is well justified, and it is exactly what makes this investigation mathematically interesting: it is a counter-intuitive attempt to bridge two seemingly disparate mathematical concepts, chaos and randomness.</p>
-    <p>Chaotic systems<sup class="cite"><a href="#ref-1">[1]</a></sup> like the DP are fully deterministic, governed by fixed laws, yet they produce behaviour that is unpredictable and seemingly random because of their extreme sensitivity to initial conditions. A pseudo-random number generator (PRNG) has similar properties. It generates a deterministic sequence that appears random, and this sequence changes entirely with small perturbations to the seed, the analogue of the initial condition. Furthermore, chaotic systems exhibit state-space mixing: for certain parameters, the DP explores a wide range of its accessible phase space, much like the sequence of a good PRNG should cover its full output range.</p>
+    <p>Chaotic systems<sup class="cite"><a href="#ref-1">[1]</a></sup> like the DP are fully deterministic, governed by fixed laws, yet they produce behavior that is unpredictable and seemingly random because of their extreme sensitivity to initial conditions. A pseudo-random number generator (PRNG) has similar properties. It generates a deterministic sequence that appears random, and this sequence changes entirely with small perturbations to the seed, the analogue of the initial condition. Furthermore, chaotic systems exhibit state-space mixing: for certain parameters, the DP explores a wide range of its accessible phase space, much like the sequence of a good PRNG should cover its full output range.</p>
     <p>My personal connection to this topic began four years ago, when I built a DP simulation myself. The complex equations of motion fascinated me, it was my first encounter with numerical methods in calculus, and I was captivated by the beauty of its chaotic motion. But at the time I lacked the knowledge to understand the concepts on a deeper level, so I saw this investigation as an opportunity to go deeper into numerical integration, chaos theory and statistics.</p>
-    <p>This year, I came across several videos investigating the properties of DPs, particularly the boundary between initial conditions that lead to chaotic behaviour and those that result in stable, quasi-periodic motion. One video, by Drew’s Campfire, visualised this boundary beautifully. It mapped each point of the initial-condition plane (θ₁, θ₂) to a colour and ran a DP simulation for each initial state. Over time the colours changed, and an “island” of stability formed in the middle, surrounded by a “sea” of chaos (Figure 1). I noticed that the chaotic regions looked like random noise, which sparked the research question of this investigation.</p>
+    <p>This year, I came across several videos investigating the properties of DPs, particularly the boundary between initial conditions that lead to chaotic behavior and those that result in stable, quasi-periodic motion. One video, by Drew’s Campfire, visualized this boundary beautifully. It mapped each point of the initial-condition plane (θ₁, θ₂) to a color and ran a DP simulation for each initial state. Over time the colors changed, and an “island” of stability formed in the middle, surrounded by a “sea” of chaos (Figure 1). I noticed that the chaotic regions looked like random noise, which sparked the research question of this investigation.</p>
   </div>
 
 
@@ -133,12 +135,12 @@
     <p>For the same seed, a PRNG always generates the same sequence. The most widely used algorithm is the Mersenne Twister (MT19937), with a period of 2<sup>19937</sup> − 1<sup class="cite"><a href="#ref-3">[3]</a></sup>.</p>
 
     <h3>Chaotic systems</h3>
-    <p>A chaotic system is a deterministic dynamical system that exhibits extreme sensitivity to initial conditions<sup class="cite"><a href="#ref-4">[4]</a></sup>. It is characterised by four major properties:</p>
+    <p>A chaotic system is a deterministic dynamical system that exhibits extreme sensitivity to initial conditions<sup class="cite"><a href="#ref-4">[4]</a></sup>. It is characterized by four major properties:</p>
     <ol>
       <li><strong>Determinism.</strong> Chaotic systems are fully deterministic.</li>
       <li><strong>Sensitivity to initial conditions.</strong> Tiny differences in starting states grow exponentially over time. This is the famous butterfly effect.</li>
       <li><strong>State-space mixing.</strong> The system explores its accessible phase space.</li>
-      <li><strong>Dense periodic orbits.</strong> The system comes arbitrarily close to periodic behaviour infinitely often, yet never quite settles into a repeating pattern.</li>
+      <li><strong>Dense periodic orbits.</strong> The system comes arbitrarily close to periodic behavior infinitely often, yet never quite settles into a repeating pattern.</li>
     </ol>
     <p>These properties mirror the requirements for a good PRNG. Sensitivity corresponds to seed dependence, mixing corresponds to covering the full output range, and the absence of periodicity corresponds to a long period.</p>
 
@@ -164,7 +166,7 @@
         <button class="fig__btn" type="button" data-bf="play">Pause</button>
       </div>
     </div>
-    <figcaption><span class="fig__num">Figure 2.</span> Two pendulums from my initial state, one with θ₁ nudged by δ. The plot shows the distance between their angles on a log scale, where exponential growth is a straight line; the dashed line has slope λ = 1.32 s⁻¹. Change δ and the earlier runs stay as grey lines. Every factor of ten in δ buys only ln 10 / λ ≈ 1.7 s.</figcaption>
+    <figcaption><span class="fig__num">Figure 2.</span> Two pendulums from my initial state, one with θ₁ nudged by δ. The plot shows the distance between their angles on a log scale, where exponential growth is a straight line; the dashed line has slope λ = 1.32 s⁻¹. Change δ and the earlier runs stay as gray lines. Every factor of ten in δ buys only ln 10 / λ ≈ 1.7 s.</figcaption>
   </figure>
 
   <div class="prose">
@@ -268,7 +270,7 @@
     <p>The simulation repeats this step 5,000,000 times, which makes 5000 s of simulation time.</p>
 
     <h3>Number extraction by sampling a state variable</h3>
-    <p>As established in the background theory, the DP has many properties similar to PRNGs. However, the DP itself is not a native number generator, so we need a method to sample numbers related to its behaviour. There are more complex and interesting ways to extract numbers from the state vector, such as the interval between zero crossings of a state variable, but the most intuitive and consistent method is simply sampling a state variable at regular intervals. This raises the question of which state variable and which interval to choose.</p>
+    <p>As established in the background theory, the DP has many properties similar to PRNGs. However, the DP itself is not a native number generator, so we need a method to sample numbers related to its behavior. There are more complex and interesting ways to extract numbers from the state vector, such as the interval between zero crossings of a state variable, but the most intuitive and consistent method is simply sampling a state variable at regular intervals. This raises the question of which state variable and which interval to choose.</p>
 
     <h3>Choosing the sample variable</h3>
     <p>Table 1 shows that all state variables share approximately the same Lyapunov exponent. This makes sense, since they are all part of the same chaotic system, and it means that each variable is a good choice as far as chaos is concerned. I estimated each exponent with a linear regression of the log-scaled divergence after perturbing θ₁ by 10⁻¹⁰ rad (Figure 2 shows the same growth). The divergence doubles every ln 2 / 1.32 ≈ 0.525 s, and since an angular difference cannot exceed a full rotation, it saturates at around ln 2π.</p>
@@ -303,7 +305,7 @@
         <p class="fig__read"><span data-sp="vel-peak"></span></p>
       </div>
     </div>
-    <figcaption><span class="fig__num">Figure 4.</span> Each state variable over the first 60 s (top) and its power spectrum from a DFT of 4096 samples taken every 0.05 s (bottom, normalised to the strongest frequency), computed in your browser from my initial state. The angles keep most of their power at the lowest frequencies, while the angular velocities spread it far more evenly. In this run ω₁ and ω₂ come out very close to each other.</figcaption>
+    <figcaption><span class="fig__num">Figure 4.</span> Each state variable over the first 60 s (top) and its power spectrum from a DFT of 4096 samples taken every 0.05 s (bottom, normalized to the strongest frequency), computed in your browser from my initial state. The angles keep most of their power at the lowest frequencies, while the angular velocities spread it far more evenly. In this run ω₁ and ω₂ come out very close to each other.</figcaption>
   </figure>
 
   <div class="prose">
@@ -325,7 +327,7 @@
     <p>Notably, the autocorrelation does decrease with larger Δt, dropping from R(1) = 0.474 at Δt = 0.5 s to R(1) = 0.024 at Δt = 5 s. This makes sense because the DP’s motion is continuous, and so is ω₂, so short sample intervals inevitably lead to correlated samples. On the other hand, the DP’s long-term unpredictability means that for large enough intervals the autocorrelation fades. This is reflected by |R(k)| &lt; 1.96/√n for all k ∈ [1, 30], meaning zero significant correlations for Δt ∈ {3, 5} s. The results also show that the DP has no dominant periods, since a period would cause significant autocorrelation at the lag that resonates with it. Furthermore, the sequential-pair plots show how the pairs cluster around y = x at short intervals, meaning that sequential samples are similar, whereas they spread out as the interval grows.</p>
     <p>So sample independence is given at larger intervals, but distribution uniformity is not. This motivates the need for a transformation that converts the bell-shaped distribution of ω₂ into a uniform one without changing the low autocorrelation.</p>
 
-    <h3>Histogram equalisation</h3>
+    <h3>Histogram equalization</h3>
     <p>We need to “spread out” the clustered values and “compress” the sparse regions to create a uniform distribution. Remarkably, such a transformation exists and is surprisingly simple.</p>
     <div class="lemma"><p><strong>Lemma 2 (probability integral transform<sup class="cite"><a href="#ref-10">[10]</a></sup>).</strong> For any continuous random variable X with cumulative distribution function F<sub>X</sub>, the variable U below is uniform on [0, 1]:</p><math display="block"><mrow><mi>U</mi><mo>=</mo><msub><mi>F</mi><mi>X</mi></msub><mrow><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow><mo>,</mo><mspace width="1em"/><msub><mi>F</mi><mi>X</mi></msub><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo stretchy="false">(</mo><mi>X</mi><mo>≤</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mrow></math></div>
     <p>Even though ω₂ is not random, we can treat it as if it were. Lemma 2 then means that the CDF of ω₂ transforms its Gaussian-shaped distribution into a uniform one. In practice, however, we do not know the true CDF of our samples, but we can estimate it empirically from the rank of each observation, where rank(s<sub>i</sub>) is the index of s<sub>i</sub> after sorting the samples in ascending order. Then we apply the same linear mapping to [0, 255] as with direct sampling:</p>
@@ -342,16 +344,16 @@
   </figure>
 
   <div class="prose">
-    <h3>Results with histogram equalisation</h3>
-    <p>Unsurprisingly, the χ² values are now essentially zero at all intervals, with p = 1.0, reflecting the uniform distributions. This also means that after equalisation the χ² test no longer tests anything, because the output is uniform by construction.</p>
+    <h3>Results with histogram equalization</h3>
+    <p>Unsurprisingly, the χ² values are now essentially zero at all intervals, with p = 1.0, reflecting the uniform distributions. This also means that after equalization the χ² test no longer tests anything, because the output is uniform by construction.</p>
     <div class="table-wrap">
       <table class="results">
-        <caption><span class="fig__num">Table 3.</span> Statistical analysis of ω₂ sampled with histogram equalisation.</caption>
+        <caption><span class="fig__num">Table 3.</span> Statistical analysis of ω₂ sampled with histogram equalization.</caption>
         <thead><tr><th scope="col">Δt</th><th scope="col">n</th><th scope="col">χ²</th><th scope="col">p</th><th scope="col">R(1)</th><th scope="col">Sig. lags</th><th scope="col">Result</th></tr></thead>
         <tbody><tr><th scope="row">0.5 s</th><td>10000</td><td>0.00</td><td>1.0000</td><td>0.478</td><td>9</td><td>Fail</td></tr><tr><th scope="row">1 s</th><td>5000</td><td>0.01</td><td>1.0000</td><td>0.234</td><td>5</td><td>Fail</td></tr><tr><th scope="row">3 s</th><td>1667</td><td>0.02</td><td>1.0000</td><td>0.033</td><td>0</td><td>Pass</td></tr><tr><th scope="row">5 s</th><td>1000</td><td>0.06</td><td>1.0000</td><td>0.022</td><td>0</td><td>Pass</td></tr></tbody>
       </table>
     </div>
-    <p>Importantly, the autocorrelation patterns stay the same, with zero significant lags for Δt ∈ {3, 5} s. Indeed, the autocorrelation is nearly identical for both methods at each interval. This can be explained by the probability integral transform being rank-preserving: if s<sub>i</sub> &lt; s<sub>j</sub> in the original sequence, then ψ(s<sub>i</sub>) &lt; ψ(s<sub>j</sub>) in the transformed one. The relative ordering is preserved, and so are the general autocorrelation patterns. Since the transformation is not linear, the autocorrelation values differ slightly. The transform also spreads out the sequential pairs, which were rather clustered before, even at larger intervals. In total, all statistical tests are passed for Δt ∈ {3, 5} s with histogram equalisation applied.</p>
+    <p>Importantly, the autocorrelation patterns stay the same, with zero significant lags for Δt ∈ {3, 5} s. Indeed, the autocorrelation is nearly identical for both methods at each interval. This can be explained by the probability integral transform being rank-preserving: if s<sub>i</sub> &lt; s<sub>j</sub> in the original sequence, then ψ(s<sub>i</sub>) &lt; ψ(s<sub>j</sub>) in the transformed one. The relative ordering is preserved, and so are the general autocorrelation patterns. Since the transformation is not linear, the autocorrelation values differ slightly. The transform also spreads out the sequential pairs, which were rather clustered before, even at larger intervals. In total, all statistical tests are passed for Δt ∈ {3, 5} s with histogram equalization applied.</p>
 
     <h3>Reproducing the results in your browser</h3>
     <p>Figure 6 runs the whole pipeline: the same equations, initial state and step, all 5,000,000 steps, then sampling, mapping and both tests. Switch the interval and the mapping to go through Tables 2 and 3.</p>
@@ -373,7 +375,7 @@
         </div>
         <div class="rng__group" role="group" aria-label="Mapping onto 0 to 255"><span>Mapping</span>
           <button class="chip" type="button" data-mapping="lin" aria-pressed="false">Linear</button>
-          <button class="chip" type="button" data-mapping="eq" aria-pressed="true">Equalised</button>
+          <button class="chip" type="button" data-mapping="eq" aria-pressed="true">Equalized</button>
         </div>
       </div>
       <div class="rng__trace">
@@ -401,7 +403,7 @@
         </dl>
       </div>
     </div>
-    <figcaption><span class="fig__num">Figure 6.</span> The full pipeline: 5,000,000 RK4 steps in a background thread, sampling, mapping and both tests. Linear mapping reproduces Table 2, equalised mapping Table 3, and the Mersenne Twister (seeded with 130707 as in NumPy) and the single pendulum reproduce Tables 4 and 5 exactly. Drag the small pendulum to try another seed.</figcaption>
+    <figcaption><span class="fig__num">Figure 6.</span> The full pipeline: 5,000,000 RK4 steps in a background thread, sampling, mapping and both tests. Linear mapping reproduces Table 2, equalized mapping Table 3, and the Mersenne Twister (seeded with 130707 as in NumPy) and the single pendulum reproduce Tables 4 and 5 exactly. Drag the small pendulum to try another seed.</figcaption>
   </figure>
 
   <div class="prose">
@@ -409,7 +411,7 @@
 
     <h2 id="discussion">Discussion</h2>
     <h3>Comparison with a standard PRNG</h3>
-    <p>As this investigation used Python for simulating the DP and running all the statistical analyses, I could compare the numbers extracted from the DP with those of a standard PRNG. I used NumPy’s <code>np.random.randint()</code> function, which is an implementation of MT19937, to generate sequences of the same lengths as those of the DP that passed all tests (Δt ∈ {3, 5} s with histogram equalisation). The seed was 130707.</p>
+    <p>As this investigation used Python for simulating the DP and running all the statistical analyses, I could compare the numbers extracted from the DP with those of a standard PRNG. I used NumPy’s <code>np.random.randint()</code> function, which is an implementation of MT19937, to generate sequences of the same lengths as those of the DP that passed all tests (Δt ∈ {3, 5} s with histogram equalization). The seed was 130707.</p>
     <div class="table-wrap">
       <table class="results">
         <caption><span class="fig__num">Table 4.</span> Statistical analysis of NumPy’s <code>np.random.randint()</code> (MT19937, seed 130707).</caption>
@@ -424,7 +426,7 @@
     <p>To show that chaos is essential for independence, I used the same methods to sample the angular velocity of a periodic, non-chaotic single pendulum (SP) in simulation, started at 90°. 1667 samples were generated with Δt = 3 s. The SP’s angular velocity is highly autocorrelated, with 29 of 30 lags significant.</p>
     <div class="table-wrap">
       <table class="results">
-        <caption><span class="fig__num">Table 5.</span> Single pendulum (non-chaotic) against double pendulum (chaotic), both with histogram equalisation, 1667 samples at Δt = 3 s.</caption>
+        <caption><span class="fig__num">Table 5.</span> Single pendulum (non-chaotic) against double pendulum (chaotic), both with histogram equalization, 1667 samples at Δt = 3 s.</caption>
         <thead><tr><th scope="col">System</th><th scope="col">χ²</th><th scope="col">p</th><th scope="col">R(1)</th><th scope="col">Sig. lags</th></tr></thead>
         <tbody><tr><th scope="row">Single pendulum</th><td>0.02</td><td>1.0000</td><td>−0.102</td><td>29</td></tr><tr><th scope="row">Double pendulum</th><td>0.02</td><td>1.0000</td><td>0.033</td><td>0</td></tr></tbody>
       </table>
@@ -436,11 +438,11 @@
     <math display="block"><mrow><mi>E</mi><mo>=</mo><mo>−</mo><mi>g</mi><mrow><mo stretchy="false">(</mo><mn>2</mn><mspace width="0.17em"/><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mo>.</mo></mrow></math>
     <p>For an arm to swing over the top, the pendulum must at some moment hold at least the potential energy of that position. The cheapest such position has the first arm hanging straight down and the second pointing straight up, θ₁ = 0 and θ₂ = π, where E = −g. Flipping the first arm costs more, at least E = g. Since energy is conserved, no arm can ever flip from a start with</p>
     <math display="block"><mrow><mn>2</mn><mspace width="0.17em"/><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>&gt;</mo><mn>1</mn><mo>.</mo></mrow></math>
-    <p>This curve is the edge of the island, drawn dashed in Figure 7 below. I checked it on the 120 × 120 grid of Figure 1 over 30 s of simulated time: none of the 4404 starts inside the curve flipped an arm, while 92% of the starts outside it did. Inside, the arms can only swing back and forth, and neighbouring pixels drift apart slowly, so that after 30 s their colours differed less than a third as much as those of neighbours in the sea. The island is energy conservation made visible, and it gives the first condition of my conclusion a precise shape: a start inside it can never flip an arm, and its neighbours stay alike for a long time, which is the opposite of what a seed needs. My start, (90°, 180°), has E = g, far above the edge at −g.</p>
+    <p>This curve is the edge of the island, drawn dashed in Figure 7 below. I checked it on the 120 × 120 grid of Figure 1 over 30 s of simulated time: none of the 4404 starts inside the curve flipped an arm, while 92% of the starts outside it did. Inside, the arms can only swing back and forth, and neighbouring pixels drift apart slowly, so that after 30 s their colors differed less than a third as much as those of neighbours in the sea. The island is energy conservation made visible, and it gives the first condition of my conclusion a precise shape: a start inside it can never flip an arm, and its neighbours stay alike for a long time, which is the opposite of what a seed needs. My start, (90°, 180°), has E = g, far above the edge at −g.</p>
 
     <h3 id="undersampling">Noise as undersampling</h3>
-    <p>Outside the island the map turns to noise within a few seconds, and it is worth asking what that noise is. At any fixed time t, the state of a pendulum is a smooth function of its start, because the equations of motion have smooth right-hand sides, so their solutions depend smoothly on the initial conditions. The map is therefore a smooth picture at every finite time, and what chaos changes is its scale. Two starts δ apart end up about δe<sup>λt</sup> apart, so a full change of colour at time t comes from starts only about e<sup>−λt</sup> radians apart. The detail of the picture gets finer exponentially.</p>
-    <p>The screen samples this picture on a grid. Neighbouring pixels in Figure 1 start 3° (0.052 rad) apart, so they stop resembling each other once 0.052 · e<sup>λt</sup> reaches about a radian, after ln 19 / 1.32 ≈ 2.2 s. That is about when the sea in Figure 1 turns grainy. From then on the colour changes faster from one pixel to the next than the grid can follow. A grid needs at least two pixels for every stripe it shows, the Nyquist limit of the sampling theorem, so the finer stripes fold back into the picture as aliasing, which looks like noise. The noise in the map is deterministic structure that is finer than a pixel.</p>
+    <p>Outside the island the map turns to noise within a few seconds, and it is worth asking what that noise is. At any fixed time t, the state of a pendulum is a smooth function of its start, because the equations of motion have smooth right-hand sides, so their solutions depend smoothly on the initial conditions. The map is therefore a smooth picture at every finite time, and what chaos changes is its scale. Two starts δ apart end up about δe<sup>λt</sup> apart, so a full change of color at time t comes from starts only about e<sup>−λt</sup> radians apart. The detail of the picture gets finer exponentially.</p>
+    <p>The screen samples this picture on a grid. Neighbouring pixels in Figure 1 start 3° (0.052 rad) apart, so they stop resembling each other once 0.052 · e<sup>λt</sup> reaches about a radian, after ln 19 / 1.32 ≈ 2.2 s. That is about when the sea in Figure 1 turns grainy. From then on the color changes faster from one pixel to the next than the grid can follow. A grid needs at least two pixels for every stripe it shows, the Nyquist limit of the sampling theorem, so the finer stripes fold back into the picture as aliasing, which looks like noise. The noise in the map is deterministic structure that is finer than a pixel.</p>
     <p>This makes a prediction I could test. Zooming in by a factor k brings the pixels k times closer together, so the noise should arrive ln k / λ later, about ln 4 / 1.32 ≈ 1.05 s for every fourfold zoom, whatever the resolution. Figure 7 runs the whole map next to three nested windows, each a quarter as wide as the one before. In each window the noise first resolves into the stretched and folded filaments it came from, and then turns to noise again, a little later each time. At four centres in the sea, the noise reached the 64× window 2.0 to 2.5 s after the 4× window, against 2 ln 4 / λ ≈ 2.1 s predicted.</p>
   </div>
 
@@ -448,11 +450,11 @@
     <div class="fig__panel zm">
       <div class="zm__maps">
         <div class="zm__cell"><canvas class="zm__map" role="img" aria-label="The whole chaos map, with the edge of the island dashed and the first zoom window outlined" data-pick></canvas><p class="fig__read"><span class="fig__key"><i class="key key--dim"></i>whole map</span></p></div>
-        <div class="zm__cell"><canvas class="zm__map" role="img" aria-label="The map zoomed in four times around the centre" data-pick></canvas><p class="fig__read"><span class="fig__key"><i class="key key--text"></i>4×</span></p></div>
-        <div class="zm__cell"><canvas class="zm__map" role="img" aria-label="The map zoomed in sixteen times around the same centre" data-pick></canvas><p class="fig__read"><span class="fig__key"><i class="key key--forecast"></i>16×</span></p></div>
-        <div class="zm__cell"><canvas class="zm__map" role="img" aria-label="The map zoomed in sixty-four times around the same centre" data-pick></canvas><p class="fig__read"><span class="fig__key"><i class="key key--accent"></i>64×</span></p></div>
+        <div class="zm__cell"><canvas class="zm__map" role="img" aria-label="The map zoomed in four times around the center" data-pick></canvas><p class="fig__read"><span class="fig__key"><i class="key key--text"></i>4×</span></p></div>
+        <div class="zm__cell"><canvas class="zm__map" role="img" aria-label="The map zoomed in sixteen times around the same center" data-pick></canvas><p class="fig__read"><span class="fig__key"><i class="key key--forecast"></i>16×</span></p></div>
+        <div class="zm__cell"><canvas class="zm__map" role="img" aria-label="The map zoomed in sixty-four times around the same center" data-pick></canvas><p class="fig__read"><span class="fig__key"><i class="key key--accent"></i>64×</span></p></div>
       </div>
-      <canvas class="zm__plot" role="img" aria-label="Share of neighbouring pixels that differ in colour against time, one line per window. Each line rises later than the one before, by about a second per fourfold zoom."></canvas>
+      <canvas class="zm__plot" role="img" aria-label="Share of neighbouring pixels that differ in color against time, one line per window. Each line rises later than the one before, by about a second per fourfold zoom."></canvas>
       <p class="fig__read"><span data-zm="time">t = 0.0 s</span><span data-zm="read"></span></p>
       <div class="fig__controls">
         <button class="fig__btn" type="button" data-zm="play">Pause</button>
@@ -460,7 +462,7 @@
         <span class="fig__read" data-zm="centre"></span>
       </div>
     </div>
-    <figcaption><span class="fig__num">Figure 7.</span> The whole map and three windows around the same centre, each four times narrower than the one before, all run in step at the same resolution. Each window is outlined on the map before it, and the dashed curve is the edge of the island, 2 cos θ₁ + cos θ₂ = 1. The plot shows the share of neighbouring pixels in the sea whose colours differ by more than half their range, and the dots mark where each window reaches 40%. Click any of the maps to zoom in there instead.</figcaption>
+    <figcaption><span class="fig__num">Figure 7.</span> The whole map and three windows around the same center, each four times narrower than the one before, all run in step at the same resolution. Each window is outlined on the map before it, and the dashed curve is the edge of the island, 2 cos θ₁ + cos θ₂ = 1. The plot shows the share of neighbouring pixels in the sea whose colors differ by more than half their range, and the dots mark where each window reaches 40%. Click any of the maps to zoom in there instead.</figcaption>
   </figure>
 
   <div class="prose">
@@ -473,20 +475,20 @@
     <h3>Limitations of the double pendulum as a PRNG</h3>
     <ul>
       <li>The DP’s accessible state space is fundamentally limited by physical constraints like energy conservation.</li>
-      <li>Speed: simulating the DP, sampling a state variable and equalising the histogram is far more compute-intensive than traditional PRNGs like MT19937, which severely limits its practical use.</li>
-      <li>The method needs post-processing with histogram equalisation to create uniform distributions. This is mathematically elegant, but it produces a perfectly uniform distribution every time, which is not realistic, as the fluctuations around the theoretical uniform distribution in MT19937’s output show.</li>
-      <li>Histogram equalisation requires batch processing. All numbers need to be generated beforehand, which makes procedural real-time number generation impossible.</li>
+      <li>Speed: simulating the DP, sampling a state variable and equalizing the histogram is far more compute-intensive than traditional PRNGs like MT19937, which severely limits its practical use.</li>
+      <li>The method needs post-processing with histogram equalization to create uniform distributions. This is mathematically elegant, but it produces a perfectly uniform distribution every time, which is not realistic, as the fluctuations around the theoretical uniform distribution in MT19937’s output show.</li>
+      <li>Histogram equalization requires batch processing. All numbers need to be generated beforehand, which makes procedural real-time number generation impossible.</li>
       <li>Limited floating-point precision might fail to capture tiny deviations between similar states, which could cause eventual periodicity: even if the exact same state is never reached, the simulation cannot represent the difference. This is a minor limitation.</li>
     </ul>
 
     <h2 id="conclusion">Conclusion</h2>
     <p>This investigation showed how the DP can be simulated numerically with RK4, and it quantified the pendulum’s sensitivity to perturbations of a given initial state. Through frequency analysis, ω₂ was chosen as the sample state variable.</p>
-    <p>The analyses of autocorrelation and uniformity showed that simply sampling ω₂ at regular, large intervals creates independent numbers, reflecting the DP’s unpredictable behaviour. However, this simple sampling produces Gaussian-like distributed values, which the probability integral transform corrects.</p>
+    <p>The analyses of autocorrelation and uniformity showed that simply sampling ω₂ at regular, large intervals creates independent numbers, reflecting the DP’s unpredictable behavior. However, this simple sampling produces Gaussian-like distributed values, which the probability integral transform corrects.</p>
     <p>The investigation thus confirmed that the DP shares most of the key properties of PRNGs (sensitivity to the initial condition or seed, independence and uniformity of the distribution) and that chaos is essential in creating them. But this is not unconditional. My answer to the question “To what extent can the chaotic properties of a DP be used to generate pseudo-random numbers?” is that the DP can generate sequences that reliably pass statistical tests for uniformity and independence if</p>
     <ol>
       <li>the DP starts from a chaotic, high-energy initial condition,</li>
       <li>the sample interval is long enough (Δt ≥ 3 s), and</li>
-      <li>histogram equalisation is applied to enforce uniformity.</li>
+      <li>histogram equalization is applied to enforce uniformity.</li>
     </ol>
 
     <h3>Reflection</h3>
@@ -503,7 +505,7 @@
     </ol>
     <p>It also has limitations:</p>
     <ul>
-      <li>It is essentially a case study of one initial condition, or seed. The results should generalise to other high-energy initial conditions, but investigating this was beyond the scope of the investigation. Figure 6 lets you try other seeds.</li>
+      <li>It is essentially a case study of one initial condition, or seed. The results should generalize to other high-energy initial conditions, but investigating this was beyond the scope of the investigation. Figure 6 lets you try other seeds.</li>
       <li>Despite RK4’s accuracy, numerical errors grow exponentially because of the Lyapunov instability, so the results will not perfectly mirror an ideal physical pendulum.</li>
       <li>The statistical tests connect well to the major properties a good PRNG should have, but there are more thorough tests, like the NIST Statistical Test Suite<sup class="cite"><a href="#ref-11">[11]</a></sup>, which also test for cryptographic security.</li>
     </ul>

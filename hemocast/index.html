@@ -45,6 +45,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
     <style>[data-theme-toggle], .fig__panel { display: none; } .fig__noscript { display: block; }</style>
   </noscript>
+  <script src="../js/project.js" defer></script>
   <script src="../js/hemocast-page.js" defer></script>
   <script src="../js/cursor.js" defer></script>
   <script src="../js/theme.js" defer></script>
@@ -85,7 +86,7 @@
     <p class="card__meta">Forecasts from May 2025, before I joined Hannover Medical School · 6 min read</p>
     <h1 class="article__title">HemoCast: forecasting 4D stroke scans</h1>
     <p class="article__question">Can we stop a brain scan early and forecast the rest?</p>
-    <p class="hc-teaser">This page is only a teaser. It covers the clinical motivation, a first example and the preprocessing. The network architectures and the full evaluation will follow once the paper is published.</p>
+    <p class="article__note">This page is only a teaser. It covers the clinical motivation, a first example and the preprocessing. The network architectures and the full evaluation will follow once the paper is published.</p>
   </header>
 
   <aside class="rights" aria-labelledby="rights-title">
@@ -119,7 +120,7 @@
   </div>
 
   <figure class="fig fig--wide">
-    <img class="hc-paper" src="../assets/img/hemocast/pitfall.webp" width="1680" height="696" loading="lazy" alt="Six frames of a CT perfusion scan, the last one smeared by head movement, and the four perfusion maps computed from them. Arrows on the transit time and delay maps point to regions that falsely look poorly perfused.">
+    <img class="fig__paper" src="../assets/img/hemocast/pitfall.webp" width="1680" height="696" loading="lazy" alt="Six frames of a CT perfusion scan, the last one smeared by head movement, and the four perfusion maps computed from them. Arrows on the transit time and delay maps point to regions that falsely look poorly perfused.">
     <figcaption><span class="fig__num">Figure 2.</span> The last frame of this scan is corrupted by motion artifacts (red). The arrows mark regions on the maps for mean transit time (MTT) and tracer delay that falsely indicate hypoperfusion.</figcaption>
   </figure>
 
@@ -128,7 +129,7 @@
   </div>
 
   <figure class="fig fig--wide">
-    <img class="hc-paper" src="../assets/img/hemocast/workflow.webp" width="1574" height="766" loading="lazy" alt="Illustration of the clinical workflow with forecasting. Three acquired frames go into a video-prediction network, which returns three predicted frames. The perfusion maps are computed from all six. Arrows on the transit time and delay maps point to the regions that looked poorly perfused in Figure 2 and no longer do.">
+    <img class="fig__paper" src="../assets/img/hemocast/workflow.webp" width="1574" height="766" loading="lazy" alt="Illustration of the clinical workflow with forecasting. Three acquired frames go into a video-prediction network, which returns three predicted frames. The perfusion maps are computed from all six. Arrows on the transit time and delay maps point to the regions that looked poorly perfused in Figure 2 and no longer do.">
     <figcaption><span class="fig__num">Figure 3.</span> An illustration of the clinical workflow with perfusion forecasting, not a result. A predicted frame (green) would replace the one with motion artifacts, so the false hypoperfusion from Figure 2 would no longer appear on the maps (arrows).</figcaption>
   </figure>
 

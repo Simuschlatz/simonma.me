@@ -36,18 +36,6 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Menu: fades in its backdrop once the page scrolls, as on the home page */
-  /* ------------------------------------------------------------------ */
-  const header = document.querySelector(".site-header");
-  let scrolled = null;
-  const onScroll = () => {
-    const s = window.scrollY > 24;
-    if (s !== scrolled) header.classList.toggle("is-scrolled", (scrolled = s));
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
-  /* ------------------------------------------------------------------ */
   /* Board: pseudo-legal and legal moves, and the Zobrist key with LaZo   */
   /* ------------------------------------------------------------------ */
   function startBoard() {

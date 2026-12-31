@@ -85,7 +85,7 @@
     function box() {
       const u = unit();
       if (!o.axes) { const top = 8 * u; return { l: 0, t: top, side: Math.min(grid.width, grid.height - top), u }; }
-      const l = 34 * u, b = 22 * u, top = 10 * u; // room for the marker at 180°
+      const l = 40 * u, b = 22 * u, top = 10 * u; // room for "−180°" on the left and the marker at the top
       return { l, t: top, side: Math.min(grid.width - l - 4 * u, grid.height - b - top), u };
     }
     const norm = (a) => (a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a); // keeps 180° at the top edge

@@ -35,36 +35,52 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@500&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/project.css">
   <link rel="stylesheet" href="../css/alphabing.css">
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@500&display=swap">
-    <style>.demo, [data-theme-toggle] { display: none; }</style>
+    <style>[data-theme-toggle], .fig__panel { display: none; } .fig__noscript { display: block; }</style>
   </noscript>
+  <script src="../js/project.js" defer></script>
   <script src="../js/xiangqi.js" defer></script>
   <script src="../js/alphabing.js" defer></script>
   <script src="../js/cursor.js" defer></script>
   <script src="../js/theme.js" defer></script>
 </head>
-<body class="project">
+<body>
 
 <header class="site-header">
+  <script>
+    // The menu eases in once the page has loaded, or after 2.5 s if something is slow.
+    (function (header) {
+      const show = () => header.classList.remove("is-waiting");
+      header.classList.add("is-waiting");
+      addEventListener("load", () => setTimeout(show, 400));
+      setTimeout(show, 2500);
+    })(document.currentScript.parentNode);
+  </script>
   <div class="container site-header__inner">
     <a class="brand" href="../" aria-label="Simon Ma, home page">
+      <!-- The horse (馬, "ma") from Xiangqi -->
       <svg class="brand__piece" viewBox="0 0 28 28" width="28" height="28" fill="currentColor" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M13.0 19.4Q13.0 19.3 13.0 19.1Q12.5 18.0 12.3 17.4Q12.0 16.8 11.8 16.6Q11.7 16.3 11.6 16.2Q11.5 16.2 11.4 16.2Q11.2 16.2 10.9 16.3Q10.6 16.5 10.6 16.7Q10.6 16.8 10.7 17.0Q11.0 17.5 11.2 18.3Q11.5 19.0 11.7 19.6Q11.9 20.0 12.2 20.0Q12.4 20.0 12.7 19.8Q13.0 19.7 13.0 19.4ZM9.0 16.1Q8.7 16.1 8.6 16.5Q8.2 17.3 7.8 18.2Q7.4 19.1 6.9 19.8Q6.8 20.0 6.8 20.1Q6.8 20.3 7.0 20.5Q7.1 20.6 7.3 20.7Q7.5 20.8 7.6 20.8Q7.8 20.8 8.0 20.5Q8.5 19.7 8.9 18.8Q9.3 18.0 9.6 17.4Q9.8 16.8 9.8 16.6Q9.8 16.4 9.6 16.2Q9.4 16.1 9.2 16.1ZM16.0 18.7Q16.0 18.5 15.7 18.1Q15.4 17.6 15.1 17.1Q14.7 16.5 14.4 16.1Q14.2 15.9 14.0 15.9Q13.8 15.9 13.5 16.0Q13.3 16.2 13.3 16.4Q13.3 16.5 13.3 16.6Q13.4 16.7 13.4 16.7Q13.7 17.2 14.1 17.8Q14.5 18.4 14.7 19.0Q14.9 19.3 15.1 19.3Q15.4 19.3 15.7 19.2Q16.0 19.0 16.0 18.7ZM18.8 18.1Q18.8 18.0 18.6 17.8Q18.4 17.5 18.1 17.1Q17.9 16.7 17.6 16.4Q17.3 16.0 17.1 15.7Q16.8 15.5 16.7 15.5Q16.5 15.5 16.2 15.7Q16.0 15.9 16.0 16.1Q16.0 16.2 16.1 16.4Q16.4 16.8 16.8 17.4Q17.3 17.9 17.5 18.4Q17.6 18.6 17.7 18.7Q17.8 18.8 18.0 18.8Q18.0 18.8 18.2 18.7Q18.4 18.6 18.6 18.4Q18.8 18.3 18.8 18.1ZM13.9 12.7L13.9 14.2L10.8 14.4L10.8 12.9ZM13.9 10.3L13.9 11.7L10.8 11.9L10.8 10.6ZM13.9 8.0L13.9 9.3L10.8 9.5L10.8 8.2ZM18.7 20.1L18.7 20.1Q18.1 19.9 17.7 19.7Q17.2 19.5 16.7 19.3Q16.3 19.2 16.2 19.2Q15.9 19.2 15.9 19.4Q15.9 19.6 16.2 19.9Q16.6 20.3 17.1 20.6Q17.6 21.0 18.1 21.2Q18.6 21.5 18.8 21.5Q19.2 21.5 19.5 21.2Q19.8 21.0 20.0 20.7Q20.1 20.4 20.2 20.1Q20.6 19.1 20.8 17.9Q21.0 16.8 21.1 15.1Q21.1 15.0 21.2 14.9Q21.2 14.8 21.2 14.6Q21.2 14.4 21.0 14.2Q20.7 13.9 20.3 13.9L20.2 13.9L15.2 14.2L15.2 12.7L18.4 12.4Q18.5 12.4 18.5 12.4Q19.0 12.3 19.0 12.1Q19.0 11.9 18.8 11.7Q18.6 11.5 18.4 11.4Q18.2 11.3 18.0 11.3Q17.9 11.3 17.7 11.3Q17.4 11.5 17.0 11.5L15.2 11.6L15.2 10.3L18.3 10.0Q18.6 10.0 18.8 9.9Q18.9 9.8 18.9 9.6Q18.9 9.4 18.7 9.2Q18.5 9.1 18.3 9.0Q18.0 8.9 17.9 8.9Q17.8 8.9 17.7 8.9Q17.5 8.9 17.3 9.0Q17.1 9.0 16.9 9.0L15.2 9.2L15.2 7.9L19.0 7.7Q19.2 7.7 19.4 7.6Q19.6 7.5 19.6 7.3Q19.6 7.1 19.4 6.9Q19.1 6.7 18.9 6.6Q18.6 6.5 18.5 6.5Q18.4 6.5 18.4 6.5Q18.3 6.5 18.2 6.5Q18.0 6.6 17.9 6.6Q17.7 6.7 17.5 6.7L10.8 7.1Q10.3 6.9 10.0 6.8Q9.8 6.7 9.6 6.7Q9.3 6.7 9.3 6.9Q9.3 7.1 9.4 7.2Q9.5 7.6 9.5 8.1L9.4 14.0Q9.4 14.3 9.4 14.6Q9.4 14.9 9.3 15.2Q9.3 15.3 9.3 15.4Q9.3 15.7 9.5 15.8Q9.8 16.0 10.0 16.0Q10.2 16.1 10.3 16.1Q10.8 16.1 10.8 15.6L10.8 15.5L19.8 15.1Q19.7 16.6 19.5 17.8Q19.2 18.9 18.7 20.0Q18.7 20.1 18.7 20.1Z"/></svg>
       <span class="brand__name">Simon Ma</span>
     </a>
-    <nav class="nav" aria-label="Site">
-      <a href="../#work">Projects</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="../#work" aria-current="true">Work</a>
+      <a href="../#awards">Awards</a>
+      <a href="../#path">Path</a>
+      <a class="nav__wide" href="../#off-screen">Off-Screen</a>
       <a href="../#contact">Contact</a>
     </nav>
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><svg class="theme-toggle__sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg><svg class="theme-toggle__moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.6 12.3A7 7 0 0 1 7.7 3.4a7 7 0 1 0 8.9 8.9Z"/></svg></button>
   </div>
 </header>
 
-<main class="container article">
+<main class="article" id="top">
 
   <header class="article__head">
-    <p class="card__meta">2022 to 2023 · Open source · About a 15-minute read</p>
+    <a class="article__back" href="../#work">← All projects</a>
+    <p class="card__meta">2022 to 2023 · Open source · 15 min read</p>
     <h1 class="article__title">AlphaBing: a self-taught Xiangqi engine</h1>
     <p class="article__lede">AlphaBing is a Xiangqi engine in Python that combines a classical alpha-beta search with a neural network that learns only from games against itself, and it trains on a laptop. I built it because I wanted my own AlphaZero for Chinese chess. This page follows my most recent write-up of the project, which you can read in full below.</p>
     <div class="actions">
@@ -73,10 +89,10 @@
     </div>
   </header>
 
-  <figure class="article__hero">
+  <figure class="fig article__hero">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="../assets/img/alphabing-still.webp">
-      <img src="../assets/img/alphabing-gameplay.gif" alt="Screen recording of the AlphaBing app: a game of Xiangqi against the AI" width="600" height="414">
+      <img class="fig__shot" src="../assets/img/alphabing-gameplay.gif" alt="Screen recording of the AlphaBing app: a game of Xiangqi against the AI" width="600" height="414">
     </picture>
   </figure>
 
@@ -103,7 +119,7 @@
 
     <h3>The game</h3>
     <figure class="fig fig--side">
-      <img src="../assets/img/alphabing/gui.webp" alt="The Xiangqi starting position in the AlphaBing app: black pieces at the top, red at the bottom, with the river across the middle" width="585" height="646" loading="lazy">
+      <img class="fig__paper" src="../assets/img/alphabing/gui.webp" alt="The Xiangqi starting position in the AlphaBing app: black pieces at the top, red at the bottom, with the river across the middle" width="585" height="646" loading="lazy">
       <figcaption>The starting position in the AlphaBing app. Figure 1 of the paper.</figcaption>
     </figure>
     <p>Xiangqi has been played all over China since the ninth century. It looks like chess at first, but the pieces stand on the 90 intersections of a 9 × 10 grid, a river splits the board in two, and each general lives in a palace of nine points marked with diagonals. Four pieces matter most for what follows.</p>
@@ -135,38 +151,41 @@
   </section>
 
   <figure class="fig fig--wide">
-    <img src="../assets/img/alphabing/movegen.webp" alt="Three copies of one position: the board alone, every move the piece patterns allow drawn as orange arrows, and the fewer legal moves left after the filter drawn as blue arrows" width="1462" height="534" loading="lazy">
+    <img class="fig__paper" src="../assets/img/alphabing/movegen.webp" alt="Three copies of one position: the board alone, every move the piece patterns allow drawn as orange arrows, and the fewer legal moves left after the filter drawn as blue arrows" width="1462" height="534" loading="lazy">
     <figcaption>A position, the moves the piece patterns allow before the filter (captures in dark red) and the legal moves after it. Figure 4 of the paper.</figcaption>
   </figure>
 
-  <div class="demo demo--board" id="board" aria-label="Interactive Xiangqi board">
-    <div class="demo__stage">
-      <svg class="xq" viewBox="0 0 380 420" role="group" aria-label="Xiangqi board. Select a piece of the side to move to see its moves, then select a target to play it."></svg>
-    </div>
-    <div class="demo__side">
-      <p class="demo__title">Try the move generator</p>
-      <div class="chips demo__chips" role="group" aria-label="Position">
-        <button class="chip" type="button" data-fen="start" aria-pressed="true">Start</button>
-        <button class="chip" type="button" data-fen="screen" aria-pressed="false">One screen</button>
-        <button class="chip" type="button" data-fen="screens" aria-pressed="false">Two screens</button>
-        <button class="chip" type="button" data-fen="enemy" aria-pressed="false">Enemy screen</button>
+  <div class="fig fig--wide">
+    <div class="fig__panel demo--board" id="board" aria-label="Interactive Xiangqi board">
+      <div class="demo__stage">
+        <svg class="xq" viewBox="0 0 380 420" role="group" aria-label="Xiangqi board. Select a piece of the side to move to see its moves, then select a target to play it."></svg>
       </div>
-      <p class="demo__note" data-board="note">Select a red piece to see its moves, then select a blue point to play one. Both sides are yours.</p>
-      <ul class="demo__legend">
-        <li><i class="key key--legal"></i>legal</li>
-        <li><i class="key key--illegal"></i>the pattern allows it, but it leaves the own general attacked</li>
-      </ul>
-      <dl class="demo__readout">
-        <div><dt>To move</dt><dd data-board="turn"></dd></div>
-        <div><dt>Selected</dt><dd data-board="sel">nothing</dd></div>
-        <div><dt>Zobrist key</dt><dd data-board="key"></dd></div>
-        <div><dt>Last update</dt><dd data-board="xor"></dd></div>
-      </dl>
-      <div class="demo__buttons">
-        <button class="chip" type="button" data-board="undo" disabled>Undo</button>
+      <div class="demo__side">
+        <p class="fig__title">Try the move generator</p>
+        <div class="chips" role="group" aria-label="Position">
+          <button class="chip" type="button" data-fen="start" aria-pressed="true">Start</button>
+          <button class="chip" type="button" data-fen="screen" aria-pressed="false">One screen</button>
+          <button class="chip" type="button" data-fen="screens" aria-pressed="false">Two screens</button>
+          <button class="chip" type="button" data-fen="enemy" aria-pressed="false">Enemy screen</button>
+        </div>
+        <p class="demo__note" data-board="note">Select a red piece to see its moves, then select a blue point to play one. Both sides are yours.</p>
+        <ul class="demo__legend">
+          <li><i class="key key--legal"></i>legal</li>
+          <li><i class="key key--illegal"></i>the pattern allows it, but it leaves the own general attacked</li>
+        </ul>
+        <dl class="demo__readout">
+          <div><dt>To move</dt><dd data-board="turn"></dd></div>
+          <div><dt>Selected</dt><dd data-board="sel">nothing</dd></div>
+          <div><dt>Zobrist key</dt><dd data-board="key"></dd></div>
+          <div><dt>Last update</dt><dd data-board="xor"></dd></div>
+        </dl>
+        <div class="demo__buttons">
+          <button class="fig__btn" type="button" data-board="undo" disabled>Undo</button>
+        </div>
       </div>
+      <p class="fig__fine">The three cannon positions come from Figure 5 of the paper. To keep it short, this board checks legality by trying each move and looking for attacks on the general, which would be too slow inside a search but finds the same moves.</p>
     </div>
-    <p class="demo__fine">The three cannon positions come from Figure 5 of the paper. To keep it short, this board checks legality by trying each move and looking for attacks on the general, which would be too slow inside a search but finds the same moves.</p>
+    <p class="fig__noscript">This interactive figure needs JavaScript.</p>
   </div>
 
   <section class="prose" aria-labelledby="perft-title">
@@ -174,30 +193,33 @@
     <p>To test the generator, I counted every position up to five moves deep from several positions, a test called perft, and compared the counts with established Xiangqi move generators. They matched, which shows that the rules and all their edge cases are complete. The same test measures speed, and the generator went through ten versions before I was happy with it. The fastest reaches up to 1,080,000 leaves of the search tree per second on my laptop.</p>
   </section>
 
-  <div class="demo demo--perft" id="perft">
-    <div class="demo__half">
-      <p class="demo__title">Perft from the starting position</p>
-      <table class="perft">
-        <thead><tr><th scope="col">Depth</th><th scope="col"><span class="sr-only">Size</span></th><th scope="col">Counted here</th><th scope="col">Reference</th></tr></thead>
-        <tbody>
-          <tr data-depth="1"><td>1</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>44</td></tr>
-          <tr data-depth="2"><td>2</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>1,920</td></tr>
-          <tr data-depth="3"><td>3</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>79,666</td></tr>
-          <tr data-depth="4"><td>4</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>3,290,240</td></tr>
-          <tr data-depth="5"><td>5</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>133,312,995</td></tr>
-        </tbody>
-      </table>
-      <div class="demo__buttons">
-        <button class="chip" type="button" data-perft="run">Count to depth 4</button>
-        <button class="chip" type="button" data-perft="run5">Count depth 5 too</button>
+  <div class="fig fig--wide">
+    <div class="fig__panel demo--perft" id="perft">
+      <div class="demo__half">
+        <p class="fig__title">Perft from the starting position</p>
+        <table class="perft">
+          <thead><tr><th scope="col">Depth</th><th scope="col"><span class="sr-only">Size</span></th><th scope="col">Counted here</th><th scope="col">Reference</th></tr></thead>
+          <tbody>
+            <tr data-depth="1"><td>1</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>44</td></tr>
+            <tr data-depth="2"><td>2</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>1,920</td></tr>
+            <tr data-depth="3"><td>3</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>79,666</td></tr>
+            <tr data-depth="4"><td>4</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>3,290,240</td></tr>
+            <tr data-depth="5"><td>5</td><td class="perft__bar"><i></i></td><td data-perft="n">–</td><td>133,312,995</td></tr>
+          </tbody>
+        </table>
+        <div class="demo__buttons">
+          <button class="fig__btn" type="button" data-perft="run">Count to depth 4</button>
+          <button class="fig__btn" type="button" data-perft="run5">Count depth 5 too</button>
+        </div>
+        <p class="fig__fine" data-perft="status">The bars grow on a log scale, since each level is about 40 times larger than the one before. Depth 5 can take half a minute, because it means 133 million positions.</p>
       </div>
-      <p class="demo__fine" data-perft="status">The bars grow on a log scale, since each level is about 40 times larger than the one before. Depth 5 can take half a minute, because it means 133 million positions.</p>
+      <div class="demo__half">
+        <p class="fig__title">Ten versions of AlphaBing’s generator</p>
+        <div class="chart" data-chart="versions"></div>
+        <p class="fig__fine">Time for perft to depth 4, in seconds, read off Figure 12 of the paper. Hover or tap a point.</p>
+      </div>
     </div>
-    <div class="demo__half">
-      <p class="demo__title">Ten versions of AlphaBing’s generator</p>
-      <div class="chart" data-chart="versions"></div>
-      <p class="demo__fine">Time for perft to depth 4, in seconds, read off Figure 12 of the paper. Hover or tap a point.</p>
-    </div>
+    <p class="fig__noscript">This interactive figure needs JavaScript.</p>
   </div>
 
   <section class="prose" id="search" aria-labelledby="search-title">
@@ -213,7 +235,7 @@
     </table>
     <p>Piece-square tables then refine these values point by point, because a piece is worth more on some points than on others. A chariot in front of the enemy palace is stronger than one in a corner. The tables make the evaluation more robust, but it still looks only at where the pieces stand and not at the structure of the board, which can make it badly wrong.</p>
     <figure class="fig">
-      <img src="../assets/img/alphabing/pst.webp" alt="Three heat maps over the 9 by 10 board for the soldier, chariot and horse, darker where the piece is worth more. The soldier gains value once it crosses the river, the horse is strongest a few rows into enemy territory" width="1084" height="411" loading="lazy">
+      <img class="fig__paper" src="../assets/img/alphabing/pst.webp" alt="Three heat maps over the 9 by 10 board for the soldier, chariot and horse, darker where the piece is worth more. The soldier gains value once it crosses the river, the horse is strongest a few rows into enemy territory" width="1084" height="411" loading="lazy">
       <figcaption>Piece-square tables for the soldier, chariot and horse (Bauer, Turm, Pferd), darker where a piece is worth more. Values from xqwlight. Figure 6 of the paper.</figcaption>
     </figure>
 
@@ -228,26 +250,28 @@
     <p>The weight <i>m</i> sets how much the captured piece counts. Most branches were cut when <i>m</i> is at least the highest piece value divided by the lowest, so that even taking a weak piece with a strong one comes before every quiet move, since captures are the moves most likely to win material.</p>
   </section>
 
-  <div class="demo demo--tree" id="tree">
-    <div class="demo__top">
-      <p class="demo__title">Three searches over the same tree</p>
-      <div class="chips demo__chips" role="group" aria-label="Search">
-        <button class="chip" type="button" data-mode="minimax" aria-pressed="true">Minimax</button>
-        <button class="chip" type="button" data-mode="ab" aria-pressed="false">Alpha-beta</button>
-        <button class="chip" type="button" data-mode="sorted" aria-pressed="false">Alpha-beta, sorted</button>
-        <button class="chip" type="button" data-tree="new">New tree</button>
+  <div class="fig fig--wide">
+    <div class="fig__panel demo--tree" id="tree">
+      <div class="fig__bar">
+        <p class="fig__title">Three searches over the same tree</p>
+        <div class="chips" role="group" aria-label="Search">
+          <button class="chip" type="button" data-mode="minimax" aria-pressed="true">Minimax</button>
+          <button class="chip" type="button" data-mode="ab" aria-pressed="false">Alpha-beta</button>
+          <button class="chip" type="button" data-mode="sorted" aria-pressed="false">Alpha-beta, sorted</button>
+        </div>
+      </div>
+      <svg class="tree" viewBox="0 0 810 262" role="img" aria-label="A game tree three moves wide and four moves deep, searched step by step. Evaluated leaves light up, cut branches fade."></svg>
+      <div class="demo__bottom">
+        <div class="tree__run"><button class="fig__btn" type="button" data-tree="new">New tree</button><p class="tree__count" data-tree="count" aria-live="polite"></p></div>
+        <p class="fig__fine">White nodes maximize, dark ones minimize, and each leaf shows its evaluation as a bar. The sorted search orders the moves by a cheap guess first, as the move ordering does with captures.</p>
+      </div>
+      <div class="demo__paper">
+        <p class="fig__title">In the paper: positions evaluated at depth 4, from 105 searches each</p>
+        <div class="hbars" data-chart="searches"></div>
+        <p class="fig__fine">Values read off Figure 8 of the paper. <i>m</i> is the weight of the captured piece in the move ordering.</p>
       </div>
     </div>
-    <svg class="tree" viewBox="0 0 810 262" role="img" aria-label="A game tree three moves wide and four moves deep, searched step by step. Evaluated leaves light up, cut branches fade."></svg>
-    <div class="demo__bottom">
-      <p class="tree__count" data-tree="count" aria-live="polite"></p>
-      <p class="demo__fine">White nodes maximize, dark ones minimize, and each leaf shows its evaluation as a bar. The sorted search orders the moves by a cheap guess first, as the move ordering does with captures.</p>
-    </div>
-    <div class="demo__paper">
-      <p class="demo__title">In the paper: positions evaluated at depth 4, from 105 searches each</p>
-      <div class="hbars" data-chart="searches"></div>
-      <p class="demo__fine">Values read off Figure 8 of the paper. <i>m</i> is the weight of the captured piece in the move ordering.</p>
-    </div>
+    <p class="fig__noscript">This interactive figure needs JavaScript.</p>
   </div>
 
   <section class="prose" aria-labelledby="cores-title">
@@ -273,7 +297,7 @@
   </section>
 
   <figure class="fig fig--wide">
-    <img src="../assets/img/alphabing/resnet.webp" alt="Diagram of the network: the board enters a convolutional layer, passes through residual blocks drawn as stacked orange layers with skip connections, and splits into a policy head that outputs move probabilities and a value head that outputs one number" width="1308" height="614" loading="lazy">
+    <img class="fig__paper" src="../assets/img/alphabing/resnet.webp" alt="Diagram of the network: the board enters a convolutional layer, passes through residual blocks drawn as stacked orange layers with skip connections, and splits into a policy head that outputs move probabilities and a value head that outputs one number" width="1308" height="614" loading="lazy">
     <figcaption>The residual network, drawn with four residual blocks instead of seven to save space. The policy head is at the top right, the value head below it. Figure 9 of the paper.</figcaption>
   </figure>
 
@@ -293,23 +317,26 @@
     <p>The temperature <i>τ</i> sets how much the choice of move explores. As <i>τ</i> goes to 0, <i>π</i> puts everything on the most visited move, and a high <i>τ</i> spreads it more evenly. Because the network narrows the tree, the search can go much deeper than alpha-beta. To me this is close to how people decide. Alpha-beta plays out every move, while we use our intuition and our understanding of the game to pick the few moves worth thinking about, and that is what nMCTS does.</p>
   </section>
 
-  <div class="demo demo--mcts" id="mcts">
-    <div class="demo__top">
-      <p class="demo__title">Six moves, one search</p>
-      <div class="demo__buttons">
-        <button class="chip" type="button" data-mcts="one">1 simulation</button>
-        <button class="chip" type="button" data-mcts="many">Run 200</button>
-        <button class="chip" type="button" data-mcts="reset">Reset</button>
+  <div class="fig fig--wide">
+    <div class="fig__panel demo--mcts" id="mcts">
+      <div class="fig__bar">
+        <p class="fig__title">Six moves, one search</p>
+        <div class="demo__buttons">
+          <button class="fig__btn" type="button" data-mcts="one">1 simulation</button>
+          <button class="fig__btn" type="button" data-mcts="many">Run 200</button>
+          <button class="fig__btn" type="button" data-mcts="reset">Reset</button>
+        </div>
       </div>
+      <div class="mcts" role="table" aria-label="Search statistics per move">
+        <div class="mcts__row mcts__head" role="row"><span role="columnheader">Move</span><span role="columnheader">Prior <i>P</i></span><span role="columnheader">Visits <i>N</i></span><span role="columnheader">Mean <i>Q</i></span><span role="columnheader"><i>π</i></span></div>
+      </div>
+      <div class="demo__bottom">
+        <label class="fig__range"><span>Temperature <i>τ</i> = <output data-mcts="tau">1.0</output></span><input type="range" min="0.1" max="2" step="0.1" value="1" data-mcts="tau-in"></label>
+        <p class="tree__count" data-mcts="count" aria-live="polite"></p>
+      </div>
+      <p class="fig__fine">Toy numbers, not AlphaBing’s network: each move has a hidden true value, and every evaluation returns it with some noise. The network’s favorite, move a, is weaker than it looks, so the visits soon move to the better moves it rated lower.</p>
     </div>
-    <div class="mcts" role="table" aria-label="Search statistics per move">
-      <div class="mcts__row mcts__head" role="row"><span role="columnheader">Move</span><span role="columnheader">Prior <i>P</i></span><span role="columnheader">Visits <i>N</i></span><span role="columnheader">Mean <i>Q</i></span><span role="columnheader"><i>π</i></span></div>
-    </div>
-    <div class="demo__bottom">
-      <label class="slider"><span>Temperature <i>τ</i> = <output data-mcts="tau">1.0</output></span><input type="range" min="0.1" max="2" step="0.1" value="1" data-mcts="tau-in"></label>
-      <p class="tree__count" data-mcts="count" aria-live="polite"></p>
-    </div>
-    <p class="demo__fine">Toy numbers, not AlphaBing’s network: each move has a hidden true value, and every evaluation returns it with some noise. The network’s favorite, move a, is weaker than it looks, so the visits soon move to the better moves it rated lower.</p>
+    <p class="fig__noscript">This interactive figure needs JavaScript.</p>
   </div>
 
   <section class="prose" aria-labelledby="training-title">
@@ -319,7 +346,7 @@
     <p class="math"><i>l</i> = (<i>z</i> − <i>v</i>)<sup>2</sup> − <i>π</i><sup>T</sup> log <b>p</b> + <i>c</i>‖<i>θ</i>‖<sup>2</sup></p>
     <p>Both terms count the same, since <i>v</i> and <i>z</i>, like <b>p</b> and <i>π</i>, have the same units.</p>
     <figure class="fig fig--small">
-      <img src="../assets/img/alphabing/loss.webp" alt="Line chart of the overall loss over 15 training epochs, falling steeply from about 6.8 to 2 in the first five epochs and then slowly to about 1.2" width="625" height="540" loading="lazy">
+      <img class="fig__paper" src="../assets/img/alphabing/loss.webp" alt="Line chart of the overall loss over 15 training epochs, falling steeply from about 6.8 to 2 in the first five epochs and then slowly to about 1.2" width="625" height="540" loading="lazy">
       <figcaption>The loss over 15 training epochs with more than 800 training examples. Figure 13 of the paper.</figcaption>
     </figure>
 
@@ -328,7 +355,7 @@
     <p>I also mirrored every position along the board’s vertical axis, which doubles the training data without lowering its quality and helps against overfitting.</p>
     <p>After the first write-up, I parallelized self-play with multiprocessing, which added about five samples per second. I also changed the search into what I call Conservative MCTS (CMCTS). After a move, it keeps the branch of that move with its whole subtree instead of building a new tree from scratch, so the next search can save simulations or look at more positions with the same number. That added about one more sample per second.</p>
     <figure class="fig">
-      <img src="../assets/img/alphabing/sampling.webp" alt="Histogram of self-play speed for three versions. The original pipeline clusters just above one per second, the parallel one around six, and the parallel one with Conservative MCTS around seven" width="1000" height="488" loading="lazy">
+      <img class="fig__paper" src="../assets/img/alphabing/sampling.webp" alt="Histogram of self-play speed for three versions. The original pipeline clusters just above one per second, the parallel one around six, and the parallel one with Conservative MCTS around seven" width="1000" height="488" loading="lazy">
       <figcaption>Speed of the original self-play pipeline, the parallel one (Multi) and the parallel one with CMCTS, as a histogram over many runs (Anzahl means count, pro Sekunde per second). Figure 15 of the paper.</figcaption>
     </figure>
   </section>
@@ -354,17 +381,20 @@
     <p>Here <i>π</i> is the rating from MCTS and <i>β</i> the one from alpha-beta search. The weight <i>w</i> sets how much the network is trusted, so it grows with the network’s autonomy. While the network is young, <i>w</i> is low and AlphaBing mostly follows alpha-beta. With a strong, well-trained network, <i>w</i> is high, and alpha-beta only changes the move when MCTS makes an obvious mistake, such as losing a lot of material or walking into mate.</p>
   </section>
 
-  <div class="demo demo--abz" id="abz">
-    <div class="demo__top">
-      <p class="demo__title">Who gets to move</p>
-      <div class="chips demo__chips" role="group" aria-label="Position">
-        <button class="chip" type="button" data-abz="close" aria-pressed="true">A close call</button>
-        <button class="chip" type="button" data-abz="blunder" aria-pressed="false">MCTS blunders</button>
+  <div class="fig fig--wide">
+    <div class="fig__panel demo--abz" id="abz">
+      <div class="fig__bar">
+        <p class="fig__title">Who gets to move</p>
+        <div class="chips" role="group" aria-label="Position">
+          <button class="chip" type="button" data-abz="close" aria-pressed="true">A close call</button>
+          <button class="chip" type="button" data-abz="blunder" aria-pressed="false">MCTS blunders</button>
+        </div>
       </div>
+      <div class="abz" data-abz="rows"></div>
+      <label class="fig__range"><span>Trust in the network <i>w</i> = <output data-abz="w">4.0</output></span><input type="range" min="0" max="30" step="0.5" value="4" data-abz="w-in"></label>
+      <p class="fig__fine" data-abz="note"></p>
     </div>
-    <div class="abz" data-abz="rows"></div>
-    <label class="slider"><span>Trust in the network <i>w</i> = <output data-abz="w">4.0</output></span><input type="range" min="0" max="30" step="0.5" value="4" data-abz="w-in"></label>
-    <p class="demo__fine" data-abz="note"></p>
+    <p class="fig__noscript">This interactive figure needs JavaScript.</p>
   </div>
 
   <section class="prose" aria-labelledby="results-title">
@@ -402,12 +432,14 @@
 
 </main>
 
-<footer class="footer project-footer">
-  <div class="container footer__inner">
+<footer class="article-foot">
+  <div class="article-foot__inner">
+    <a class="btn btn--ghost" href="../#work">← All projects</a>
     <div class="actions actions--wide">
-      <a class="btn btn--ghost" href="../#work">← All projects</a>
       <a class="footer__link" href="mailto:simoma@ethz.ch">simoma@ethz.ch</a>
-      <a class="footer__link" href="https://github.com/Simuschlatz/AlphaBing">GitHub</a>
+      <a class="footer__link" href="../cv.pdf">CV (PDF)</a>
+      <a class="footer__link" href="https://github.com/Simuschlatz">GitHub</a>
+      <a class="footer__link" href="https://www.linkedin.com/in/simon-maa/">LinkedIn</a>
       <button class="footer__link footer__theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><span class="when-dark">Light mode</span><span class="when-light">Dark mode</span></button>
     </div>
     <p class="footer__fine">© 2026 Simon Ma</p>

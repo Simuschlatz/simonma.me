@@ -110,7 +110,8 @@
   <div class="hero__cue" aria-hidden="true"><span>Scroll</span><i></i></div>
 </section>
 
-<main class="container">
+<div class="sheet">
+<main>
 
   <section class="section" id="work" aria-labelledby="work-title">
     <h2 class="section__title" id="work-title">Selected projects</h2>
@@ -177,9 +178,9 @@
 
       <article class="card">
         <div class="card__media lab chaos" id="pendulum">
-          <img class="chaos__still" src="assets/img/chaos-map.png" alt="Map of double pendulums, one per pixel, started at rest from every pair of angles and coloured by where their arms point after 15 seconds: a smooth island in the middle, noise all around it" loading="lazy" width="120" height="120">
+          <img class="chaos__still" src="assets/img/chaos-map.png" alt="Map of double pendulums, one per pixel, started at rest from every pair of angles and colored by where their arms point after 15 seconds: a smooth island in the middle, noise all around it" loading="lazy" width="120" height="120">
           <div class="lab__half">
-            <canvas class="chaos__grid" role="img" aria-label="A map of double pendulums, one per pixel, started at rest from the angles at that point and coloured by where their arms point. As time runs, the middle stays smooth while the rest turns to noise. Click a pixel to see its pendulum."></canvas>
+            <canvas class="chaos__grid" role="img" aria-label="A map of double pendulums, one per pixel, started at rest from the angles at that point and colored by where their arms point. As time runs, the middle stays smooth while the rest turns to noise. Click a pixel to see its pendulum."></canvas>
             <p class="lab__text"><span data-map="time">t = 0.0 s</span><span class="lab__hint" data-map="hover">Click any pixel</span></p>
           </div>
           <div class="lab__half">
@@ -293,19 +294,18 @@
 </main>
 
 <footer class="footer" id="contact">
-  <div class="container footer__inner">
-    <h2 class="footer__title">Let’s <em class="accent">talk!</em></h2>
-    <p class="muted footer__text">I am looking for spring weeks and internships in trading, tech and AI research. Based in Zurich.</p>
-    <div class="actions actions--wide">
-      <a class="btn btn--primary" href="mailto:simoma@ethz.ch">simoma@ethz.ch</a>
-      <a class="footer__link" href="cv.pdf">CV (PDF)</a>
-      <a class="footer__link" href="https://github.com/Simuschlatz">GitHub</a>
-      <a class="footer__link" href="https://www.linkedin.com/in/simon-maa/">LinkedIn</a>
-      <button class="footer__link footer__theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><span class="when-dark">Light mode</span><span class="when-light">Dark mode</span></button>
-    </div>
-    <p class="footer__fine">© 2026 Simon Ma</p>
+  <h2 class="footer__title">Let’s <em class="accent">talk!</em></h2>
+  <p class="muted footer__text">I am looking for spring weeks and internships in trading, tech and AI research. Based in Zurich.</p>
+  <div class="actions actions--wide">
+    <a class="btn btn--primary" href="mailto:simoma@ethz.ch">simoma@ethz.ch</a>
+    <a class="footer__link" href="cv.pdf">CV (PDF)</a>
+    <a class="footer__link" href="https://github.com/Simuschlatz">GitHub</a>
+    <a class="footer__link" href="https://www.linkedin.com/in/simon-maa/">LinkedIn</a>
+    <button class="footer__link footer__theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><span class="when-dark">Light mode</span><span class="when-light">Dark mode</span></button>
   </div>
+  <p class="footer__fine">© 2026 Simon Ma</p>
 </footer>
+</div>
 
 </body>
 </html>

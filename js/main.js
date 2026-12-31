@@ -427,29 +427,29 @@
     perFrame.push(track);
     track();
 
-    // The hero recedes while the Projects card rises over it: it is sticky (a script that held it in place lagged
+    // The hero recedes while the card rises over it: it is sticky (a script that held it in place lagged
     // a frame behind fast scrolls), and only its content shrinks to 0.94 and fades, scrubbed by the scroll, since a
     // transform on the hero itself would carry the fixed vessel canvases inside it along. Where the hero is taller
-    // than the window (short phones), it first scrolls until its bottom, with the buttons, is in view. The section
-    // cards below scroll normally.
-    const root = document.documentElement, main = document.querySelector("main");
+    // than the window (short phones), it first scrolls until its bottom, with the buttons, is in view. The card
+    // itself scrolls normally.
+    const root = document.documentElement, sheet = document.querySelector(".sheet");
     const heroInner = document.querySelector(".hero__inner"), hero = heroInner.parentNode;
     const docTop = (el) => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
     root.classList.add("pin-hero");
     let heroFrom = 0, heroSpan = 1;
     const measure = () => {
-      const vh = window.innerHeight, first = main.querySelector(".section");
+      const vh = window.innerHeight, first = sheet.querySelector(".section");
       const land = parseFloat(getComputedStyle(root).scrollPaddingTop) + parseFloat(getComputedStyle(first).scrollMarginTop);
-      const top = docTop(main) + parseFloat(getComputedStyle(main).paddingTop); // where the Projects card starts
-      heroFrom = Math.max(0, docTop(main) - vh); // the hero ends where main starts (its own offsetTop moves while stuck)
+      const top = docTop(sheet); // where the card starts, and the hero ends (its own offsetTop moves while stuck)
+      heroFrom = Math.max(0, top - vh);
       hero.style.top = `${Math.min(0, vh - hero.offsetHeight)}px`;
       heroSpan = Math.max(1, top - land - heroFrom); // scroll it takes Projects to rise to where a menu link lands it
     };
     let gone = false;
     const recedeHero = () => {
       const t = Math.max(0, Math.min(1, (window.scrollY - heroFrom) / heroSpan)), e = t * t * (3 - 2 * t);
-      // Once the hero text has gone, nothing sharp is left behind the cards, and the 3D blurs the tree itself, so
-      // the cards can drop their own blur (css/style.css, .hero-gone).
+      // Once the hero text has gone, nothing sharp is left behind the card, and the 3D blurs the tree itself, so
+      // the card can drop its own blur (css/style.css, .hero-gone).
       if (gone !== e > 0.98) root.classList.toggle("hero-gone", (gone = e > 0.98));
       if (e < 0.001) { if (heroInner.style.transform) heroInner.style.transform = heroInner.style.opacity = heroInner.style.pointerEvents = ""; return; }
       heroInner.style.transform = `scale(${(1 - 0.06 * e).toFixed(4)})`;

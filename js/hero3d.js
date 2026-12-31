@@ -316,8 +316,8 @@ function start() {
   // Below the landing page the whole tree is out of focus behind the cards, as if the microscope had moved on to
   // the slides above it (\`haze\`, 0 to 1 while the Projects card rises). Fully hazy, the scene is drawn at half
   // size without the depth of field into \`low\`; a Gaussian blur, split into a horizontal and a vertical pass
-  // at quarter size (\`fogA\`, \`fogB\`), softens it about as much as the cards' frosted glass did, and the cards
-  // then need no CSS blur of their own (which the browser redid over the whole window every frame).
+  // at quarter size (\`fogA\`, \`fogB\`), softens it about as much as the card's frosted glass did, and the card
+  // then needs no CSS blur of its own (which the browser redid over the whole window every frame).
   const low = new THREE.WebGLRenderTarget(1, 1);
   const fogA = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false }), fogB = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const TAPS = phone ? 10 : 16;
@@ -499,9 +499,9 @@ function start() {
     if (presses.length > 4) presses.shift();
     presses.forEach((p, i) => (shared.uPress.value[i] = p));
   };
-  // The vessels answer the cursor wherever they show: on the landing page and in the gaps between the cards.
+  // The vessels answer the cursor wherever they show: on the landing page and beside the card.
   // Over a card the tree still turns with the cursor, but the light and the focus, hidden by the card, rest.
-  const onCard = (e) => e.target.closest && e.target.closest(CARDS);
+  const onCard = (e) => e.target.closest && e.target.closest(CARD);
 
   // Dragging turns the tree in 3D: sideways all the way round its trunk, up and down a little (it eases back
   // to level when let go, since a steep tilt swings the crown out of view). A flick keeps it turning for a
@@ -546,20 +546,19 @@ function start() {
 
   /* ---------- Launch and loop ---------- */
 
-  // The cards' places on the page are measured only when something changes size, so each frame needs nothing
+  // The card's place on the page is measured only when something changes size, so each frame needs nothing
   // but the scroll position (reading the layout while scrolling can make the browser lay the page out twice).
-  const CARDS = "main .section, .footer__inner";
-  let haze = 0, spans = [], pageH = 1;
-  const cardEls = [...document.querySelectorAll(CARDS)];
+  const CARD = ".sheet";
+  let haze = 0, cardTop = null, pageH = 1;
+  const card = document.querySelector(CARD);
   function measure() {
-    const y = window.scrollY;
-    spans = cardEls.map((el) => { const r = el.getBoundingClientRect(); return [r.top + y, r.bottom + y]; });
+    if (card) cardTop = card.getBoundingClientRect().top + window.scrollY;
     pageH = document.documentElement.scrollHeight;
   }
-  // How far the tree has gone out of focus: none on the landing page, fully once the Projects card has risen to
+  // How far the tree has gone out of focus: none on the landing page, fully once the card has risen to
   // near the top of the window.
   function hazeNow() {
-    const vh = window.innerHeight, top = spans.length ? spans[0][0] - window.scrollY : vh;
+    const vh = window.innerHeight, top = cardTop === null ? vh : cardTop - window.scrollY;
     const f = Math.max(0, Math.min(1, (vh - top) / Math.max(1, vh - 80)));
     haze = f * f * (3 - 2 * f);
   }
@@ -567,7 +566,7 @@ function start() {
   window.addEventListener("resize", measure);
   window.addEventListener("load", measure);
   const sizes = new ResizeObserver(measure);
-  [document.body, hero, ...cardEls].forEach((el) => sizes.observe(el));
+  [document.body, hero, card].filter(Boolean).forEach((el) => sizes.observe(el));
   let visible = true, last = 0, hurry = false, clock = window.scrollY > 80 ? 3 : 0; // already scrolled: skip the launch
   window.addEventListener("scroll", () => { if (clock < 3 && window.scrollY > 40) hurry = true; }, { passive: true });
   const ease = (f) => 1 - Math.pow(1 - Math.max(0, Math.min(1, f)), 3);

@@ -1,0 +1,220 @@
+<!doctype html>
+<!--
+  Template for a project page. It shows every shared part (css/project.css, js/project.js) with placeholder text.
+  See it at http://localhost:8000/_template/
+
+  New page:
+  1. Copy this file to <name>/index.html. The folder sits in the repo root, so all the ../ paths stay right.
+  2. Fill in everything in [square brackets], also in the head, and delete the "noindex" line and this comment.
+  3. Delete the parts the page does not need. The order of the rest stays: head, main figure, contents, text, footer.
+  4. Styles for the insides of its own figures go in css/<name>.css and scripts in js/<name>-page.js. Anything a
+     second page could use goes in css/project.css or js/project.js, and then into this template too.
+  5. On the home page, link the card's picture, title and "Read more" to <name>/. The card and the page share a title.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07080C">
+  <script>
+    // Theme before the first paint: the visitor's saved choice, otherwise the system setting (js/theme.js switches it).
+    (function () {
+      var root = document.documentElement, light = matchMedia("(prefers-color-scheme: light)");
+      window.siteTheme = function () {
+        var saved = null;
+        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        var theme = saved === "light" || saved === "dark" ? saved : light.matches ? "light" : "dark";
+        root.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = theme === "light" ? "#F6F4F0" : "#07080C";
+      };
+      window.siteTheme();
+      light.addEventListener("change", window.siteTheme);
+    })();
+  </script>
+  <title>[Project title] | Simon Ma</title>
+  <meta name="robots" content="noindex"> <!-- only for the template: delete this line -->
+  <meta name="description" content="[One or two sentences for search results]">
+  <meta property="og:title" content="[Project title]">
+  <meta property="og:description" content="[One sentence for link previews]">
+  <meta property="og:url" content="https://simonma.me/[name]/">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://simonma.me/[name]/">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/project.css">
+  <!-- <link rel="stylesheet" href="../css/[name].css"> -->
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+    <style>[data-theme-toggle], .fig__panel { display: none; } .fig__noscript { display: block; }</style>
+  </noscript>
+  <script src="../js/project.js" defer></script>
+  <!-- <script src="../js/[name]-page.js" defer></script> -->
+  <script src="../js/cursor.js" defer></script>
+  <script src="../js/theme.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <script>
+    // The menu eases in once the page has loaded, or after 2.5 s if something is slow.
+    (function (header) {
+      const show = () => header.classList.remove("is-waiting");
+      header.classList.add("is-waiting");
+      addEventListener("load", () => setTimeout(show, 400));
+      setTimeout(show, 2500);
+    })(document.currentScript.parentNode);
+  </script>
+  <div class="container site-header__inner">
+    <a class="brand" href="../" aria-label="Simon Ma, home page">
+      <!-- The horse (馬, "ma") from Xiangqi -->
+      <svg class="brand__piece" viewBox="0 0 28 28" width="28" height="28" fill="currentColor" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M13.0 19.4Q13.0 19.3 13.0 19.1Q12.5 18.0 12.3 17.4Q12.0 16.8 11.8 16.6Q11.7 16.3 11.6 16.2Q11.5 16.2 11.4 16.2Q11.2 16.2 10.9 16.3Q10.6 16.5 10.6 16.7Q10.6 16.8 10.7 17.0Q11.0 17.5 11.2 18.3Q11.5 19.0 11.7 19.6Q11.9 20.0 12.2 20.0Q12.4 20.0 12.7 19.8Q13.0 19.7 13.0 19.4ZM9.0 16.1Q8.7 16.1 8.6 16.5Q8.2 17.3 7.8 18.2Q7.4 19.1 6.9 19.8Q6.8 20.0 6.8 20.1Q6.8 20.3 7.0 20.5Q7.1 20.6 7.3 20.7Q7.5 20.8 7.6 20.8Q7.8 20.8 8.0 20.5Q8.5 19.7 8.9 18.8Q9.3 18.0 9.6 17.4Q9.8 16.8 9.8 16.6Q9.8 16.4 9.6 16.2Q9.4 16.1 9.2 16.1ZM16.0 18.7Q16.0 18.5 15.7 18.1Q15.4 17.6 15.1 17.1Q14.7 16.5 14.4 16.1Q14.2 15.9 14.0 15.9Q13.8 15.9 13.5 16.0Q13.3 16.2 13.3 16.4Q13.3 16.5 13.3 16.6Q13.4 16.7 13.4 16.7Q13.7 17.2 14.1 17.8Q14.5 18.4 14.7 19.0Q14.9 19.3 15.1 19.3Q15.4 19.3 15.7 19.2Q16.0 19.0 16.0 18.7ZM18.8 18.1Q18.8 18.0 18.6 17.8Q18.4 17.5 18.1 17.1Q17.9 16.7 17.6 16.4Q17.3 16.0 17.1 15.7Q16.8 15.5 16.7 15.5Q16.5 15.5 16.2 15.7Q16.0 15.9 16.0 16.1Q16.0 16.2 16.1 16.4Q16.4 16.8 16.8 17.4Q17.3 17.9 17.5 18.4Q17.6 18.6 17.7 18.7Q17.8 18.8 18.0 18.8Q18.0 18.8 18.2 18.7Q18.4 18.6 18.6 18.4Q18.8 18.3 18.8 18.1ZM13.9 12.7L13.9 14.2L10.8 14.4L10.8 12.9ZM13.9 10.3L13.9 11.7L10.8 11.9L10.8 10.6ZM13.9 8.0L13.9 9.3L10.8 9.5L10.8 8.2ZM18.7 20.1L18.7 20.1Q18.1 19.9 17.7 19.7Q17.2 19.5 16.7 19.3Q16.3 19.2 16.2 19.2Q15.9 19.2 15.9 19.4Q15.9 19.6 16.2 19.9Q16.6 20.3 17.1 20.6Q17.6 21.0 18.1 21.2Q18.6 21.5 18.8 21.5Q19.2 21.5 19.5 21.2Q19.8 21.0 20.0 20.7Q20.1 20.4 20.2 20.1Q20.6 19.1 20.8 17.9Q21.0 16.8 21.1 15.1Q21.1 15.0 21.2 14.9Q21.2 14.8 21.2 14.6Q21.2 14.4 21.0 14.2Q20.7 13.9 20.3 13.9L20.2 13.9L15.2 14.2L15.2 12.7L18.4 12.4Q18.5 12.4 18.5 12.4Q19.0 12.3 19.0 12.1Q19.0 11.9 18.8 11.7Q18.6 11.5 18.4 11.4Q18.2 11.3 18.0 11.3Q17.9 11.3 17.7 11.3Q17.4 11.5 17.0 11.5L15.2 11.6L15.2 10.3L18.3 10.0Q18.6 10.0 18.8 9.9Q18.9 9.8 18.9 9.6Q18.9 9.4 18.7 9.2Q18.5 9.1 18.3 9.0Q18.0 8.9 17.9 8.9Q17.8 8.9 17.7 8.9Q17.5 8.9 17.3 9.0Q17.1 9.0 16.9 9.0L15.2 9.2L15.2 7.9L19.0 7.7Q19.2 7.7 19.4 7.6Q19.6 7.5 19.6 7.3Q19.6 7.1 19.4 6.9Q19.1 6.7 18.9 6.6Q18.6 6.5 18.5 6.5Q18.4 6.5 18.4 6.5Q18.3 6.5 18.2 6.5Q18.0 6.6 17.9 6.6Q17.7 6.7 17.5 6.7L10.8 7.1Q10.3 6.9 10.0 6.8Q9.8 6.7 9.6 6.7Q9.3 6.7 9.3 6.9Q9.3 7.1 9.4 7.2Q9.5 7.6 9.5 8.1L9.4 14.0Q9.4 14.3 9.4 14.6Q9.4 14.9 9.3 15.2Q9.3 15.3 9.3 15.4Q9.3 15.7 9.5 15.8Q9.8 16.0 10.0 16.0Q10.2 16.1 10.3 16.1Q10.8 16.1 10.8 15.6L10.8 15.5L19.8 15.1Q19.7 16.6 19.5 17.8Q19.2 18.9 18.7 20.0Q18.7 20.1 18.7 20.1Z"/></svg>
+      <span class="brand__name">Simon Ma</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="../#work" aria-current="true">Work</a>
+      <a href="../#awards">Awards</a>
+      <a href="../#path">Path</a>
+      <a class="nav__wide" href="../#off-screen">Off-Screen</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><svg class="theme-toggle__sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg><svg class="theme-toggle__moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.6 12.3A7 7 0 0 1 7.7 3.4a7 7 0 1 0 8.9 8.9Z"/></svg></button>
+  </div>
+</header>
+
+<main class="article" id="top">
+
+  <!-- Head: back link, facts, title and question are always there. Lede, note and buttons are optional. -->
+  <header class="article__head">
+    <a class="article__back" href="../#work">← All projects</a>
+    <p class="card__meta">[Year] · [Context] · [N] min read</p>
+    <h1 class="article__title">[Project title, the same as on the card]</h1>
+    <p class="article__question">[The research question, in one sentence?]</p>
+    <p class="article__lede">[Optional summary in two or three sentences: what it is and why I built it.]</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="#top">[Read the paper (PDF)]</a>
+      <a class="btn btn--ghost" href="#top">[Code on GitHub]</a>
+    </div>
+    <p class="article__note">[Optional note about the page itself, such as what it leaves out.]</p>
+  </header>
+
+  <!-- The main figure comes first. Everything animated or interactive sits in a dark .fig__panel, which uses only
+       the panel color tokens. .fig__btn does something; .chip picks one of several options. -->
+  <figure class="fig fig--wide" id="main-figure">
+    <div class="fig__panel">
+      <div class="fig__bar">
+        <p class="fig__title">[Optional panel title]</p>
+        <div class="chips" role="group" aria-label="[What the options change]">
+          <button class="chip" type="button" aria-pressed="true">[Option A]</button>
+          <button class="chip" type="button" aria-pressed="false">[Option B]</button>
+        </div>
+      </div>
+      <!-- A canvas or an SVG. Describe what it shows in aria-label. -->
+      <svg viewBox="0 0 800 260" role="img" aria-label="[What the figure shows]" fill="none" stroke-width="2">
+        <path d="M0 20.5H800M0 130.5H800M0 240.5H800" stroke="var(--panel-line)" stroke-width="1"/>
+        <path d="M0 200C160 200 200 60 340 60S560 170 800 150" stroke="var(--panel-accent)"/>
+        <path d="M340 60C480 60 560 130 800 110" stroke="var(--panel-forecast)" stroke-dasharray="6 6"/>
+      </svg>
+      <p class="fig__read"><span>[Readout] = 0.0 s</span><span class="fig__key"><i class="key key--accent"></i>measured <i class="key key--dash"></i>forecast</span></p>
+      <div class="fig__controls">
+        <button class="fig__btn" type="button">Play</button>
+        <button class="fig__btn" type="button" disabled>Reset</button>
+        <label class="fig__range"><span>[Parameter] = <output>1.0</output></span><input type="range" min="0" max="2" step="0.1" value="1"></label>
+      </div>
+      <p class="fig__fine">[Optional fine print, such as "Toy numbers".]</p>
+    </div>
+    <p class="fig__noscript">This interactive figure needs JavaScript.</p>
+    <figcaption><span class="fig__num">Figure 1.</span> [What it shows, how to use it and what to notice.]</figcaption>
+  </figure>
+
+  <!-- For pages of about ten minutes or more -->
+  <nav class="contents" aria-label="On this page">
+    <a href="#introduction">Introduction</a>
+    <a href="#method">Method</a>
+    <a href="#results">Results</a>
+  </nav>
+
+  <div class="prose">
+    <h2 id="introduction">Introduction</h2>
+    <p>[Why the project exists, in first person.] A citation links to the list at the end<sup class="cite"><a href="#ref-1">[1]</a></sup>, <a href="#method">a link looks like this</a> and code like <code>this</code>.</p>
+    <figure class="fig fig--side">
+      <img class="fig__shot" src="../assets/img/alphabing-still.webp" alt="[What the picture shows]" loading="lazy">
+      <figcaption>[A small picture beside the text: .fig--side]</figcaption>
+    </figure>
+    <p>[A paragraph next to the picture. On phones the picture moves above or below it.]</p>
+    <h3>A smaller heading</h3>
+    <ul>
+      <li><strong>First point.</strong> [One sentence.]</li>
+      <li><strong>Second point.</strong> [One sentence.]</li>
+    </ul>
+  </div>
+
+  <div class="prose">
+    <h2 id="method">Method</h2>
+    <p>[Equations are MathML, so they need no library:]</p>
+    <math display="block"><mrow><mi>δ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>≈</mo><msub><mi>δ</mi><mn>0</mn></msub><mo>·</mo><msup><mi>e</mi><mrow><mi>λ</mi><mi>t</mi></mrow></msup></mrow></math>
+    <div class="lemma"><p><strong>Lemma.</strong> [A statement set apart from the text.]</p></div>
+  </div>
+
+  <!-- A figure from a paper stands on white: .fig__paper. A screenshot or photo: .fig__shot. -->
+  <figure class="fig fig--wide">
+    <img class="fig__paper" src="../assets/img/alphabing/resnet.webp" alt="[What the figure shows]" loading="lazy">
+    <figcaption><span class="fig__num">Figure 2.</span> [Caption, with the source if it is not this project's.]</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h2 id="results">Results</h2>
+    <div class="table-wrap">
+      <table class="results">
+        <caption>Table 1. [What the numbers mean.]</caption>
+        <thead><tr><th scope="col">Method</th><th scope="col">Metric</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">[Baseline]</th><td>0.00</td><td>0.00</td></tr>
+          <tr><th scope="row">[Mine]</th><td>0.00</td><td>0.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>[What follows from them, and what does not.]</p>
+
+    <!-- Standard or mechanical parts go in closed toggles. A link to something inside opens them. The reading time
+         counts only what is open. -->
+    <details class="more">
+      <summary><h3>Code</h3><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
+      <div class="more__body">
+        <pre class="code"><code>print("hello")</code></pre>
+      </div>
+    </details>
+    <details class="more">
+      <summary><h3>Works cited</h3><span class="more__hint"><span class="more__closed">Show</span><span class="more__open">Hide</span></span></summary>
+      <div class="more__body">
+        <ol class="refs">
+          <li id="ref-1">[A. Author], “[Title],” <cite>[Journal]</cite>, [year]. <a href="#ref-1">[doi]</a></li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+</main>
+
+<footer class="article-foot">
+  <div class="article-foot__inner">
+    <a class="btn btn--ghost" href="../#work">← All projects</a>
+    <div class="actions actions--wide">
+      <a class="footer__link" href="mailto:simoma@ethz.ch">simoma@ethz.ch</a>
+      <a class="footer__link" href="../cv.pdf">CV (PDF)</a>
+      <a class="footer__link" href="https://github.com/Simuschlatz">GitHub</a>
+      <a class="footer__link" href="https://www.linkedin.com/in/simon-maa/">LinkedIn</a>
+      <button class="footer__link footer__theme" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><span class="when-dark">Light mode</span><span class="when-light">Dark mode</span></button>
+    </div>
+    <p class="footer__fine">© [Year] Simon Ma</p>
+  </div>
+</footer>
+
+</body>
+</html>

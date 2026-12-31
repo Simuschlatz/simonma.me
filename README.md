@@ -2,9 +2,15 @@
 
 Personal site of Simon Ma: CS at ETH Zurich, deep learning for high-dimensional time-series forecasting.
 
-A static site with no build step: `index.html`, `css/style.css`, `js/main.js`, `js/hemocast.js`, `js/pendulum.js` and `js/chaos-map.js`. The hero's artery animation is plain canvas 2D.
+A static site with no build step. The home page is `index.html`, `css/style.css`, `js/main.js`, `js/hemocast.js`, `js/pendulum.js` and `js/chaos-map.js`. The hero's artery animation is plain canvas 2D.
 
-The double-pendulum project has its own page, `pendulum/index.html` (served at `/pendulum/`), styled by `css/project.css` and driven by `js/pendulum-page.js`, with the 5000 s simulation in `js/pendulum-worker.js`. The physics and statistics live in `js/pendulum-physics.js`. The chaos map in `js/chaos-map.js` is shared by the page and the pendulum card on the home page.
+## Project pages
+
+Every project page is built from the same parts: `css/project.css` for the layout and `js/project.js` for the menu and the toggles. To add one, copy `_template/index.html` to `<name>/index.html` and follow the steps in its first comment. The template shows every part with placeholder text at http://localhost:8000/_template/.
+
+The double-pendulum project has its own page, `pendulum/index.html` (served at `/pendulum/`), with its figures styled by `css/pendulum.css` and driven by `js/pendulum-page.js`, with the 5000 s simulation in `js/pendulum-worker.js`. The physics and statistics live in `js/pendulum-physics.js`. The chaos map in `js/chaos-map.js` is shared by the page and the pendulum card on the home page.
+
+AlphaBing has its page at `alphabing/index.html` (`/alphabing/`), with `css/alphabing.css`, its demos in `js/alphabing.js` and the move generator in `js/xiangqi.js`.
 
 HemoCast has its page at `hemocast/index.html` (`/hemocast/`), with `css/hemocast.css` on top of `css/project.css` and its figures in `js/hemocast-page.js`. Its text, figures, data and results (`hemocast/`, `assets/img/hemocast/`, `assets/img/hemocast-*` and the data in `js/hemocast-page.js`) are © Simon Ma, all rights reserved. No license is granted for them.
 

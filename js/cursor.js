@@ -30,8 +30,8 @@
     if (el.closest("a, button, input, label, summary, .xq__hit")) return "link";
     if (el.hasAttribute("data-drag") && el.style.cursor) return el.style.cursor === "grabbing" ? "grabbing" : "grab";
     if (el.id === "strings") return "pick";
-    if (root.dataset.vessel && !el.closest("main .section, .footer__inner")) return root.dataset.vessel; // over a 3D vessel, or turning the tree (js/hero3d.js)
-    if (el.closest(".card__media, .pastime, .fig__panel, .demo")) return "panel"; // dark panels: a light ring in both themes
+    if (root.dataset.vessel && !el.closest(".sheet")) return root.dataset.vessel; // over a 3D vessel, or turning the tree (js/hero3d.js)
+    if (el.closest(".card__media, .pastime, .fig__panel")) return "panel"; // dark panels: a light ring in both themes
     return "";
   }
   function look(el) {

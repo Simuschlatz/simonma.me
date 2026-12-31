@@ -1,0 +1,67 @@
+/* The double-pendulum page (pendulum/index.html), on top of css/style.css and css/project.css: only the layouts of
+   its own figures. Everything a project page shares lives in project.css. */
+
+/* The diagram of the pendulum floats beside the text where there is room. */
+.fig--aside { margin: 0 0 16px; }
+.schematic { display: block; width: 100%; max-width: 280px; margin: 0 auto; overflow: visible; font-family: var(--font-body); font-size: 13px; fill: var(--muted); }
+.schematic__guide { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 4; }
+.schematic__arm { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.schematic__arc { fill: none; stroke: var(--muted); stroke-width: 1; }
+.schematic__fill { fill: var(--text); }
+.schematic__mass { fill: var(--accent); }
+@media (min-width: 720px) { .fig--aside { float: right; width: 250px; margin: 6px -8px 12px 28px; } }
+
+/* Chaos map and pendulum, side by side; stacked on phones. */
+.map, .bf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.map__half, .bf__half { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.map canvas, .bf__rods { aspect-ratio: 1; }
+.bf__plot { flex: 1; min-height: 220px; }
+@media (max-width: 599.98px) {
+  .map, .bf { grid-template-columns: minmax(0, 1fr); }
+  .bf__rods { aspect-ratio: 4 / 3; }
+}
+/* Zooming into the noise: the whole map and three windows in a row (two by two on phones), the plot below. */
+.zm__maps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.zm__cell { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.zm__map { aspect-ratio: 1; }
+.zm__plot { height: 200px; }
+@media (max-width: 599.98px) { .zm__maps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Frequency spectra: angle and angular velocity side by side, stacked on phones. */
+.sp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.sp__controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.sp__col { min-width: 0; display: flex; flex-direction: column; }
+.sp__trace { height: 90px; margin-bottom: 16px; }
+.sp__spec { aspect-ratio: 16 / 10; min-height: 200px; margin-bottom: 8px; }
+@media (max-width: 599.98px) { .sp { grid-template-columns: minmax(0, 1fr); } }
+.rk4__plot { aspect-ratio: 16 / 7; min-height: 240px; }
+.eq__plot { aspect-ratio: 16 / 9; min-height: 300px; }
+
+/* ---------- The lab ---------- */
+.rng { gap: 20px; }
+.rng__controls { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.rng__group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+/* No capitals here: they would turn ω into Ω, Δt into ΔT and χ into Χ. */
+.rng__group > span, .rng__label { font-family: var(--font-mono); font-size: 12px; color: var(--panel-dim); }
+.rng__group > span { width: 100%; }
+.rng__label { margin: 0 0 8px; }
+.rng__signal { height: 96px; }
+.rng__plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.rng__plots canvas { aspect-ratio: 1; }
+@media (max-width: 719.98px) {
+  .rng__plots { grid-template-columns: minmax(0, 1fr); }
+  .rng__plots canvas { aspect-ratio: 16 / 9; }
+}
+.rng.is-busy :is(.rng__signal, .rng__plots canvas) { opacity: 0.35; transition: opacity 0.3s ease; }
+.rng__foot { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 20px 28px; align-items: start; padding-top: 16px; border-top: 1px solid var(--panel-line); }
+.rng__seed { display: flex; flex-direction: column; gap: 8px; }
+.rng__seed .fig__read { flex-direction: column; justify-content: flex-start; }
+.rng__rod { aspect-ratio: 1; touch-action: pan-y; }
+.rng__stats { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 20px; align-content: start; }
+.rng__stats div { min-width: 0; }
+.rng__stats dt { font-family: var(--font-mono); font-size: 12px; color: var(--panel-dim); }
+.rng__stats dd { margin: 2px 0 0; font-family: var(--font-mono); font-size: 15px; color: var(--panel-text); font-variant-numeric: tabular-nums; }
+.rng__stats .is-no { color: var(--panel-accent); }
+.rng__verdict dd { font-family: var(--font-body); }
+.rng__ia { grid-column: 1 / -1; }
+.rng__ia dd { font-size: 13px; color: var(--panel-muted); }
+@media (max-width: 479.98px) { .rng__foot { grid-template-columns: minmax(0, 1fr); } .rng__seed { flex-direction: row; align-items: center; } .rng__seed .rng__rod { width: 120px; flex: none; } }

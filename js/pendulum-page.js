@@ -17,31 +17,6 @@
   const RAD = Math.PI / 180, TAU = Math.PI * 2;
   const workerUrl = new URL("pendulum-worker.js", document.currentScript.src).href;
 
-  // The menu gets its soft backdrop once the page scrolls, as on the home page.
-  const header = document.querySelector(".site-header");
-  let scrolled = null;
-  const onScroll = () => { if (scrolled !== window.scrollY > 24) header.classList.toggle("is-scrolled", (scrolled = window.scrollY > 24)); };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
-  // A citation or a link into a closed toggle opens it first, so the jump lands on visible text.
-  function openTarget(hash) {
-    const el = hash && hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
-    let opened = false;
-    for (let d = el && el.closest("details"); d; d = d.parentElement.closest("details")) if (!d.open) { d.open = opened = true; }
-    return opened ? el : null;
-  }
-  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) openTarget(a.hash); });
-  window.addEventListener("hashchange", () => openTarget(location.hash));
-  // Arriving with a link to something inside a toggle: the browser has already scrolled, so scroll again once it is open.
-  const arrived = openTarget(location.hash);
-  if (arrived) {
-    // Fonts and equations still change the height of what is above it, so land again once they have loaded.
-    const land = () => arrived.scrollIntoView({ block: "start" });
-    land();
-    window.addEventListener("load", () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(land)), { once: true });
-  }
-
   /* ---------- Helpers ---------- */
 
   let C = null; // panel colours, read once the stylesheet is there
@@ -261,7 +236,7 @@
       });
       T = 0; lastSample = 0; series = ZOOMS.map(() => []); crossed = ZOOMS.map(() => null);
       sample(); drawPlot();
-      $("centre").textContent = `Zoom centre θ₁ ${deg(centre[0])}, θ₂ ${deg(centre[1])}`;
+      $("centre").textContent = `Zoom center θ₁ ${deg(centre[0])}, θ₂ ${deg(centre[1])}`;
       setPlaying(!reduceMotion);
     }
 

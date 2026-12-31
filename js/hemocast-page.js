@@ -8,13 +8,6 @@
 
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
-  // The menu gets its soft backdrop once the page scrolls, as on the home page.
-  const header = $(".site-header");
-  let scrolled = null;
-  const onScroll = () => { if (scrolled !== window.scrollY > 24) header.classList.toggle("is-scrolled", (scrolled = window.scrollY > 24)); };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
   /* ---------- 1. Viewer ---------- */
 
   // Mean intensity of the brain in the slice and mean absolute error against the measured frame, both in % of the

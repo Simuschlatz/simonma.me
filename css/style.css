@@ -95,16 +95,17 @@ body {
 }
 
 a { color: var(--text); }
-a:hover { color: var(--text-strong); }
+@media (hover: hover) { a:hover { color: var(--text-strong); } }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--forecast); outline-offset: 3px; }
+/* Every hover style sits in (hover: hover): on a touch screen it would stay on after a tap. */
 /* Links light up and also grow a little on hover. `scale` is its own property, so it adds to the transforms of
    the header's entrance instead of replacing them. Links inside running text are left out: they would need
    inline-block to scale, and then a long link could no longer wrap. */
 :where(.btn, a.card__link, .card__title-link, .footer__link, .footer__theme, .article__back, .contents a) { transition: color 0.3s ease, filter 0.3s ease, scale 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
-:is(.btn, .socials__link, .site-header a, .theme-toggle, a.card__link, .footer__link, .footer__theme, .article__back, .contents a):hover { scale: 1.06; } /* the sun/moon switch in the header and the light/dark button in the footer too */
-.theme-toggle:hover { scale: 1.12; } /* a small icon, so it grows a little more than the text links */
+@media (hover: hover) { :is(.btn, .socials__link, .site-header a, .theme-toggle, a.card__link, .footer__link, .footer__theme, .article__back, .contents a):hover { scale: 1.06; } } /* the sun/moon switch in the header and the light/dark button in the footer too */
+@media (hover: hover) { .theme-toggle:hover { scale: 1.12; } } /* a small icon, so it grows a little more than the text links */
 .card__title-link { display: inline-block; transform-origin: 0 50%; } /* a two-line title grows from its left edge, and less */
-.card__title-link:hover { scale: 1.02; }
+@media (hover: hover) { .card__title-link:hover { scale: 1.02; } }
 @media (prefers-reduced-motion: reduce) { :is(.btn, .socials__link, .site-header a, .theme-toggle, a.card__link, .footer__link, .footer__theme, .article__back, .contents a, .card__title-link):hover { scale: none; } }
 
 img { max-width: 100%; display: block; }
@@ -126,7 +127,7 @@ img { max-width: 100%; display: block; }
   overflow-wrap: anywhere;
 }
 .btn--primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-.btn--primary:hover { color: var(--on-accent); filter: brightness(1.08); }
+@media (hover: hover) { .btn--primary:hover { color: var(--on-accent); filter: brightness(1.08); } }
 .btn--ghost { border: 1px solid var(--line-strong); }
 .btn--small { min-height: 44px; padding: 0 18px; font-size: 15px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -135,11 +136,11 @@ img { max-width: 100%; display: block; }
 .hero__actions { align-items: center; gap: 12px 20px; }
 .socials { display: flex; align-items: center; margin-left: -8px; }
 .socials__link { display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); transition: color 0.3s ease, scale 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.socials__link:hover { color: var(--text); }
+@media (hover: hover) { .socials__link:hover { color: var(--text); } }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; overflow: hidden; min-height: max(600px, 100svh); display: flex; flex-direction: column; } /* the landing page fills the screen alone */
-/* The vessels are the background of the whole page: fixed to the window, behind the section cards. */
+/* The vessels are the background of the whole page: fixed to the window, behind the card. */
 .hero__canvas { position: fixed; inset: 0 auto auto 0; width: 100%; height: 100vh; height: 100lvh; display: block; }
 /* The 3D hero (js/hero3d.js) fades in over the 2D canvases, which stay empty unless the 3D fails. */
 .hero__3d { opacity: 0; transition: opacity 0.6s ease; } /* it fades out under the menu in its own last pass, which costs less than a CSS mask */
@@ -169,7 +170,7 @@ img { max-width: 100%; display: block; }
 .hero__content p { text-shadow: 0 0 4px var(--bg), 0 0 10px var(--bg), 0 0 18px var(--bg); }
 .hero__inner { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; }
 
-/* Once the hero text has gone, its shading goes too, so the vessels show fully between the cards. */
+/* Once the hero text has gone, its shading goes too, so the vessels show fully around the card. */
 @media (prefers-reduced-motion: no-preference) { .hero__scrim { opacity: calc(1 - var(--p, 0) * 0.85); } }
 /* A small cue at the bottom of the landing page, which fades as soon as the visitor scrolls (main.js sets --p). */
 .hero__cue {
@@ -194,7 +195,7 @@ img { max-width: 100%; display: block; }
 .site-header__inner { position: relative; display: flex; align-items: center; padding-top: 12px; padding-bottom: 12px; }
 /* Name and links ease in one after another once the page has loaded (see the script in the header). */
 .site-header a { color: var(--muted); text-decoration: none; transition: opacity 0.8s ease var(--wait, 0s), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait, 0s), color 0.3s ease, scale 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.site-header a:hover { color: var(--text); }
+@media (hover: hover) { .site-header a:hover { color: var(--text); } }
 .site-header.is-waiting :is(a, button) { opacity: 0; transform: translateY(-12px); }
 /* Theme switch: a sun in dark mode, a moon in light mode, as quiet as the links. */
 .theme-toggle {
@@ -202,8 +203,8 @@ img { max-width: 100%; display: block; }
   border: 0; background: none; color: var(--muted); cursor: pointer; --wait: 0.54s;
   transition: opacity 0.8s ease var(--wait), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--wait), color 0.3s ease, scale 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.theme-toggle:hover { color: var(--text); }
-.theme-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+@media (hover: hover) { .theme-toggle:hover { color: var(--text); } }
+.theme-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.67; stroke-linecap: round; } /* 1.5 px as drawn: the 20-unit icon is 18 px wide */
 .theme-toggle__moon { display: none; }
 [data-theme="light"] .theme-toggle__moon { display: block; }
 [data-theme="light"] .theme-toggle__sun { display: none; }
@@ -267,31 +268,25 @@ img { max-width: 100%; display: block; }
 .hero__portrait { flex: none; width: 1.8em; height: 1.8em; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
 
 /* ---------- Sections ---------- */
-/* Each section is a card floating over the vessels, which show in the gaps between them. The card's content
-   lines up with the hero text, so the cards reach a little further out than the text. */
-main.container, .footer { --card-pad: clamp(20px, 3.6vw, 56px); padding-left: max(10px, calc(var(--gutter) - var(--card-pad))); padding-right: max(10px, calc(var(--gutter) - var(--card-pad))); }
-main, .footer { position: relative; z-index: 1; }
+/* The sections and the contact footer sit on one long card (.sheet) floating over the vessels. Its content lines
+   up with the hero text, so the card reaches a little further out than the text. */
+.sheet {
+  --card-pad: clamp(20px, 3.6vw, 56px); --side: max(10px, calc(var(--gutter) - var(--card-pad)));
+  position: relative; z-index: 1; width: calc(min(100%, 1600px) - 2 * var(--side)); margin: 0 auto clamp(20px, 5vh, 56px);
+  background: color-mix(in srgb, var(--bg) 42%, transparent); border: 1px solid var(--line); border-radius: clamp(20px, 2.4vw, 32px);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); /* lightly frosted: the vessels show through (the browser redoes it every frame, so keep it a single filter) */
+}
 /* The hero is sticky, so it stays put while the Projects card rises over it (main.js sets its top, shrinks and
    fades its content, and leaves all this off with reduced motion). Sticky moves with the scroll in the same
    frame; holding it in place from a script lagged a frame behind fast scrolls, so the hero jumped up. Unlike a
    transform, it keeps the fixed vessel canvases inside it fixed to the window. */
 .pin-hero .hero { position: sticky; }
-.section, .footer__inner {
-  margin-bottom: clamp(20px, 5vh, 56px); padding: clamp(28px, 4vw, 56px) var(--card-pad);
-  background: color-mix(in srgb, var(--bg) 42%, transparent); border: 1px solid var(--line); border-radius: clamp(20px, 2.4vw, 32px);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); /* lightly frosted: the vessels show through (the browser redoes it every frame, so keep it a single filter) */
-  box-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.5);
-  scroll-margin-top: 12px; /* a menu link lands on the card, just below the menu */
-}
-/* On the home page the sections and the contact footer join into one long card: no gaps between them, square
-   corners and no border where they meet, and the shadow only under the last one. The 404 page keeps its single card. */
-main .section { margin-bottom: 0; padding-top: clamp(24px, 3.2vw, 44px); padding-bottom: clamp(24px, 3.2vw, 44px); border-radius: 0; border-top: 0; border-bottom: 0; box-shadow: none; } /* joined, a section's bottom and the next one's top padding add up, so each is a little smaller */
-main .section:first-child { border-top: 1px solid var(--line); border-top-left-radius: clamp(20px, 2.4vw, 32px); border-top-right-radius: clamp(20px, 2.4vw, 32px); }
-main + .footer .footer__inner { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+/* A section's bottom and the next one's top padding add up. A menu link lands on the section, just below the menu. */
+.section { padding: clamp(24px, 3.2vw, 44px) var(--card-pad); scroll-margin-top: 12px; }
 /* Below the landing page the 3D draws the tree out of focus itself (js/hero3d.js, haze), so once the hero text has
-   gone the cards drop their own blur, which the browser would otherwise redo over the whole window every frame.
-   While the text is still there, the Projects card keeps it, so the text does not show through it sharp. */
-.has-3d.hero-gone :is(.section, .footer__inner) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+   gone the card drops its own blur, which the browser would otherwise redo over the whole window every frame.
+   While the text is still there, the card keeps it, so the text does not show through it sharp. */
+.has-3d.hero-gone .sheet { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .section__title {
   margin: 0 0 36px; font-family: var(--font-display); font-weight: 500;
   font-size: clamp(32px, 4vw, 44px); line-height: 1.08; letter-spacing: -0.02em;
@@ -320,11 +315,11 @@ main + .footer .footer__inner { border-top: 0; border-top-left-radius: 0; border
 .card__link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; text-underline-offset: 4px; }
 .card__links { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .card__rights { color: var(--text); text-decoration: none; } /* HemoCast: leads to the full notice on its page */
-.card__rights:hover { text-decoration: underline; }
+@media (hover: hover) { .card__rights:hover { text-decoration: underline; } }
 /* A card with its own page (AlphaBing): the picture and the title lead there too. */
 a.card__media { display: block; }
 .card__title-link { color: inherit; text-decoration: none; }
-.card__title-link:hover { color: var(--text-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+@media (hover: hover) { .card__title-link:hover { color: var(--text-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
 
 /* HemoCast card: measured frames above forecast frames, animated as a workflow by js/hemocast.js (.is-live).
    Without JavaScript the still frames stay. */
@@ -358,7 +353,7 @@ a.card__media { display: block; }
 }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--muted); font-family: var(--font-body); font-size: 14px; cursor: pointer; }
-.chip:hover { color: var(--text); }
+@media (hover: hover) { .chip:hover { color: var(--text); } }
 .chip[aria-pressed="true"] { border-color: var(--text); color: var(--text); }
 
 /* ---------- Timelines ---------- */
@@ -395,8 +390,9 @@ a.card__media { display: block; }
   font-family: var(--font-mono); font-size: 11px; transition: color 0.3s ease;
 }
 .strings__sound[hidden] { display: none; }
-.strings__sound:hover, .strings__sound[aria-pressed="true"] { color: var(--panel-text); }
-.strings__sound svg { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.strings__sound[aria-pressed="true"] { color: var(--panel-text); }
+@media (hover: hover) { .strings__sound:hover { color: var(--panel-text); } }
+.strings__sound svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } /* 1.5 px as drawn */
 .strings__sound-body { fill: currentColor; }
 .strings__sound-waves, .strings__sound[aria-pressed="true"] .strings__sound-off { display: none; }
 .strings__sound[aria-pressed="true"] .strings__sound-waves { display: inline; }
@@ -458,12 +454,11 @@ html.has-cursor[data-theme="light"], html.has-cursor[data-theme="light"] * {
 .cursor-ring[data-on="pick"] .cursor-ring__shape { transform: rotate(-45deg) scale(0.85); border-radius: 50% 50% 50% 12%; border-color: var(--accent); }
 
 /* ---------- Footer ---------- */
-.footer { max-width: 1600px; margin: 0 auto; padding-bottom: 1px; }
-/* 404.html: one card in the middle of the window, with the same side margins as the cards on the home page. */
+.footer { display: flex; flex-direction: column; gap: 28px; padding: clamp(40px, 6vw, 88px) var(--card-pad) clamp(28px, 4vw, 56px); }
+/* 404.html: one card in the middle of the window, with the same side margins as the one on the home page. */
 .not-found { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: 24px; padding-bottom: 24px; }
-.not-found .footer__inner { margin: 0; }
+.not-found .sheet { margin-bottom: 0; }
 .not-found .section__title { margin: 0; }
-.footer__inner { display: flex; flex-direction: column; gap: 28px; padding-top: clamp(40px, 6vw, 88px); }
 .footer__title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(52px, 8vw, 108px); line-height: 1; letter-spacing: -0.03em; }
 .footer__text { margin: 0; max-width: 32em; }
 .footer__link { padding: 12px 0; text-underline-offset: 4px; }

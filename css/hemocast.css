@@ -1,25 +1,16 @@
 /* The HemoCast project page (hemocast/index.html), on top of css/style.css and css/project.css. The figure
    panels stay dark in both themes and use only the --panel-* tokens. Measured is white, network A orange, network B blue. */
 
-.hc-teaser { margin: 18px 0 0; font-size: 16px; line-height: 1.6; color: var(--text); text-wrap: pretty; }
-
 /* ---------- Rights ---------- */
 .rights { margin-bottom: clamp(32px, 5vh, 48px); padding: 16px 20px 18px; border: 1px solid var(--accent); border-radius: var(--radius); font-size: 15px; line-height: 1.6; color: var(--muted); }
 .rights p { margin: 0; text-wrap: pretty; }
 .rights .rights__title { margin: 0 0 4px; font-family: var(--font-display); font-weight: 500; font-size: 17px; line-height: 1.4; color: var(--text); }
 .rights a { color: var(--text); text-underline-offset: 3px; }
-.rights--full { margin-top: clamp(40px, 6vh, 64px); margin-bottom: 0; padding: 22px 24px 24px; scroll-margin-top: 96px; }
+.rights--full { margin-top: clamp(40px, 6vh, 64px); margin-bottom: 0; padding: 22px 24px 24px; }
 .rights--full .rights__title { font-size: 21px; margin-bottom: 8px; }
 .rights--full p + p { margin-top: 0.8em; }
 
-.prose [id] { scroll-margin-top: 96px; }
-.hc-paper { display: block; width: 100%; height: auto; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); }
-
 /* ---------- Panels ---------- */
-.fig__panel .chip { border-color: var(--panel-line); color: var(--panel-muted); }
-.fig__panel .chip:hover { color: var(--panel-text); }
-.fig__panel .chip[aria-pressed="true"], .fig__btn[aria-pressed="true"] { border-color: var(--panel-text); color: var(--panel-text); }
-.fig__panel :focus-visible { outline: 2px solid var(--panel-forecast); outline-offset: 3px; }
 .fig__panel input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: var(--panel-text); }
 .fig__panel .key { margin-right: 6px; }
 .fv__slider { display: block; }
