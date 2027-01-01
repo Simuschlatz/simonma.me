@@ -71,7 +71,7 @@
 
   <header class="article__head">
     <a class="article__back" href="../#work">← All projects</a>
-    <p class="card__meta">2022 to 2023 · Open source · 15 min read</p>
+    <p class="card__meta">2022 to 2023 · Open source · 16 min read</p>
     <h1 class="article__title">AlphaBing: a self-taught Xiangqi engine</h1>
     <p class="article__lede">AlphaBing is a Xiangqi engine in Python that combines a classical alpha-beta search with a neural network that learns only from games against itself, and it trains on a laptop. I built it because I wanted my own AlphaZero for Chinese chess. This page follows my most recent write-up of the project, which you can read in full below.</p>
     <div class="actions">
@@ -181,7 +181,7 @@
 
   <section class="prose" aria-labelledby="perft-title">
     <h3 id="perft-title">Counting the tree</h3>
-    <p>To test the generator, I counted every position up to five moves deep from several positions, a test called perft, and compared the counts with established Xiangqi move generators. They matched, which shows that the rules and all their edge cases are complete. The same test measures speed, and the generator went through ten versions before I was happy with it. The fastest reaches up to 1,080,000 leaves of the search tree per second on my laptop.</p>
+    <p>To test the generator, I counted every position up to five moves deep from several positions, a test called perft, and compared the counts with established Xiangqi move generators. They matched, which shows that the rules and all their edge cases are complete. The same test measures speed, and the generator went through ten versions before I was happy with it. The fastest reaches about 1.4 million leaves of the search tree per second on one core of my laptop.</p>
   </section>
 
   <div class="fig fig--wide">
@@ -211,6 +211,44 @@
       </div>
     </div>
     <p class="fig__noscript">This interactive figure needs JavaScript.</p>
+  </div>
+
+  <section class="prose" id="benchmark" aria-labelledby="benchmark-title">
+    <h3 id="benchmark-title">Benchmark</h3>
+    <p>To see how the generator compares, I ran the same test on the 19 other Xiangqi engines and libraries in Python that I could find on GitHub, one at a time on the same laptop. AlphaBing reaches about 1.4 million positions per second on one core, 1.4 times as many as the next one, which makes it the fastest open-source Xiangqi engine in Python in the world.</p>
+    <p>Speed only counts if the moves are right, so I also compared the counts with the published ones. Two engines are left out for that reason. clysto/chinese-chess is as fast as AlphaBing, but its counts are off from the third move on, and ChineseChess-AlphaZero does not check whether a move leaves the general attacked. The other 17 count correctly from the starting position, and the fastest five also do in ten other positions.</p>
+    <p>The test splits well across cores, because the positions after each of the 44 first moves can be counted independently. I hand them to a pool of processes, and each process takes the next one as soon as it is done. On all eight cores, two of which are slower efficiency cores, AlphaBing reaches about 8 million positions per second. It counts the whole tree to depth five, 133 million positions, in 17 seconds, and the next three engines need 24, 30 and 35.</p>
+  </section>
+
+  <div class="fig fig--wide">
+    <div class="fig__panel demo--perft">
+      <div class="demo__half">
+        <p class="fig__title">Python engines on one core</p>
+        <div class="hbars hbars--bench">
+          <div class="hbars__row is-on"><span>AlphaBing</span><span><i class="hbars__bar" style="--w: 100.0%"></i></span><span>1.41 M/s</span></div>
+          <div class="hbars__row"><span>duy32123/<wbr>Project_Intro_to_AI</span><span><i class="hbars__bar" style="--w: 71.6%"></i></span><span>1.01 M/s</span></div>
+          <div class="hbars__row"><span>NguyenVietThanhAn1/<wbr>ai-btl-gomoku-mcts</span><span><i class="hbars__bar" style="--w: 55.3%"></i></span><span>0.78 M/s</span></div>
+          <div class="hbars__row"><span>melowmolly2/<wbr>btl-ttnt</span><span><i class="hbars__bar" style="--w: 45.4%"></i></span><span>0.64 M/s</span></div>
+          <div class="hbars__row"><span>XXXXXQ-0206/<wbr>xq-proof-lab</span><span><i class="hbars__bar" style="--w: 34.0%"></i></span><span>0.48 M/s</span></div>
+          <div class="hbars__row"><span>sakura02muci/<wbr>jieqiAI</span><span><i class="hbars__bar" style="--w: 21.3%"></i></span><span>0.30 M/s</span></div>
+          <div class="hbars__row"><span>JOjo14oe/<wbr>Chinese-Chess</span><span><i class="hbars__bar" style="--w: 7.1%"></i></span><span>0.10 M/s</span></div>
+          <div class="hbars__row"><span>windshadow233/<wbr>python-chinese-chess</span><span><i class="hbars__bar" style="--w: 7.1%"></i></span><span>0.10 M/s</span></div>
+          <div class="hbars__row"><span>10 others, at most</span><span><i class="hbars__bar" style="--w: 2.8%"></i></span><span>0.04 M/s</span></div>
+        </div>
+        <p class="fig__fine">Million positions per second from the starting position. The first four are measured to depth 4, the others to depth 3.</p>
+      </div>
+      <div class="demo__half">
+        <p class="fig__title">AlphaBing on more cores</p>
+        <div class="hbars hbars--cores">
+          <div class="hbars__row is-on"><span>1 core</span><span><i class="hbars__bar" style="--w: 17.3%"></i></span><span>1.4 M/s</span></div>
+          <div class="hbars__row is-on"><span>2 cores</span><span><i class="hbars__bar" style="--w: 34.6%"></i></span><span>2.8 M/s</span></div>
+          <div class="hbars__row is-on"><span>4 cores</span><span><i class="hbars__bar" style="--w: 65.4%"></i></span><span>5.3 M/s</span></div>
+          <div class="hbars__row is-on"><span>6 cores</span><span><i class="hbars__bar" style="--w: 84.0%"></i></span><span>6.8 M/s</span></div>
+          <div class="hbars__row is-on"><span>8 cores</span><span><i class="hbars__bar" style="--w: 100.0%"></i></span><span>8.1 M/s</span></div>
+        </div>
+        <p class="fig__fine">Perft to depth 4 on an M1 Pro with Python 3.11. The paper gives 1.08 million on one core. Python 3.10 still gives 1.1, and 3.11 runs the same code faster.</p>
+      </div>
+    </div>
   </div>
 
   <section class="prose" id="search" aria-labelledby="search-title">

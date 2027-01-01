@@ -125,6 +125,8 @@ li .math { margin: 0.6em 0; text-align: left; }
 .hbars__row span:last-child { text-align: right; color: var(--panel-text); font-variant-numeric: tabular-nums; }
 .hbars__bar { display: block; height: 10px; width: var(--w); border-radius: 0 4px 4px 0; background: var(--panel-dim); transition: background-color 0.3s ease; }
 .hbars__row.is-on { color: var(--panel-text); }
+.hbars--bench .hbars__row { overflow-wrap: anywhere; line-height: 1.35; }
+.hbars--cores .hbars__row { grid-template-columns: 4.5em minmax(0, 1fr) 5.5em; }
 .hbars__row.is-on .hbars__bar { background: var(--panel-forecast); }
 @media (max-width: 520px) { .hbars__row { grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) 5.5em; gap: 8px; font-size: 11px; } }
 
