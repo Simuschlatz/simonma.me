@@ -106,13 +106,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--forecast); outl
 @media (hover: hover) { :is(.socials__link, .site-header a, .theme-toggle, a.card__link, .footer__link, .footer__theme, .article__back, .contents a):hover { scale: 1.06; } } /* the sun/moon switch in the header and the light/dark button in the footer too */
 @media (hover: hover) { .btn:hover { scale: 1.03; } } /* wide, so the same factor would move its edges further */
 .card__title-link { display: inline-block; transform-origin: 0 50%; } /* a two-line title grows from its left edge, and less */
-@media (hover: hover) { .card__title-link:hover { scale: 1.02; } }
+@media (hover: hover) { .card__cover:hover ~ .card__body .card__title-link { scale: 1.02; } } /* anywhere on the card, see .card__cover */
 /* Everything pressable gives way a little while it is held down (with reduced motion it dims instead). It comes after
    the hover rules, so a press wins over the hover. iOS needs the touch listener in js/theme.js for :active. */
 :is(.btn, .socials__link, .site-header a, .theme-toggle, a.card__link, .card__title-link, .footer__link, .footer__theme, .article__back, .contents a, .chip, .fig__btn, .strings__sound):active:not(:disabled) { scale: 0.97; }
+.card__cover:active ~ .card__body .card__title-link { scale: 0.97; }
 @media (prefers-reduced-motion: reduce) {
-  :is(.btn, .socials__link, .site-header a, .theme-toggle, a.card__link, .footer__link, .footer__theme, .article__back, .contents a, .card__title-link):hover { scale: none; }
-  :is(.btn, .socials__link, .site-header a, .theme-toggle, a.card__link, .card__title-link, .footer__link, .footer__theme, .article__back, .contents a, .chip, .fig__btn, .strings__sound):active:not(:disabled) { scale: none; opacity: 0.7; }
+  :is(.btn, .socials__link, .site-header a, .theme-toggle, a.card__link, .footer__link, .footer__theme, .article__back, .contents a):hover, .card__cover:hover ~ .card__body .card__title-link { scale: none; }
+  :is(.btn, .socials__link, .site-header a, .theme-toggle, a.card__link, .card__title-link, .footer__link, .footer__theme, .article__back, .contents a, .chip, .fig__btn, .strings__sound):active:not(:disabled), .card__cover:active ~ .card__body .card__title-link { scale: none; opacity: 0.7; }
 }
 /* While the theme switches, nothing fades: the background flips at once, so text fading from the old color would
    be hard to read for a moment (js/theme.js). */
@@ -332,10 +333,13 @@ img { max-width: 100%; display: block; }
 .card__links { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .card__rights { color: var(--text); text-decoration: none; } /* HemoCast: leads to the full notice on its page */
 @media (hover: hover) { .card__rights:hover { text-decoration: underline; } }
-/* A card with its own page (AlphaBing): the picture and the title lead there too. */
-a.card__media { display: block; }
+/* A project card is one big link: a cover over all of it, with the smaller links and the chaos map (which picks a
+   start when clicked) lifted above it. The title below it reacts as if it were hovered itself. */
+.card { position: relative; isolation: isolate; }
+.card__cover { position: absolute; inset: 0; z-index: 1; }
+.card__link, .chaos__grid { position: relative; z-index: 2; }
 .card__title-link { color: inherit; text-decoration: none; }
-@media (hover: hover) { .card__title-link:hover { color: var(--text-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
+@media (hover: hover) { .card__cover:hover ~ .card__body .card__title-link { color: var(--text-strong); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
 
 /* AlphaBing card: one turn of the engine, drawn by js/alphabing-card.js (.is-live). Without JavaScript a still of the
    app stays. */

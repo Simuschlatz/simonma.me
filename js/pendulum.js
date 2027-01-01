@@ -13,6 +13,12 @@
     const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
     if (!w || !h || (canvas.width === w && canvas.height === h)) return false;
     canvas.width = w; canvas.height = h;
+    // The rest of the card is a link, so the map takes clicks only on its square (see box in js/chaos-map.js), with
+    // a small margin for the cross at its edge and for a click that just misses.
+    if (canvas.matches(".chaos__grid")) {
+      const x = canvas.clientWidth, y = canvas.clientHeight, side = Math.min(x, y - 8);
+      canvas.style.clipPath = `inset(0 ${Math.max(0, x - side - 7)}px ${Math.max(0, y - side - 15)}px 0)`;
+    }
     return true;
   }
 
